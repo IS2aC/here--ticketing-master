@@ -11,6 +11,7 @@ import { LandingHeader } from "@/components/landing/header";
 import { InvitationCard } from "@/components/landing/invitation-card";
 import { LandingEffects } from "@/components/landing/landing-effects";
 import { Particles } from "@/components/landing/particles";
+import { PathChart } from "@/components/landing/path-chart";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { WhatsAppPhone } from "@/components/landing/whatsapp-phone";
 import "./landing.css";
@@ -64,50 +65,6 @@ const HUB: { icon: IconName; label: string }[] = [
   { icon: "statistiques", label: "Réponses" },
   { icon: "qr-code", label: "QR code" },
   { icon: "scanner", label: "Accueil" },
-];
-
-type Flow = {
-  tab: string;
-  inIcon: IconName;
-  inTitle: string;
-  inBody: string;
-  steps: string[];
-  outIcon: IconName;
-  outTitle: string;
-  outBody: string;
-};
-
-const FLOWS: Flow[] = [
-  {
-    tab: "L'invitation",
-    inIcon: "importer",
-    inTitle: "Votre fichier Excel",
-    inBody: "324 invités, dont 4 numéros incomplets",
-    steps: ["Signale les numéros à corriger", "Prépare une carte nominative par invité", "Envoie chaque carte sur WhatsApp, à votre nom"],
-    outIcon: "invitation",
-    outTitle: "324 invitations envoyées",
-    outBody: "Chaque invité a sa carte, son nom et son QR code.",
-  },
-  {
-    tab: "La relance",
-    inIcon: "horloge",
-    inTitle: "7 jours avant",
-    inBody: "70 invités n'ont pas encore répondu",
-    steps: ["Relance uniquement ceux sans réponse", "Enregistre chaque réponse en direct", "Prévoit un appel pour les derniers"],
-    outIcon: "valide",
-    outTitle: "48 nouvelles réponses",
-    outBody: "Votre tableau de bord est à jour, sans un seul appel de votre part.",
-  },
-  {
-    tab: "Le jour J",
-    inIcon: "qr-code",
-    inTitle: "Samedi, 15 h",
-    inBody: "M. et Mme Konan présentent leur carte",
-    steps: ["Scanne le QR code à l'entrée", "Vérifie l'invitation et le nombre de places", "Note l'arrivée en direct"],
-    outIcon: "valide",
-    outTitle: "Invités attendus",
-    outBody: "2 personnes entrent · Table 12",
-  },
 ];
 
 const MARQUEE = ["Mariage", "Dot", "Baptême", "Anniversaire", "Brunch", "Retrouvailles", "Séminaire", "Concert privé", "Festival", "Funérailles"];
@@ -362,58 +319,16 @@ export default function Landing({ searchParams }: PageProps<"/">) {
         </section>
 
         {/* ===== Here! au travail ===== */}
-        <div className="lp-flow-pin" id="parcours">
-          <section className="lp-flow-stage" aria-labelledby="lp-flow-title">
-            <div className="lp-flow-head">
-              <div>
-                <span className="lp-chip lp-chip--glass">Le parcours</span>
-                <h2 id="lp-flow-title">De l&apos;envoi des cartes à l&apos;entrée de vos invités.</h2>
-              </div>
-              <div className="lp-flow-tabs" role="group" aria-label="Choisir une étape">
-                {FLOWS.map((f, i) => (
-                  <button key={f.tab} type="button" aria-pressed={i === 0}>
-                    {f.tab}
-                  </button>
-                ))}
-              </div>
+        <section className="lp-path-section" id="parcours" aria-labelledby="lp-path-title">
+          <div className="lp-path-head">
+            <div>
+              <span className="lp-chip lp-chip--glass">Le parcours</span>
+              <h2 id="lp-path-title">Du premier envoi au jour J.</h2>
             </div>
-            <div className="lp-flow-track">
-              {FLOWS.map((f) => (
-                <article className="lp-flow" key={f.tab} aria-label={f.tab}>
-                  <div className="lp-flow-in">
-                    <p className="lp-flow-title">
-                      <i>
-                        <Icon name={f.inIcon} width={16} height={16} />
-                      </i>
-                      {f.inTitle}
-                    </p>
-                    <p className="lp-flow-body">{f.inBody}</p>
-                  </div>
-                  <div className="lp-flow-mid">
-                    <div className="lp-flow-dot">Here!</div>
-                    <ol className="lp-flow-steps">
-                      {f.steps.map((s, i) => (
-                        <li key={s}>
-                          <b>{i + 1}</b>
-                          {s}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                  <div className="lp-flow-out">
-                    <p className="lp-flow-title">
-                      <i>
-                        <Icon name={f.outIcon} width={16} height={16} />
-                      </i>
-                      {f.outTitle}
-                    </p>
-                    <p className="lp-flow-body">{f.outBody}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        </div>
+            <p>Les réponses de vos invités arrivent au fil des relances. Exemple d&apos;un mariage de 324 invités.</p>
+          </div>
+          <PathChart />
+        </section>
 
         {/* ===== Événements ===== */}
         <section id="evenements" className="lp-events" aria-labelledby="lp-events-title">
@@ -428,12 +343,6 @@ export default function Landing({ searchParams }: PageProps<"/">) {
           <div className="lp-deck">
             <div className="lp-deck-halo" aria-hidden="true" />
             <EventShowcase hint />
-          </div>
-          <div className="lp-hommage">
-            <Icon name="hommage" width={26} height={26} />
-            <p>
-              <b>Funérailles et hommages.</b> Un modèle sobre, sans couleur vive, et des formules consacrées. Les relances restent discrètes.
-            </p>
           </div>
         </section>
 

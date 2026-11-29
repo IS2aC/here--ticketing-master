@@ -2,15 +2,16 @@
 qui répond depuis le portail admin (Messages › Questions). Rôles admin et support pour l'équipe."""
 
 import uuid
+from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import assistant
-from app.auth import CurrentAuth, DbSession, StaffAuth
+from app.auth import CurrentAuth, DbSession, StaffAuth, client_ip
 from app.models import (
     SupportAuthor,
     SupportConversation,
@@ -24,6 +25,8 @@ from app.schemas import (
     SupportMessageOut,
     SupportThread,
     SupportThreadPage,
+    VisitorAnswer,
+    VisitorQuestion,
 )
 
 router = APIRouter(tags=["questions"])
@@ -91,6 +94,51 @@ def _add(
         )
     )
     conv.updated_at = datetime.now(UTC)
+
+
+# --- Visiteur du site public (landing) ------------------------------------------------------
+
+VISITOR_PER_HOUR = 20  # par adresse IP : protège l'assistant (et son coût)
+# shortcut: compteur en mémoire, propre à chaque processus de l'API ; une table si l'API passe à plusieurs workers.
+_visitor_calls: defaultdict[str, deque[datetime]] = defaultdict(deque)
+
+
+def _visitor_allowed(ip: str | None) -> bool:
+    now = datetime.now(UTC)
+    calls = _visitor_calls[ip or "?"]
+    while calls and calls[0] < now - timedelta(hours=1):
+        calls.popleft()
+    if len(calls) >= VISITOR_PER_HOUR:
+        return False
+    calls.append(now)
+    return True
+
+
+@router.post("/questions/visitor")
+async def visitor_question(body: VisitorQuestion, request: Request) -> VisitorAnswer:
+    """Bulle « Une question ? » de la landing : l'assistant répond à un visiteur sans compte.
+    Rien n'est enregistré ; le navigateur renvoie l'historique à chaque question."""
+    if body.messages[-1].role != "user":
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"message": "Le dernier message doit être la question du visiteur."},
+        )
+    if not _visitor_allowed(client_ip(request)):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={
+                "message": "Beaucoup de questions en peu de temps : réessayez dans un moment."
+            },
+        )
+    reply = await assistant.ask(
+        f"visiteur-{uuid.uuid4()}",
+        {},
+        [m.model_dump() for m in body.messages],
+        visitor=True,
+    )
+    if reply is None or not (reply.text or reply.escalate):
+        return VisitorAnswer(reply=None)
+    return VisitorAnswer(reply=reply.text or None, escalate=reply.escalate)
 
 
 # --- Organisateur -------------------------------------------------------------------------

@@ -19,9 +19,6 @@ export function LandingEffects() {
     const cards = qa(".lp-way");
     const quote = q(".lp-quote");
     const words = qa(".lp-quote .w, .lp-quote mark");
-    const flowPin = q(".lp-flow-pin");
-    const track = q(".lp-flow-track");
-    const tabs = qa<HTMLButtonElement>(".lp-flow-tabs button");
     const rows = qa(".lp-mq-row");
     const counters = qa("[data-count]");
 
@@ -81,17 +78,6 @@ export function LandingEffects() {
         words.forEach((w, i) => w.style.setProperty("--o", clamp(p * n - i).toFixed(2)));
       }
 
-      // Here! au travail : les trois parcours défilent de côté pendant que la section reste en place.
-      if (flowPin && track) {
-        if (wide) {
-          const p = progressOf(flowPin);
-          const dist = track.scrollWidth - track.clientWidth;
-          track.style.transform = `translate3d(${(-dist * p).toFixed(1)}px,0,0)`;
-          const idx = Math.min(tabs.length - 1, Math.round(p * (tabs.length - 1)));
-          tabs.forEach((t, i) => t.setAttribute("aria-pressed", i === idx ? "true" : "false"));
-        } else track.style.transform = "";
-      }
-
       // Bandeau défilant : il penche avec la vitesse du défilement.
       const y = window.scrollY;
       const v = y - lastY;
@@ -102,24 +88,6 @@ export function LandingEffects() {
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-
-    // Les onglets mènent au parcours correspondant.
-    const onTab = (i: number) => () => {
-      if (window.innerWidth >= 1024 && flowPin) {
-        const span = flowPin.offsetHeight - window.innerHeight;
-        const top = flowPin.getBoundingClientRect().top + window.scrollY;
-        const target = top + (span * i) / Math.max(1, tabs.length - 1);
-        if (window.__lenis) window.__lenis.scrollTo(target);
-        else window.scrollTo({ top: target, behavior: "smooth" });
-      } else {
-        qa(".lp-flow")[i]?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    };
-    const handlers = tabs.map((t, i) => {
-      const h = onTab(i);
-      t.addEventListener("click", h);
-      return h;
-    });
 
     // Chiffres qui comptent jusqu'à leur valeur.
     const io = new IntersectionObserver(
@@ -145,7 +113,6 @@ export function LandingEffects() {
 
     return () => {
       cancelAnimationFrame(raf);
-      tabs.forEach((t, i) => t.removeEventListener("click", handlers[i]));
       io.disconnect();
     };
   }, []);

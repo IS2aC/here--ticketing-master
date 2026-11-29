@@ -849,6 +849,24 @@ class HandledIn(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+class VisitorMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
+    ]
+
+
+class VisitorQuestion(BaseModel):
+    """Question d'un visiteur de la landing, avec l'historique de la discussion (rien n'est enregistré)."""
+
+    messages: Annotated[list[VisitorMessage], Field(min_length=1, max_length=12)]
+
+
+class VisitorAnswer(BaseModel):
+    reply: str | None  # None : pas d'assistant configuré, ou indisponible
+    escalate: bool = False  # l'assistant préfère passer la main à l'équipe Here!
+
+
 class SupportBody(BaseModel):
     body: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)
