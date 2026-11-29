@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/components/icons";
+import { EventShowcase } from "@/components/auth/event-showcase";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { AuthPanel } from "@/components/landing/auth-panel";
 import { ChatWidget } from "@/components/landing/chat-widget";
@@ -11,6 +12,7 @@ import { InvitationCard } from "@/components/landing/invitation-card";
 import { LandingEffects } from "@/components/landing/landing-effects";
 import { Particles } from "@/components/landing/particles";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
+import { WhatsAppPhone } from "@/components/landing/whatsapp-phone";
 import "./landing.css";
 
 // Page publique de présentation (visiteur non connecté ; un organisateur connecté va au tableau de bord, voir src/proxy.ts).
@@ -328,16 +330,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                 </p>
                 <List items={["Envoi au nom de l'hôte", "Relances automatiques", "Réponses suivies en direct"]} />
               </div>
-              <div className="lp-chat-vis" aria-hidden="true">
-                <span className="lp-bubble lp-bubble--card">
-                  <i />
-                  Aya &amp; Koffi ont la joie de vous inviter à leur mariage. Votre invitation : here.ci/i/…
-                </span>
-                <span className="lp-bubble lp-bubble--me">Oui, nous serons là ! On sera 2.</span>
-                <span className="lp-bubble lp-bubble--sys">
-                  <Icon name="valide" width={16} height={16} /> Réponse enregistrée · 2 personnes
-                </span>
-              </div>
+              <WhatsAppPhone />
             </article>
             <article className="lp-way lp-way--red">
               <div>
@@ -429,53 +422,12 @@ export default function Landing({ searchParams }: PageProps<"/">) {
               <span className="lp-chip lp-chip--red">Événements</span>
               <h2 id="lp-events-title">Pour toutes vos cérémonies, du brunch au festival.</h2>
             </div>
-            <p>Un modèle de carte et des formules adaptés à chaque type d&apos;événement.</p>
+            <p>Un modèle de carte et des formules pour chaque type d&apos;événement. Glissez la carte pour passer de l&apos;un à l&apos;autre.</p>
           </div>
-          <div className="lp-event-grid">
-            <article className="lp-event-card">
-              <div className="lp-event-media">
-                <span className="lp-event-badge">Cérémonie</span>
-                <Image src="/images/vitrine/mariage.webp" alt="Réception de mariage en plein air au crépuscule" fill sizes="(min-width: 1024px) 48vw, 100vw" />
-              </div>
-              <div className="lp-event-body">
-                <p className="lp-kicker">Mariages et fiançailles</p>
-                <h3>Mariage</h3>
-                <p>Une carte élégante pour chaque invité, les réponses des deux familles réunies dans un seul tableau de bord.</p>
-                <a className="lp-btn lp-btn--ink lp-btn--arrow" href="#compte">
-                  Préparer mon mariage <ArrowDot />
-                </a>
-              </div>
-            </article>
-            <article className="lp-event-card">
-              <div className="lp-event-media">
-                <span className="lp-event-badge">Tradition</span>
-                <Image src="/images/vitrine/dot.webp" alt="Cérémonie de dot, couple en tenue traditionnelle entouré des familles" fill sizes="(min-width: 1024px) 48vw, 100vw" />
-              </div>
-              <div className="lp-event-body">
-                <p className="lp-kicker">Dot et coutumes</p>
-                <h3>Dot</h3>
-                <p>Des cartes aux motifs wax ou kente, le dress code et la couleur du jour, et une seule liste pour les deux familles.</p>
-                <a className="lp-btn lp-btn--ink lp-btn--arrow" href="#compte">
-                  Préparer ma dot <ArrowDot />
-                </a>
-              </div>
-            </article>
-          </div>
-          <div className="lp-mini-grid">
-            {[
-              { src: "anniversaire", kicker: "Soirées", title: "Anniversaires et brunchs", text: "Des cartes festives et des relances qui évitent les « je n'avais pas vu le message ».", alt: "Anniversaire sur un rooftop au crépuscule" },
-              { src: "seminaire", kicker: "Entreprises", title: "Séminaires et réunions", text: "Importez la liste des participants : chacun reçoit son invitation nominative, scannée à l'entrée.", alt: "Séminaire dans un auditorium" },
-              { src: "concert", kicker: "Scènes privées", title: "Concerts et festivals", text: "Un QR code par invitation, vérifié par vos agents même dans une grande salle.", alt: "Concert, faisceaux de lumière rouge et dorée" },
-            ].map((e) => (
-              <article className="lp-mini" key={e.src}>
-                <div className="lp-mini-media">
-                  <Image src={`/images/vitrine/${e.src}.webp`} alt={e.alt} fill sizes="(min-width: 1024px) 32vw, 100vw" />
-                </div>
-                <span className="lp-kicker">{e.kicker}</span>
-                <h3>{e.title}</h3>
-                <p>{e.text}</p>
-              </article>
-            ))}
+          {/* Vitrine en paquet de cartes (celle des écrans d'accès) : on glisse la carte pour passer d'un événement à l'autre. */}
+          <div className="lp-deck">
+            <div className="lp-deck-halo" aria-hidden="true" />
+            <EventShowcase hint />
           </div>
           <div className="lp-hommage">
             <Icon name="hommage" width={26} height={26} />

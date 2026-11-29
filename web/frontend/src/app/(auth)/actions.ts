@@ -143,5 +143,5 @@ export async function logout(): Promise<void> {
     }
   }
   await clearSessionToken();
-  redirect("/connexion");
+  redirect("/"); // retour à la landing
 }

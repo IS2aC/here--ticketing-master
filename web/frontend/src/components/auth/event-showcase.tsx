@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 // Vitrine des écrans d'accès : un paquet de cartes. Devant, une « page Here! » dans une fenêtre de navigateur
 // (surtitre, grand titre, grande photo de l'événement), sa légende et ses points ; derrière, deux cartes qui
@@ -126,19 +126,70 @@ function EventPhoto({ slide, active }: { slide: Slide; active: boolean }) {
   );
 }
 
-export function EventShowcase() {
+const FLY_MS = 320; // durée de l'envol de la carte lancée
+
+/** `hint` : la carte se balance une fois quand la vitrine arrive à l'écran, pour inviter à la glisser (landing). */
+export function EventShowcase({ hint = false }: { hint?: boolean }) {
   const total = SLIDES.length;
   const [index, setIndex] = useState(0);
   const [dragX, setDragX] = useState(0);
+  // Carte lancée : elle s'envole du côté du geste (-1 à gauche, 1 à droite), puis la suivante arrive du fond.
+  const [fly, setFly] = useState<-1 | 0 | 1>(0);
+  const [entering, setEntering] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const busy = useRef(false);
+  const root = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!hint || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let timer = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setNudge(true);
+        timer = window.setTimeout(() => setNudge(false), 1600);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [hint]);
   // Glissement en cours : point de départ, et s'il a dépassé le seuil d'un clic.
   const drag = useRef<{ x: number; id: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
 
   const go = (next: number) => setIndex((next + total) % total);
 
+  /** Lance la carte de devant (step 1 : suivante, vers la gauche ; -1 : précédente, vers la droite). */
+  const toss = (step: 1 | -1) => {
+    if (busy.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      go(index + step);
+      return;
+    }
+    busy.current = true;
+    setFly(step === 1 ? -1 : 1);
+    window.setTimeout(() => {
+      setIndex((i) => (i + step + total) % total);
+      setFly(0);
+      setEntering(true);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setEntering(false);
+          busy.current = false;
+        }),
+      );
+    }, FLY_MS);
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "ArrowRight") go(index + 1);
-    else if (event.key === "ArrowLeft") go(index - 1);
+    if (event.key === "ArrowRight") toss(1);
+    else if (event.key === "ArrowLeft") toss(-1);
     else return;
     event.preventDefault();
   };
@@ -165,16 +216,31 @@ export function EventShowcase() {
     if (!d.moved) return;
     const dx = event.clientX - d.x;
     suppressClick.current = true; // le clic qui suit un glissement ne suit pas le lien
-    setDragX(0);
-    if (Math.abs(dx) >= SWIPE_PX) go(dx < 0 ? index + 1 : index - 1);
+    if (Math.abs(dx) >= SWIPE_PX) {
+      setDragX(0);
+      toss(dx < 0 ? 1 : -1);
+    } else setDragX(0);
   };
 
   const slide = SLIDES[index];
   const [middle, backmost] = DECK[index % DECK.length];
   const dragging = dragX !== 0;
+  // Position de la carte de devant : glissée au doigt, lancée, ou qui revient du fond du paquet.
+  const frontStyle: React.CSSProperties | undefined = dragging
+    ? { translate: `${dragX}px ${-Math.min(Math.abs(dragX) / 8, 24)}px`, rotate: `${dragX / 30}deg` }
+    : fly !== 0
+      ? {
+          translate: `${fly * 130}% -60px`,
+          rotate: `${fly * 24}deg`,
+          opacity: 0,
+          transition: `translate ${FLY_MS}ms cubic-bezier(.5,0,.75,.3), rotate ${FLY_MS}ms ease-in, opacity ${FLY_MS}ms ease-in`,
+        }
+      : entering
+        ? { translate: "0 36px", scale: "0.88", opacity: 0, transition: "none" }
+        : undefined;
 
   return (
-    <section aria-roledescription="carrousel" aria-label="Événements organisés avec Here!" onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col">
+    <section ref={root} aria-roledescription="carrousel" aria-label="Événements organisés avec Here!" onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col">
       {/* Paquet : au survol, les cartes de derrière s'écartent. On avance avec le glissement, les flèches ou les points. */}
       <div className="group/deck relative flex min-h-0 flex-1 items-end justify-center pt-4">
         <div
@@ -201,11 +267,11 @@ export function EventShowcase() {
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          style={dragging ? { translate: `${dragX}px 0`, rotate: `${dragX / 45}deg` } : undefined}
+          style={frontStyle}
           className={`relative flex h-[calc(100%-24px)] w-full touch-pan-y flex-col rounded-[36px] border border-white/10 bg-[radial-gradient(circle_at_48%_38%,rgba(225,6,0,0.30),rgba(120,16,10,0.26)_48%,rgba(12,10,10,0.98)_80%)] p-3 shadow-[0_35px_80px_-15px_rgba(0,0,0,0.9)] select-none xl:p-4 ${
             dragging
               ? "cursor-grabbing"
-              : `cursor-grab transition-[translate,rotate,box-shadow,scale] duration-500 ${ease} group-hover/deck:-translate-y-1 group-hover/deck:scale-[1.015] group-hover/deck:shadow-[0_50px_100px_-15px_rgba(225,6,0,0.45)] motion-reduce:transition-none`
+              : `cursor-grab transition-[translate,rotate,box-shadow,scale,opacity] duration-500 ${nudge ? "here-nudge" : ""} ${ease} group-hover/deck:-translate-y-1 group-hover/deck:scale-[1.015] group-hover/deck:shadow-[0_50px_100px_-15px_rgba(225,6,0,0.45)] motion-reduce:transition-none`
           }`}
         >
           {/* Fenêtre de navigateur */}
@@ -320,7 +386,7 @@ export function EventShowcase() {
               key={label}
               type="button"
               aria-label={label}
-              onClick={() => go(index + step)}
+              onClick={() => toss(step > 0 ? 1 : -1)}
               className={`flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white/80 transition-all hover:border-red/60 hover:bg-red hover:text-white active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-bright ${
                 step > 0 ? "order-3" : "order-1"
               }`}

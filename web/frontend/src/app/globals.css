@@ -49,3 +49,14 @@ body {
   .here-rise { animation: here-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .here-fade { animation: here-fade 0.8s ease-out both; }
 }
+
+/* Vitrine des événements (landing) : la carte se balance une fois pour inviter à la glisser. */
+@keyframes here-nudge {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  20% { translate: -34px -6px; rotate: -4deg; }
+  45% { translate: 22px -3px; rotate: 2.5deg; }
+  70% { translate: -8px 0; rotate: -1deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .here-nudge { animation: here-nudge 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+}
