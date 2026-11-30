@@ -9,7 +9,7 @@ import { ButtonLink, DisabledButton, NotSet } from "@/components/ui";
 import { PHASE_LABELS, phaseOf } from "@/lib/event-phase";
 import { eventType } from "@/lib/event-types";
 import { formatDate, formatDuration, formatShortDate, formatTime, getCardSettings, getEvent } from "@/lib/events";
-import { getGuests, type GuestOut } from "@/lib/guests";
+import { getGuests, getRegistrationLinks, type GuestOut } from "@/lib/guests";
 import { getWhatsApp, sentTotal, type WhatsAppOverview } from "@/lib/whatsapp";
 import { maskPhone } from "@/lib/phone";
 import { sendInvitations } from "./relances/actions";
@@ -40,7 +40,7 @@ async function EventView({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
-  const [event, guests, query, wa, card] = await Promise.all([
+  const [event, guests, query, wa, card, links] = await Promise.all([
     getEvent(id),
     getGuests(id),
     searchParams,
@@ -48,7 +48,10 @@ async function EventView({
     getWhatsApp(id).catch(() => null),
     // Carte figée (invitations parties ou en file) : le bouton « Carte d'invitation » est grisé.
     getCardSettings(id).catch(() => null),
+    // Demandes reçues par les liens d'inscription, à valider.
+    getRegistrationLinks(id).catch(() => []),
   ]);
+  const toApprove = links.reduce((sum, link) => sum + link.pending, 0);
   const type = eventType(event.type);
   const imported = Number(query.importes);
   const importUrl = `/tableau-de-bord/evenements/${event.id}/invites/importer`;
@@ -107,7 +110,7 @@ async function EventView({
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         {guests.length ? (
-          <GuestList guests={guests} importUrl={importUrl} eventId={event.id} wa={wa} />
+          <GuestList guests={guests} importUrl={importUrl} eventId={event.id} wa={wa} toApprove={toApprove} />
         ) : (
           // État vide (DESIGN.md) : deux façons de commencer la liste, au même niveau.
           <section className="flex flex-col items-center gap-3 rounded-lg bg-background px-6 py-14 text-center shadow-sm">
@@ -116,7 +119,7 @@ async function EventView({
             </div>
             <h2 className="font-heading text-[18px] font-semibold">Votre liste d&apos;invités est vide</h2>
             <p className="max-w-md text-[14px] text-text-muted">
-              Importez votre fichier Excel ou CSV, ou ajoutez vos invités un par un. Nous vérifions les numéros avant d&apos;envoyer les invitations.
+              Importez votre fichier Excel ou CSV, ajoutez vos invités un par un, ou partagez un lien d&apos;inscription. Nous vérifions les numéros avant d&apos;envoyer les invitations.
             </p>
             <div className="mt-2 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
               <ButtonLink href={importUrl} variant="ghost" className="h-10 text-[14px]">
@@ -127,6 +130,7 @@ async function EventView({
                 <Icon name="ajouter" width={18} height={18} />
                 Ajouter un invité
               </ButtonLink>
+              <RegistrationButton eventId={event.id} toApprove={toApprove} />
             </div>
           </section>
         )}
@@ -214,11 +218,13 @@ function GuestList({
   importUrl,
   eventId,
   wa,
+  toApprove,
 }: {
   guests: GuestOut[];
   importUrl: string;
   eventId: string;
   wa: WhatsAppOverview | null;
+  toApprove: number;
 }) {
   const toCheck = guests.filter((g) => !g.phone_valid).length;
   // Un seul bouton rouge par écran : « Lancer les invitations » quand elles sont prêtes, sinon l'import.
@@ -242,6 +248,7 @@ function GuestList({
             <Icon name="ajouter" width={18} height={18} />
             Ajouter un invité
           </ButtonLink>
+          <RegistrationButton eventId={eventId} toApprove={toApprove} />
           <ButtonLink href={importUrl} variant={ready > 0 ? "ghost" : "primary"} className="h-10 text-[14px]">
             <Icon name="importer" width={18} height={18} />
             Importer des invités
@@ -479,5 +486,21 @@ function EntriesCard({ eventId, enabled }: { eventId: string; enabled: boolean }
         </button>
       </form>
     </section>
+  );
+}
+
+/** Troisième façon d'ajouter des invités : le lien d'inscription, avec les demandes à valider. */
+function RegistrationButton({ eventId, toApprove }: { eventId: string; toApprove: number }) {
+  return (
+    <ButtonLink href={`/tableau-de-bord/evenements/${eventId}/inscriptions`} variant="ghost" className="h-10 text-[14px]">
+      <Icon name="partager" width={18} height={18} />
+      Lien d&apos;inscription
+      {toApprove ? (
+        <span className="ml-1 inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-ink px-1.5 font-data text-[11px] font-semibold text-white tabular-nums">
+          <span className="sr-only">demandes à valider : </span>
+          {toApprove}
+        </span>
+      ) : null}
+    </ButtonLink>
   );
 }

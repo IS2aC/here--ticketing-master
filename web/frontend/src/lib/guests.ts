@@ -2,6 +2,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { apiFetch } from "./api";
 import { getSessionToken } from "./session";
+import type { RegistrationLinkOut, RegistrationRequestOut } from "@/lib/registration";
 
 export type RowStatus = "ready" | "phone_missing" | "phone_invalid" | "name_missing" | "category_unknown" | "duplicate";
 
@@ -64,6 +65,14 @@ async function getJson<T>(path: string): Promise<T> {
 
 export function getGuests(eventId: string): Promise<GuestOut[]> {
   return getJson(`/v1/events/${encodeURIComponent(eventId)}/guests`);
+}
+
+export function getRegistrationLinks(eventId: string): Promise<RegistrationLinkOut[]> {
+  return getJson(`/v1/events/${encodeURIComponent(eventId)}/registration-links`);
+}
+
+export function getRegistrationRequests(eventId: string): Promise<RegistrationRequestOut[]> {
+  return getJson(`/v1/events/${encodeURIComponent(eventId)}/registration-requests`);
 }
 
 export function getImport(eventId: string, importId: string): Promise<ImportOut> {

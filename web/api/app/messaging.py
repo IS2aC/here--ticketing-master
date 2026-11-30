@@ -123,6 +123,8 @@ async def queue_invitations(db: AsyncSession, event: Event) -> tuple[int, int]:
             .join(Invitation, Invitation.guest_id == Guest.id)
             .where(
                 Guest.event_id == event.id,
+                # Inscrit par le lien en répondant « Je ne viens pas » : pas de carte à lui envoyer.
+                Guest.rsvp_status != RsvpStatus.declined,
                 ~_has_message((MessageKind.invitation,), (*_ACTIVE, *_DONE)),
             )
         )

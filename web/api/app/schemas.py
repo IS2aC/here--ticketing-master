@@ -14,6 +14,7 @@ from app.models import (
     ImportStatus,
     MessageKind,
     MessageStatus,
+    RegistrationStatus,
     RsvpStatus,
     SupportAuthor,
     SupportStatus,
@@ -436,6 +437,63 @@ class InvitationResponse(BaseModel):
     seats: int | None = Field(
         default=None, ge=1, le=100
     )  # personnes qui viennent ; toutes les places par défaut
+    message: Annotated[_text(500) | None, AfterValidator(_blank_to_none)] = None
+
+
+# --- Lien d'inscription ------------------------------------------------------------------
+
+
+class RegistrationLinkIn(BaseModel):
+    category_id: uuid.UUID
+
+
+class RegistrationLinkOut(BaseModel):
+    id: uuid.UUID
+    category_id: uuid.UUID
+    category: str
+    token: str
+    created_at: datetime
+    active: bool
+    pending: int  # demandes en attente de validation
+    approved: int
+
+
+class RegistrationRequestOut(BaseModel):
+    id: uuid.UUID
+    category: str
+    display_name: str
+    phone: str
+    attending: bool
+    seats: int
+    message: str | None
+    status: RegistrationStatus
+    created_at: datetime
+    decided_at: datetime | None
+    guest_id: uuid.UUID | None
+
+
+class PublicRegistration(BaseModel):
+    """Ce que voit la personne qui ouvre le lien : l'événement, rien sur les autres invités."""
+
+    event_type: EventType
+    title: str
+    starts_at: datetime
+    location_name: str | None
+    location_address: str | None
+    open: bool  # lien actif et réponses encore possibles
+    responses_until: datetime
+
+
+class RegistrationIn(BaseModel):
+    """Formulaire public : un nom ou un prénom au moins, un numéro WhatsApp valide, la réponse."""
+
+    last_name: Annotated[GuestText | None, AfterValidator(_blank_to_none)] = None
+    first_names: Annotated[GuestText | None, AfterValidator(_blank_to_none)] = None
+    phone: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)
+    ]
+    attending: bool
+    seats: Annotated[int, Field(ge=1, le=20)] = 1  # la personne et ses accompagnants
     message: Annotated[_text(500) | None, AfterValidator(_blank_to_none)] = None
 
 

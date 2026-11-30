@@ -346,6 +346,61 @@ class ScanLink(Base):
     revoked_at: Mapped[datetime | None]
 
 
+class RegistrationLink(Base):
+    """Lien d'inscription d'une catégorie : les personnes qui l'ouvrent demandent à être invitées."""
+
+    __tablename__ = "registration_links"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=func.gen_random_uuid()
+    )
+    event_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("events.id", ondelete="CASCADE")
+    )
+    category_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("guest_categories.id"))
+    token: Mapped[str] = mapped_column(String, unique=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    revoked_at: Mapped[datetime | None]
+
+
+class RegistrationStatus(enum.StrEnum):
+    pending = "pending"
+    approved = "approved"
+    rejected = "rejected"
+
+
+class RegistrationRequest(Base):
+    """Demande faite avec un lien d'inscription, en attente de la validation de l'organisateur."""
+
+    __tablename__ = "registration_requests"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=func.gen_random_uuid()
+    )
+    link_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("registration_links.id", ondelete="CASCADE")
+    )
+    event_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("events.id", ondelete="CASCADE")
+    )
+    last_name: Mapped[str | None]
+    first_names: Mapped[str | None]
+    display_name: Mapped[str]
+    phone: Mapped[str]
+    attending: Mapped[bool]
+    seats: Mapped[int] = mapped_column(server_default="1")
+    message: Mapped[str | None]
+    status: Mapped[RegistrationStatus] = mapped_column(
+        Enum(RegistrationStatus, name="registration_status", create_type=False),
+        server_default=RegistrationStatus.pending.value,
+    )
+    guest_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("guests.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    decided_at: Mapped[datetime | None]
+
+
 class Checkin(Base):
     __tablename__ = "checkins"
 

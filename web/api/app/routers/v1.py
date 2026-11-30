@@ -9,6 +9,7 @@ from app.routers import (
     guests,
     invitations,
     questions,
+    registration,
     scan,
     support,
     webhooks,
@@ -36,3 +37,4 @@ router.include_router(webhooks.router)
 router.include_router(admin.router)
 router.include_router(support.router)
 router.include_router(questions.router)
+router.include_router(registration.router)
