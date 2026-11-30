@@ -5,7 +5,7 @@ import { createId } from "../../domain/ids.ts";
 import { backgroundBehind, readableColor, targetContrast } from "../../editor/colors.ts";
 import { CARD_SIZE, createGuestName, createGuestQr, createGuestTable, SEAL_ASSET, type GuestSample } from "../guestFields.ts";
 import type { CardFacts } from "./charter.ts";
-import { withContent } from "./compose.ts";
+import { dressLine, withContent } from "./compose.ts";
 import { defaultTexts } from "./fallback.ts";
 
 // Carte générée par l'IA (lots D2 et D3) : l'illustration couvre la page ; les textes de l'événement sont posés
@@ -65,7 +65,7 @@ export function composeOnImage(
   const imageId = createId();
   const sealId = createId();
   const portraitId = createId();
-  const dress = !facts.dressCode ? "" : /^dress code/i.test(facts.dressCode) ? facts.dressCode : `Tenue : ${facts.dressCode}`;
+  const dress = dressLine(facts.dressCode);
 
   const filled = (element: TextElement, content: string) => (content.trim() ? withContent(element, content) : null);
   const kicker = { fontSize: 26, fontWeight: 500, color: accent, textTransform: "uppercase", letterSpacing: 0.25 } as const;
@@ -95,17 +95,17 @@ export function composeOnImage(
             filled(text(inner, "Date", 562, "x", { fontSize: 30, fontWeight: 500, color: ink }), facts.dateLine),
             filled(text(inner, "Lieu", 606, "x\nx", { fontSize: 24, lineHeight: 1.4, color: muted }), facts.placeLines.join("\n")),
             filled(text(inner, "Invitation", 696, "x", { ...italic, fontSize: 24, color: accent }), texts.guestLabel),
-            createGuestName(sample, { x: 540, y: 768, size: 54, color: ink, font: "serif", bold: true }),
-            createGuestTable(sample, { x: 540, y: 826, size: 26, color: muted, font: "sans", bold: false }),
+            createGuestName(sample, { x: 540, y: 768, width: inner.width, size: 50, color: ink, font: "serif", bold: true }),
+            createGuestTable(sample, { x: 540, y: 826, width: inner.width, size: 26, color: muted, font: "sans", bold: false }),
             filled(text(inner, "Tenue", 866, "x", { fontSize: 22, fontWeight: 500, color: accent }), dress),
-            filled(text(inner, "Réponse", 906, "x", { ...italic, fontSize: 22, color: muted }), texts.closing),
+            filled(text(inner, "Réponse", dress ? 906 : 866, "x", { ...italic, fontSize: 22, color: muted }), texts.closing),
             createGuestQr(sealId),
           ];
         })()
       : layout === "photos"
       ? (() => {
           const top = { x: 130, width: 820 };
-          const bottom = { x: 100, width: 610 };
+          const bottom = { x: 100, width: 590 }; // voile invité 60 → 750 : 40 px de marge de chaque côté
           return [
             illustrationElement,
             veil("Voile", 90, 600, 900, 340),
@@ -115,10 +115,10 @@ export function composeOnImage(
             filled(text(top, "Date", 812, "x", { fontSize: 28, fontWeight: 500, color: ink }), facts.dateLine),
             filled(text(top, "Lieu", 856, "x\nx", { fontSize: 22, lineHeight: 1.35, color: muted }), facts.placeLines.join("\n")),
             filled(text(bottom, "Invitation", 1012, "x", { ...italic, fontSize: 22, color: accent }), texts.guestLabel),
-            createGuestName(sample, { x: 395, y: 1080, size: 52, color: ink, font: "serif", bold: true }),
-            createGuestTable(sample, { x: 395, y: 1135, size: 26, color: muted, font: "sans", bold: false }),
+            createGuestName(sample, { x: 395, y: 1080, width: bottom.width, size: 44, color: ink, font: "serif", bold: true }),
+            createGuestTable(sample, { x: 395, y: 1135, width: bottom.width, size: 26, color: muted, font: "sans", bold: false }),
             filled(text(bottom, "Tenue", 1165, "x", { fontSize: 22, fontWeight: 500, color: accent }), dress),
-            filled(text(bottom, "Réponse", 1205, "x", { ...italic, fontSize: 22, color: muted }), texts.closing),
+            filled(text(bottom, "Réponse", dress ? 1205 : 1165, "x", { ...italic, fontSize: 22, color: muted }), texts.closing),
             createGuestQr(sealId),
           ];
         })()
@@ -132,10 +132,10 @@ export function composeOnImage(
             filled(text(inner, "Date", 522, "x", { fontSize: 32, fontWeight: 500, color: ink }), facts.dateLine),
             filled(text(inner, "Lieu", 574, "x\nx", { fontSize: 26, lineHeight: 1.4, color: muted }), facts.placeLines.join("\n")),
             filled(text(inner, "Invitation", 676, "x", { ...italic, fontSize: 26, color: accent }), texts.guestLabel),
-            createGuestName(sample, { x: 540, y: 752, size: 60, color: ink, font: "serif", bold: true }),
-            createGuestTable(sample, { x: 540, y: 816, size: 28, color: muted, font: "sans", bold: false }),
+            createGuestName(sample, { x: 540, y: 752, width: inner.width, size: 54, color: ink, font: "serif", bold: true }),
+            createGuestTable(sample, { x: 540, y: 816, width: inner.width, size: 28, color: muted, font: "sans", bold: false }),
             filled(text(inner, "Tenue", 858, "x", { fontSize: 24, fontWeight: 500, color: accent }), dress),
-            filled(text(inner, "Réponse", 900, "x", { ...italic, fontSize: 24, color: muted }), texts.closing),
+            filled(text(inner, "Réponse", dress ? 900 : 858, "x", { ...italic, fontSize: 24, color: muted }), texts.closing),
             createGuestQr(sealId),
           ];
         })();

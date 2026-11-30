@@ -141,6 +141,16 @@ export function charterOf(template: CreativeDocument, composition: Composition, 
 }
 
 /** Modèle de la composition, avec de nouveaux identifiants. */
+/**
+ * Ligne de tenue de la carte : un dress code précis est annoncé (« Tenue : blanc et or ») ; « Dress code Libre »,
+ * la valeur par défaut quand l'organisateur n'a rien saisi, n'apparaît pas sur la carte.
+ */
+export function dressLine(dressCode: string | null): string {
+  const value = dressCode?.trim() ?? "";
+  if (!value || /^dress code libre$/i.test(value)) return "";
+  return /^dress code/i.test(value) ? value : `Tenue : ${value}`;
+}
+
 export async function loadComposition(composition: Composition): Promise<CreativeDocument> {
   const load = TEMPLATE_DOCUMENTS[`./templates/${composition}.json`];
   if (!load) throw new Error(`Composition inconnue : ${composition}`);
@@ -229,8 +239,7 @@ export function composeCard(
   const { palette, fonts, texts } = charter;
   const roles = ROLES[charter.composition];
   const placeText = facts.placeLines.join("\n");
-  // « Dress code Libre » se lit tel quel ; un dress code précis est annoncé (« Tenue : blanc et or »).
-  const dress = !facts.dressCode ? "" : /^dress code/i.test(facts.dressCode) ? facts.dressCode : `Tenue : ${facts.dressCode}`;
+  const dress = dressLine(facts.dressCode);
   const titleKind = kindOf(fonts.title);
   const closingFamily = titleKind === "script" || titleKind === "display" ? fonts.text : fonts.title;
   const pillInk = readableColor(palette.background as HexColor, palette.accent as HexColor);

@@ -178,6 +178,20 @@ describe("carte générée par l'IA", () => {
   it("n'écrit rien pour un fait absent", () => {
     const doc = composeOnImage(illustration, { ...FACTS, placeLines: [], dressCode: null }, SAMPLE);
     expect(doc.elements.some((e) => e.name === "Lieu" || e.name === "Tenue")).toBe(false);
+    // « Dress code Libre » est la valeur par défaut : rien à annoncer.
+    const free = composeOnImage(illustration, { ...FACTS, dressCode: "Dress code Libre" }, SAMPLE);
+    expect(free.elements.some((e) => e.name === "Tenue")).toBe(false);
+  });
+
+  it("le nom de l'invité garde une marge dans son voile", () => {
+    for (const layout of ["centre", "photos"] as const) {
+      const doc = composeOnImage(illustration, FACTS, SAMPLE, layout);
+      const name = doc.elements.find((e) => e.type === "text" && e.slot === "guest-name");
+      const veil = doc.elements.find((e) => e.name === (layout === "photos" ? "Voile invité" : "Voile"));
+      if (!name || !veil) throw new Error("nom ou voile absent");
+      expect(name.x, layout).toBeGreaterThanOrEqual(veil.x + 32);
+      expect(name.x + name.width, layout).toBeLessThanOrEqual(veil.x + veil.width - 32);
+    }
   });
 });
 
