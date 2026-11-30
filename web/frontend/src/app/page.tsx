@@ -10,7 +10,7 @@ import { LandingFooter } from "@/components/landing/footer";
 import { LandingHeader } from "@/components/landing/header";
 import { InvitationCard } from "@/components/landing/invitation-card";
 import { LandingEffects } from "@/components/landing/landing-effects";
-import { Particles } from "@/components/landing/particles";
+import { HeroWall } from "@/components/landing/hero-wall";
 import { PathChart } from "@/components/landing/path-chart";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { WhatsAppPhone } from "@/components/landing/whatsapp-phone";
@@ -135,8 +135,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
               </div>
             </div>
             <div className="lp-hero-panel">
-              <Particles />
-              <span className="lp-slash" aria-hidden="true" />
+              <HeroWall />
               <p className="lp-hero-panel-text">
                 Organisez votre cérémonie.
                 <br />
