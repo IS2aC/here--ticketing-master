@@ -31,7 +31,16 @@ Le MVP est fonctionnel (05/11). Priorités : la section **Urgent** d'abord ; tou
   - À trancher : offre gratuite, prix par événement ou par invité, options payantes (relances à la demande, rappel la veille, cartes IA, numéros dédiés).
 - [ ] **Retirer les tournures typiques de l'IA** dans les textes produits avec Claude Code : interface, messages WhatsApp, documentation et commentaires.
 - [ ] **Audit de sécurité** : authentification et sessions, droits (organisateur, support, admin), jetons publics (`/i/`, `/scan/`), webhooks, fichiers importés (Excel, images, SVG), clés et secrets, en-têtes HTTP, dépendances.
-- [ ] **Motion design et publicités Facebook** : vidéos et visuels animés pour lancer la solution (formats Facebook et Instagram), dans l'identité Here!.
+- [x] **Landing page de la solution** (fait du 29 au 30/11 : `/` mène à la landing pour les visiteurs, au tableau de bord une fois connecté ; inscription et connexion sur la page) : page publique qui présente Here! aux organisateurs, distincte de la connexion.
+  - Contenu : la promesse (« Vous invitez, Here! s'occupe du reste »), le parcours en étapes (créer, importer, la carte, WhatsApp, relances et appels, accueil au QR code), les types d'événements, la confidentialité, un appel à l'action vers l'inscription.
+  - Dans l'identité Here! (`uiux/visual-identity/DESIGN.md`), maquettes et cartes existantes réutilisées comme visuels.
+  - Sans prix tant que le **modèle économique** n'est pas tranché ; le statut des appels de la conseillère (inclus ou option) est à fixer avant d'en faire un argument.
+  - Emplacement prévu pour la vidéo de présentation en motion design.
+- [ ] **Motion design et publicités Facebook** : vidéos et visuels animés pour lancer la solution (formats Facebook et Instagram), dans l'identité Here!. Après la landing page : la vidéo de présentation y sera intégrée.
+- [ ] **Support et appels de relance** (en dernier, mini-projet) :
+  - **Améliorer les réponses du support** : qualité et justesse des réponses de l'agent `here-support` (Hermes), connaissance du produit, transmission à l'équipe (`[EQUIPE]`) quand il ne sait pas.
+  - **Agent d'appels de relance** : un second agent qui reprend les appels programmés dans le système (table `calls`, invités en « Appel prévu », `events.call_reminders_enabled`) et appelle les invités au nom de l'hôte pour obtenir leur réponse, puis enregistre le résultat (joint, confirmé, décliné, à rappeler, injoignable) et la note.
+  - À trancher : prestataire de téléphonie et de voix, langue et voix, annonce claire à l'invité qu'il parle à un assistant de Here!, horaires d'appel, nombre de tentatives, passage à un humain. La marque promet aujourd'hui « une vraie équipe qui appelle » (Mariam) : décider comment l'agent s'articule avec la conseillère.
 
 ## Moins urgent (le MVP fonctionne déjà)
 
