@@ -27,7 +27,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/tableau-de-b
             <Greeting />
           </Suspense>
           <h1 className="mt-1 font-heading text-[28px] font-bold tracking-[-0.01em]">Tableau de bord</h1>
-          <p className="mt-1 text-[14px] text-text-muted">Retrouvez ici un aperçu de vos événements et de leur activité.</p>
+          <p className="mt-1 text-[14px] text-text-muted">Vos événements et les réponses de vos invités.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <ButtonLink href={NEW_EVENT} className="h-11 text-[14px]">
@@ -99,7 +99,7 @@ async function Dashboard() {
         <Kpi tone="bg-primary/8 text-primary" icon="participants" label="Invités (total)" value={totals.guests} spark={months.map((m) => m.guests)} sparkLabel="Invités ajoutés par mois">
           {guestTrend !== null ? (
             <>
-              {guestTrend >= 0 ? <Up>+{guestTrend.toLocaleString("fr-FR")} %</Up> : <span className="font-semibold">{guestTrend.toLocaleString("fr-FR")} %</span>} vs mois dernier
+              {guestTrend >= 0 ? <Up>+{guestTrend.toLocaleString("fr-FR")} %</Up> : <span className="font-semibold">{guestTrend.toLocaleString("fr-FR")} %</span>} par rapport au mois dernier
             </>
           ) : (
             `${current.guests.toLocaleString("fr-FR")} ajoutés ce mois`
@@ -206,7 +206,7 @@ function NewEventBanner({ first }: { first: boolean }) {
       <div className="relative z-10 min-w-0 flex-1 sm:max-w-[46%] lg:max-w-[44%]">
         <h3 className="font-heading text-[18px] font-bold">{first ? "Créez votre premier événement" : "Créer un nouvel événement"}</h3>
         <p className="mt-1 text-[14px] text-text-muted">
-          Mariage, dot, baptême, funérailles, séminaire… Créez votre événement, puis importez votre liste d&apos;invités.
+          Mariage, dot, baptême, funérailles, séminaire… Créez votre événement, puis ajoutez vos invités.
         </p>
       </div>
       <div className="pointer-events-none absolute inset-y-0 right-[200px] hidden w-[300px] md:block lg:right-[230px] lg:w-[320px]" aria-hidden="true">
