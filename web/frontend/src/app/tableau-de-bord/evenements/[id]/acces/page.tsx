@@ -132,7 +132,6 @@ async function Access({ params }: { params: Promise<{ id: string }> }) {
             </p>
             <p>Chaque QR code ne permet d&apos;entrer qu&apos;une fois, même si deux agents le scannent en même temps.</p>
             <p>Désactivez un lien à tout moment ; il expire de lui-même 12 h après la fin de l&apos;événement.</p>
-            <p>La caméra du téléphone ne fonctionne qu&apos;avec une adresse en https (le cas en production).</p>
           </div>
         </aside>
       </div>

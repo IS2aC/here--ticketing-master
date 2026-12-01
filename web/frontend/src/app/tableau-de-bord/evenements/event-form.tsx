@@ -111,7 +111,7 @@ export function EventForm({ action, initial, submitLabel, pendingLabel }: Props)
 
       <fieldset className="grid gap-4 rounded-md p-4 shadow-[inset_0_0_0_1px_var(--color-border)]">
         <legend className="px-1 font-heading text-[15px] font-semibold">Ambiance de la carte</legend>
-        <p className="-mt-2 text-[13px] text-text-muted">Repris pour composer et générer votre carte d&apos;invitation.</p>
+        <p className="-mt-2 text-[13px] text-text-muted">Ces informations servent à composer votre carte d&apos;invitation.</p>
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Thème (facultatif)" name="theme" maxLength={100} placeholder="Nuit à Marrakech, chic et doré…" defaultValue={initial.theme} error={e.theme} hint="L'ambiance que la carte doit évoquer." />
           <Field
@@ -121,7 +121,7 @@ export function EventForm({ action, initial, submitLabel, pendingLabel }: Props)
             placeholder="Dress code Libre"
             defaultValue={initial.dress_code === "Dress code Libre" ? "" : initial.dress_code}
             error={e.dress_code}
-            hint="Vide : « Dress code Libre »."
+            hint="Laissé vide, il vaut « Dress code Libre »."
           />
         </div>
         <Colors initial={initial.colors} error={e.colors} />

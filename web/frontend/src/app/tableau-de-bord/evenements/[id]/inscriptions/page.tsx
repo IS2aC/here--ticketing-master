@@ -187,7 +187,7 @@ async function Registration({
           ) : null}
           <p className="flex items-start gap-1.5 text-[12px] text-text-muted">
             <Icon name="cadenas" width={14} height={14} className="mt-0.5 shrink-0" />
-            Le lien a trop circulé ? Créez-en un nouveau pour la même catégorie : l&apos;ancien cesse de fonctionner. Le formulaire se ferme
+            Si le lien a trop circulé, créez-en un nouveau pour la même catégorie : l&apos;ancien cesse de fonctionner. Le formulaire se ferme
             à la date limite de réponse.
           </p>
         </aside>
