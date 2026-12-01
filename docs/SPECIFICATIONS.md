@@ -74,7 +74,7 @@ L'API et le frontend ont chacun leur domaine dans Dokploy ; l'app mobile utilise
 - Contenu : type, formule propre au type, nom de l'événement (titre), nom de l'invité, date, heure, durée, lieu, dress code, message de fin.
 - **Sceau Here!** en pied de chaque carte, non modifiable : QR code unique, « Invitation personnelle », nom de l'invité, nombre de personnes, catégorie et position (en petit), symbole « ! », « Invitation vérifiée par Here! », code `INV-XXXX-XXXX` (dérivé du jeton sans le révéler). Monochrome sur la carte Hommage.
 - Étape 3 « La carte » : aperçu pour l'invité choisi, puis « Préparer les cartes » : une invitation (jeton aléatoire de 32 caractères) par invité qui n'en a pas. Rien n'est envoyé.
-- Image PNG 1080 × 1350 (4:5, optimal dans WhatsApp), publique à `/i/<jeton>/carte.png` ; le QR code mène à la page invité `/i/<jeton>`.
+- Image PNG 1080 × 1350 (4:5, le format que WhatsApp affiche le mieux), publique à `/i/<jeton>/carte.png` ; le QR code mène à la page invité `/i/<jeton>`.
 
 ## Page invité
 
@@ -97,8 +97,8 @@ Prestataire : **WasenderAPI** (session WhatsApp reliée comme appareil connecté
 
 ### Ce que reçoit l'invité (maquette `mobile-message`)
 
-1. **La carte** en image (`/i/<jeton>/carte.png`, publique), avec une légende : « Bonjour <invité>, voici votre invitation pour « <événement> », le <date> à <heure>, <lieu>. Votre carte et votre réponse : » puis le lien de la page invité sur sa propre ligne.
-2. **Relance** : texte « Nous n'avons pas encore votre réponse… » + lien.
+1. **La carte** en image (`/i/<jeton>/carte.png`, publique), avec une légende : « Bonjour <invité>, voici votre invitation pour « <événement> », le <date> à <heure>, <lieu>. Pour voir votre carte et répondre : » puis le lien de la page invité sur sa propre ligne.
+2. **Relance** : texte « Nous n'avons pas encore votre réponse… Pour répondre : » + lien.
 3. **Hommage** (funérailles) : texte sobre au nom de la famille.
 
 **Pas de sondage** (décision du 29/10) : un seul message par invité, la carte et le lien. L'invité répond sur sa page. Moitié moins de messages, donc moins de risque de buter sur la limite de débit du prestataire. Les votes aux sondages envoyés avant cette décision restent enregistrés (webhook `poll.results`). Une réponse sur la page annule les relances encore en file.
@@ -122,7 +122,7 @@ WasenderAPI ne ralentit pas les envois : c'est le worker qui protège le numéro
 | Un invité à la fois (un seul message : la carte et le lien) |  |  |
 | Pause entre deux invités | 20 à 45 s, aléatoire | `WHATSAPP_MIN_DELAY_SECONDS`, `WHATSAPP_MAX_DELAY_SECONDS` |
 | Longue pause | 30 min tous les 25 invités | `WHATSAPP_BATCH_SIZE`, `WHATSAPP_BATCH_PAUSE_MINUTES` |
-| Heures d'envoi (Abidjan) | 8 h – 20 h | `WHATSAPP_SEND_START_HOUR`, `WHATSAPP_SEND_END_HOUR` |
+| Heures d'envoi (Abidjan) | 8 h à 20 h | `WHATSAPP_SEND_START_HOUR`, `WHATSAPP_SEND_END_HOUR` |
 | Relances automatiques | 7 jours avant l'événement (offerte) | `WHATSAPP_REMINDER_DAYS_BEFORE` |
 | Appel après la dernière relance | 2 jours | `WHATSAPP_CALL_DELAY_DAYS` |
 | Relances à la demande (payantes) | désactivées | `WHATSAPP_ON_DEMAND_REMINDERS` |
@@ -162,7 +162,7 @@ PostgreSQL 15 ou plus. Schéma visuel : [base-de-donnees.excalidraw](base-de-don
 | | `guest_imports` | Historique des fichiers Excel/CSV importés : correspondance des colonnes, lignes importées et en erreur. |
 | Cartes | `card_templates` | Les cinq modèles (Cérémonie, Rendez-vous, Officiel, Soirée, Hommage). Plus tard : modèles importés par un organisateur. |
 | | `event_cards` | Carte configurée pour un événement, par catégorie ou par défaut (`category_id` null). |
-| | `invitations` | Carte générée pour un invité (1–1), avec le jeton unique du lien invité et du QR code. |
+| | `invitations` | Carte générée pour un invité (une par invité), avec le jeton unique du lien invité et du QR code. |
 | Invités | `guests` | Invité : nom affiché, téléphone, catégorie, nombre de places, réponse et état des relances. |
 | Relances | `messages` | Messages WhatsApp (invitation, relance) : file d'envoi, texte envoyé, identifiants WasenderAPI et WhatsApp (carte, et sondage pour les messages envoyés avant le 29/10), statut. |
 | | `inbound_messages` | Messages écrits par les invités sur WhatsApp, à traiter par la conseillère. |

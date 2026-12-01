@@ -29,7 +29,7 @@ Le MVP est fonctionnel (05/11). Priorités : la section **Urgent** d'abord ; tou
   - Coûts : OpenRouter et Gemini (textes et images), WasenderAPI (numéros), hébergement (Dokploy, base, stockage des images), support humain (conseillère).
   - Marché : prix des faire-part et invitations numériques, des wedding planners et des services de confirmation de présence, en Côte d'Ivoire et en Afrique de l'Ouest.
   - À trancher : offre gratuite, prix par événement ou par invité, options payantes (relances à la demande, rappel la veille, cartes IA, numéros dédiés).
-- [ ] **Retirer les tournures typiques de l'IA** dans les textes produits avec Claude Code : interface, messages WhatsApp, documentation et commentaires.
+- [ ] **Retirer les tournures typiques de l'IA** dans les textes produits avec Claude Code : interface, messages WhatsApp, documentation et commentaires Interface, messages WhatsApp et documentation faits le 01/12 ; reste : les commentaires du code.
 - [ ] **Audit de sécurité** : authentification et sessions, droits (organisateur, support, admin), jetons publics (`/i/`, `/scan/`), webhooks, fichiers importés (Excel, images, SVG), clés et secrets, en-têtes HTTP, dépendances.
 - [x] **Landing page de la solution** (fait du 29 au 30/11 : `/` mène à la landing pour les visiteurs, au tableau de bord une fois connecté ; inscription et connexion sur la page) : page publique qui présente Here! aux organisateurs, distincte de la connexion.
   - Contenu : la promesse (« Vous invitez, Here! s'occupe du reste »), le parcours en étapes (créer, importer, la carte, WhatsApp, relances et appels, accueil au QR code), les types d'événements, la confidentialité, un appel à l'action vers l'inscription.
