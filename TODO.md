@@ -25,6 +25,13 @@ Le MVP est fonctionnel (05/11). Priorités : la section **Urgent** d'abord ; tou
   - La partie « Illustration » remplace la direction artistique du type dans le prompt de l'image ; la partie « Propositions » s'ajoute au prompt des chartes, avec les textes que chaque composition affiche.
   - Titre de la carte : seulement des mots du titre saisi ; un prénom mal écrit en tête de ligne n'échappe plus à la vérification. Une charte par direction, complétée par les règles.
   - Reste : essayer avec de vraies clés (`IMAGE_*`, `CARD_AI_*`) sur un mariage aux noms longs, une dot avec tenue, des funérailles avec et sans portrait, un concert de jour, une palette claire ; faire relire les formules de deuil et de dot par des organisateurs ivoiriens ; des compositions dédiées pour brunch, réunion, retrouvailles, concert et funérailles.
+- [ ] **Refonte du générateur de cartes (Creative Engine V2)** (ajouté le 02/12) : objectif, un vrai outil agentique qui génère des cartes efficacement, au lieu d'empiler des prompts. Spécification et skills dans [docs/here-creative-engine-v2/](docs/here-creative-engine-v2/IMPLEMENTATION.md).
+  - Approche : un orchestrateur déterministe (machine à états) qui enchaîne des agents spécialisés à sorties JSON validées (Art Director, Design Planner, Prompt Architect, critique multimodale). La composition, le rendu et les contrôles restent du code, pas des agents. Corrections en nombre limité, puis la carte devient un document éditable.
+  - Skills par domaine : types d'événements, direction artistique, composition, couleur, typographie, qualité.
+  - À garder de la V1 : textes exacts tirés des données (rien d'inventé), une carte validée puis N invitations sans nouvel appel IA, export 1080×1350, rendu invité Satori, QR unique et lisible, aucun portrait d'hommage envoyé à l'IA. V2 derrière un feature flag, avec retour à la V1 possible.
+  - **Phase 1 faite le 03/12** : [AUDIT.md](docs/here-creative-engine-v2/AUDIT.md) et [ADR-001.md](docs/here-creative-engine-v2/ADR-001.md) (accepté : rendu Konva dans Node après un spike, jobs en table Postgres avec un worker Node). Tests des invariants V1 ajoutés (portrait d'hommage, QR lisible sur la carte Satori, invitations sans IA) et flag `CARD_STUDIO_ENABLED` (coupé). Prochaine étape : phase 2, spike du rendu serveur. Modèles texte et vision à choisir en phase 3.
+  - Ordre (section 14 de la spécification) : audit du dépôt et feature flag ; contrats, layouts et compilateur ; agents ; critique et classement ; jobs et panneau Studio ; références visuelles ; mise en service progressive.
+  - Remplace à terme les compléments prévus pour la V1 (essais des cartes IA ci-dessus, modèles par type, 1min.ai) : à revoir une fois l'audit fait.
 - [ ] **Modèle économique**, à partir des coûts d'exploitation et des prix du marché.
   - Coûts : OpenRouter et Gemini (textes et images), WasenderAPI (numéros), hébergement (Dokploy, base, stockage des images), support humain (conseillère).
   - Marché : prix des faire-part et invitations numériques, des wedding planners et des services de confirmation de présence, en Côte d'Ivoire et en Afrique de l'Ouest.
@@ -46,6 +53,12 @@ Le MVP est fonctionnel (05/11). Priorités : la section **Urgent** d'abord ; tou
 
 ### Plus tard
 
+- [ ] **Optimisation de la landing page** (checklist du 02/12, à traiter **après la mise en service** : on rend d'abord Here! opérationnel). Liste complète, ordre de traitement et dépendances dans [docs/landing-optimisation.md](docs/landing-optimisation.md). Ordre :
+  1. Galerie publique de cartes premium (acquisition).
+  2. Démonstration sans inscription (conversion).
+  3. Transparence tarifaire (décision d'achat) : attend le **modèle économique**.
+  4. Témoignages et références clients (confiance) : viendront des premiers vrais clients, rien d'inventé.
+  5. Offre dédiée aux professionnels (revenus récurrents).
 - [ ] **Authentification OTP WhatsApp** à l'inscription et à la connexion. Pour l'instant : téléphone ou email + mot de passe. Prévoir une table `otp_codes` (code haché, expiration, nombre d'essais).
 - [ ] **Scan à l'entrée, compléments** : mode hors connexion (liste sur l'appareil, synchronisation au retour du réseau, maquette `mobile-scan-hors-connexion`) ; code PIN en plus du lien ; « Appeler le responsable » (numéro de l'organisateur) ; entrée partielle quand une invitation compte plusieurs personnes.
 - [x] **Limiter les tentatives de connexion** (fait le 29/10) : 5 échecs sur un compte ou 20 depuis une adresse IP en 15 minutes : suspension 15 minutes (aussi pour le « mot de passe actuel » du profil). Table `login_attempts`, gardée 24 h. Le frontend transmet l'adresse IP et le navigateur du visiteur à l'API.

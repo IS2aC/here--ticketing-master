@@ -104,6 +104,8 @@ services:
       CARD_AI_MODEL: ${CARD_AI_MODEL:-}
       CARD_AI_BASE_URL: ${CARD_AI_BASE_URL:-}
       CARD_AI_TIMEOUT_SECONDS: ${CARD_AI_TIMEOUT_SECONDS:-45}
+      # Creative Engine V2, coupé par défaut (voir .env.example).
+      CARD_STUDIO_ENABLED: ${CARD_STUDIO_ENABLED:-false}
     expose:
       - "3000"
     depends_on:
