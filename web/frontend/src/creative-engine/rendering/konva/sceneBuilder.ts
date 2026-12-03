@@ -83,9 +83,10 @@ export function renderDocumentToCanvas(
   const bleed = options.bleedPx;
   const width = page.width + 2 * bleed;
   const height = page.height + 2 * bleed;
-  // Conteneur détaché : la scène n'apparaît jamais dans la page.
-  const container = window.document.createElement("div");
-  const stage = new Konva.Stage({ container, width, height, x: bleed, y: bleed, listening: false });
+  // Conteneur détaché : la scène n'apparaît jamais dans la page. Dans Node (aperçu du studio, Creative Engine
+  // V2), Konva dessine sans DOM : pas de conteneur.
+  const container = typeof window === "undefined" ? undefined : window.document.createElement("div");
+  const stage = new Konva.Stage({ container: container as HTMLDivElement, width, height, x: bleed, y: bleed, listening: false });
   try {
     const background = new Konva.Layer({ listening: false });
     if (options.background === "page") {

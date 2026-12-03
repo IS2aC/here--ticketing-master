@@ -23,6 +23,7 @@
     "react-dom": "19.3.0",
     "react-konva": "^19.3.2",
     "server-only": "^0.0.1",
+    "skia-canvas": "^3.0.8",
     "smartcrop": "^2.0.5",
     "three": "^0.180.0",
     "zod": "^4.6.7",

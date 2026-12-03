@@ -1,0 +1,345 @@
+import type { TextLayout } from "@/lib/card/layout";
+import { createDocument, createImageElement, createShapeElement, createTextElement } from "../../../domain/document/factories.ts";
+import type { CreativeDocument, ImageAsset } from "../../../domain/document/types.ts";
+import type { Element, FontWeight, HexColor, TextElement, TextStyle } from "../../../domain/elements/types.ts";
+import { createId } from "../../../domain/ids.ts";
+import { fittedFontSize } from "../../../editor/actions.ts";
+import { measuredTextHeight } from "../../../editor/textMeasure.ts";
+import { createGuestName, createGuestQr, createGuestTable, GUEST_FONTS, SEAL_ASSET, type GuestSample } from "../../../host/guestFields.ts";
+import { isGrounded, type CardFacts } from "../../../host/proposals/charter.ts";
+import { dressLine } from "../../../host/proposals/compose.ts";
+import { cardTitle, defaultTexts } from "../../../host/proposals/fallback.ts";
+import { TREATMENTS, type Box, type DesignSpec, type Treatment } from "../contracts.ts";
+import { backgroundLuminances, readableOn, type TextCheck } from "./contrast.ts";
+import { faceFor, findFont, missingGlyphs } from "./fontRegistry.ts";
+import { planLayout, type LayoutPlan } from "./layouts.ts";
+import { renderPixels, type AssetBytes } from "./preview.ts";
+
+// Compilateur du studio V2 : DesignSpec + faits de l'événement → CreativeDocument de l'éditeur (format natif,
+// éditable). Tout est déterministe : les blocs de texte sont empilés dans la colonne de la famille, mesurés
+// avec les vraies polices, réduits ensemble s'ils ne tiennent pas. Les faits viennent de Here!, jamais de la spec.
+// Pas de voile systématique (contrairement à la V1) : le traitement sous les textes s'alourdit seulement si le
+// contraste mesuré sur le rendu ne suffit pas (compileWithContrast).
+
+export interface CompileInput {
+  readonly facts: CardFacts;
+  /** Invité d'exemple montré dans l'éditeur (données synthétiques). */
+  readonly sample: GuestSample;
+  /** Image de fond déjà générée (spec.assets[0]) ; null pour une carte sans image. */
+  readonly background: ImageAsset | null;
+}
+
+export class CompileError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CompileError";
+  }
+}
+
+/** Nom d'invité long, pour réserver la place : Satori réduit ensuite chaque nom réel à sa zone. */
+export const LONG_GUEST_NAME = "Marie-Josée Kouassi-N'Guessan";
+
+type Role = "eyebrow" | "title" | "date" | "venue" | "dress" | "guestLabel" | "guestName" | "guestTable" | "closing";
+
+interface Block {
+  readonly role: Role;
+  readonly element: TextElement;
+  /** Lignes permises (retours à la ligne automatiques compris). */
+  readonly maxLines: number;
+  /** Taille minimale avant d'abandonner. */
+  readonly minSize: number;
+  /** Espace après le bloc, avant l'échelle de densité. */
+  readonly after: number;
+}
+
+const NAMES: Record<Role, string> = {
+  eyebrow: "Annonce",
+  title: "Titre",
+  date: "Date",
+  venue: "Lieu",
+  dress: "Tenue",
+  guestLabel: "Invitation",
+  guestName: "Nom de l'invité",
+  guestTable: "Table · catégorie",
+  closing: "Réponse",
+};
+
+/** Graisse disponible la plus proche de `wanted`, dans l'ordre de préférence donné. */
+function weightOf(family: string, preferred: readonly FontWeight[]): FontWeight {
+  const font = findFont(family);
+  return preferred.find((w) => font?.weights.includes(w)) ?? font?.weights[0] ?? 400;
+}
+
+function styleOf(family: string, size: number, color: string, extra: Partial<TextStyle> = {}): Partial<TextStyle> {
+  const script = findFont(family)?.kind === "script";
+  return {
+    fontFamily: family,
+    fontWeight: weightOf(family, [400, 500]),
+    fontSize: size,
+    lineHeight: script ? 1.15 : 1.25,
+    color: color as HexColor,
+    ...extra,
+    // Une calligraphie ne s'écrit ni en capitales ni espacée.
+    ...(script ? { textTransform: "none" as const, letterSpacing: 0 } : {}),
+  };
+}
+
+/** Formules de la spec, celles qui inventent un nom ou un nombre remplacées par celles des règles. */
+export function groundedCopy(spec: DesignSpec, facts: CardFacts): { copy: DesignSpec["copy"]; replaced: string[] } {
+  const fallback = defaultTexts(facts);
+  const replaced: string[] = [];
+  const keep = (key: keyof DesignSpec["copy"], value: string, rule: string) => {
+    if (isGrounded(value, facts)) return value;
+    replaced.push(key);
+    return rule;
+  };
+  return {
+    copy: {
+      eyebrow: keep("eyebrow", spec.copy.eyebrow, fallback.kicker),
+      guestLabel: keep("guestLabel", spec.copy.guestLabel, fallback.guestLabel),
+      closing: keep("closing", spec.copy.closing, fallback.closing),
+    },
+    replaced,
+  };
+}
+
+function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: DesignSpec["copy"], scale: number): Block[] {
+  const { facts, sample } = input;
+  const { palette, fonts } = spec;
+  const col = plan.column;
+  const s = (size: number) => Math.round(size * scale * 10) / 10;
+  const align = plan.align;
+  const text = (role: Role, content: string, style: Partial<TextStyle>, maxLines: number, minSize: number, after: number): Block | null =>
+    content.trim()
+      ? {
+          role,
+          maxLines,
+          minSize,
+          after,
+          element: { ...createTextElement({ x: col.x, y: col.y, width: col.width, height: 10, content, style: { align, ...style } }), name: NAMES[role] },
+        }
+      : null;
+
+  const titleFont = fonts.title;
+  const accentItalic = findFont(fonts.accent)?.italicWeights.includes(400) ? "italic" : "normal";
+  const list: (Block | null)[] = [
+    text("eyebrow", copy.eyebrow, styleOf(fonts.text, s(24), palette.accent, { fontWeight: weightOf(fonts.text, [500, 600, 400]), textTransform: "uppercase", letterSpacing: 0.22 }), 1, 16, 22),
+    text(
+      "title",
+      balancedLines(cardTitle(facts)),
+      styleOf(titleFont, s(plan.titleBase * spec.params.titleScale), palette.ink, { fontWeight: weightOf(titleFont, [600, 700, 500, 400]), lineHeight: findFont(titleFont)?.kind === "script" ? 1.1 : 1.05 }),
+      3,
+      30,
+      40,
+    ),
+    // Date et lieu : une ligne par information, réduite plutôt que coupée (« 15 / h », « Assinie- / Mafia »).
+    text("date", facts.dateLine, styleOf(fonts.text, s(32), palette.ink, { fontWeight: weightOf(fonts.text, [500, 600, 400]) }), 1, 16, 10),
+    text("venue", facts.placeLines.join("\n"), styleOf(fonts.text, s(26), palette.muted), facts.placeLines.length, 15, 16),
+    text("dress", dressLine(facts.dressCode), styleOf(fonts.text, s(24), palette.accent, { fontWeight: weightOf(fonts.text, [500, 400]) }), 2, 18, 16),
+  ];
+  const trimmed = list.filter((b): b is Block => b !== null);
+  const last = trimmed.at(-1);
+  if (last) trimmed[trimmed.length - 1] = { ...last, after: 44 };
+
+  // Champs invité : ce que Satori sait faire (trois polices, texte centré sur x dans sa largeur).
+  const guestFamily = GUEST_FONTS[fonts.guest];
+  const center = col.x + col.width / 2;
+  const guestLayout = (size: number, color: string, font: TextLayout["font"], bold: boolean): TextLayout => ({ x: center, y: 0, size, width: col.width, color, font, bold });
+  const nameSize = s(fonts.guest === "Great Vibes" ? 64 : 54);
+  const guestName: Block = { role: "guestName", maxLines: 1, minSize: 30, after: 4, element: createGuestName(sample, guestLayout(nameSize, palette.ink, guestFamily, fonts.guest !== "Great Vibes")) };
+  const guestTable: Block = { role: "guestTable", maxLines: 1, minSize: 18, after: 36, element: createGuestTable(sample, guestLayout(s(26), palette.muted, "sans", false)) };
+
+  return [
+    ...trimmed,
+    ...[text("guestLabel", copy.guestLabel, styleOf(fonts.accent, s(26), palette.accent, { fontStyle: accentItalic }), 1, 18, 8)].filter((b): b is Block => b !== null),
+    guestName,
+    guestTable,
+    ...[text("closing", balancedLines(facts.rsvpLine ?? copy.closing, 2, 34), styleOf(fonts.accent, s(24), palette.muted, { fontStyle: accentItalic }), 2, 18, 0)].filter((b): b is Block => b !== null),
+  ];
+}
+
+/** Taille qui tient dans `maxLines` lignes à la largeur du bloc ; null si même la taille minimale déborde. */
+function fitBlock(block: Block): TextElement | null {
+  const { element } = block;
+  // Nom de l'invité : la place est réservée pour un nom long, sur une ligne.
+  const probe = block.role === "guestName" ? { ...element, content: LONG_GUEST_NAME } : element;
+  const explicit = probe.content.split("\n").length;
+  let size = element.style.fontSize;
+  if (explicit === block.maxLines || block.maxLines === 1) size = Math.min(size, fittedFontSize(probe, block.minSize, size));
+  // Nom de l'invité : un nom plus long que la réserve est réduit par Satori pour chaque invité ; ici, la taille
+  // minimale suffit.
+  if (block.role === "guestName") {
+    // …mais le nom montré dans l'éditeur tient toujours sur une ligne.
+    size = Math.min(size, fittedFontSize(element, 14, size));
+    const own = { ...element, style: { ...element.style, fontSize: size } };
+    return { ...own, height: size * own.style.lineHeight };
+  }
+  for (;;) {
+    const sized = { ...probe, style: { ...probe.style, fontSize: size } };
+    const height = measuredTextHeight(sized);
+    if (height <= block.maxLines * size * sized.style.lineHeight * 1.05 + 0.5) {
+      const own = { ...element, style: { ...element.style, fontSize: size } };
+      return { ...own, height: measuredTextHeight(own) };
+    }
+    if (size <= block.minSize) return null;
+    size = Math.max(block.minSize, Math.floor(size * 0.94));
+  }
+}
+
+/** Blocs mesurés et placés dans la colonne ; null s'ils ne tiennent pas à cette échelle. */
+function stack(list: readonly Block[], plan: LayoutPlan): TextElement[] | null {
+  const fitted: { block: Block; element: TextElement }[] = [];
+  for (const block of list) {
+    const element = fitBlock(block);
+    if (!element) return null;
+    fitted.push({ block, element });
+  }
+  const gaps = fitted.map(({ block }, i) => (i === fitted.length - 1 ? 0 : block.after * plan.gap));
+  const total = fitted.reduce((sum, { element }, i) => sum + element.height + gaps[i]!, 0);
+  const { column } = plan;
+  if (total > column.height) return null;
+  let y = plan.anchor === "top" ? column.y : plan.anchor === "bottom" ? column.y + column.height - total : column.y + (column.height - total) / 2;
+  return fitted.map(({ element }, i) => {
+    const placed = { ...element, y: Math.round(y * 100) / 100 };
+    y += element.height + gaps[i]!;
+    return placed;
+  });
+}
+
+const SCALES = [1, 0.94, 0.88, 0.82, 0.76, 0.7];
+
+/**
+ * Titre réparti en lignes équilibrées, coupées aux espaces seulement : le moteur de texte couperait sinon un nom
+ * composé avant son trait d'union (« Marie / -Christine »). Un titre déjà coupé (« Aïcha\n& Koffi ») est gardé.
+ */
+export function balancedLines(text: string, maxLines = 3, perLine = 16): string {
+  if (text.includes("\n")) return text;
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines = Math.min(maxLines, words.length, Math.ceil(text.length / perLine));
+  if (lines <= 1) return text;
+  // Toutes les coupures possibles en `lines` lignes ; on garde celle dont la ligne la plus longue est la plus courte.
+  let best: string[] = [text];
+  let bestWidth = Infinity;
+  const split = (start: number, left: number, acc: string[]) => {
+    if (left === 1) {
+      const all = [...acc, words.slice(start).join(" ")];
+      const widest = Math.max(...all.map((l) => l.length));
+      if (widest < bestWidth) [best, bestWidth] = [all, widest];
+      return;
+    }
+    for (let end = start + 1; end <= words.length - left + 1; end++) split(end, left - 1, [...acc, words.slice(start, end).join(" ")]);
+  };
+  split(0, lines, []);
+  return best.join("\n");
+}
+
+function treatmentElements(treatment: Treatment, plan: LayoutPlan, background: string, text: Box): Element[] {
+  if (treatment === "none") return [];
+  const bg = background.toUpperCase();
+  // Le traitement suit les textes réellement posés, pas toute la colonne.
+  const box: Box =
+    treatment === "panel" || plan.fade === "flat"
+      ? { x: Math.max(24, plan.column.x - 44), y: Math.max(24, text.y - 44), width: plan.column.width + 88, height: text.height + 88 }
+      : plan.scrim;
+  const clipped = { ...box, width: Math.min(box.width, 1080 - box.x - (treatment === "panel" || plan.fade === "flat" ? 24 : 0)) };
+  if (treatment === "panel" || plan.fade === "flat") {
+    const fill = `${bg}${treatment === "panel" ? "EB" : "B8"}` as HexColor;
+    return [{ ...createShapeElement({ ...clipped, shape: "rect", fill, cornerRadius: 36 }), name: treatment === "panel" ? "Panneau" : "Voile léger" }];
+  }
+  // Fondu de l'image vers la couleur du fond, puis aplat sous la colonne : les textes ne sont jamais posés sur
+  // la partie à moitié transparente du fondu.
+  const solid = `${bg}F0` as HexColor;
+  const clear = `${bg}00` as HexColor;
+  const FADE = 220;
+  const fadeShape = (y: number, from: HexColor, to: HexColor): Element => ({
+    ...createShapeElement({ x: 0, y, width: 1080, height: FADE, shape: "rect", fill: null }),
+    gradient: { from, to, angle: 90 },
+    name: "Dégradé",
+  });
+  const flat = (y: number, height: number): Element => ({ ...createShapeElement({ x: 0, y, width: 1080, height, shape: "rect", fill: solid }), name: "Aplat" });
+  if (plan.fade === "down") {
+    const top = Math.max(0, text.y - 40);
+    return [fadeShape(top - FADE, clear, solid), flat(top, 1350 - top)];
+  }
+  const bottom = Math.min(1350, text.y + text.height + 40);
+  return [flat(0, bottom), fadeShape(bottom, solid, clear)];
+}
+
+/** Document de la carte pour cette spec et ce traitement. Lève CompileError si les textes ne tiennent pas. */
+export function compileDesign(spec: DesignSpec, input: CompileInput, treatment: Treatment = spec.treatment): CreativeDocument {
+  const plan = planLayout(spec, input.background !== null);
+  const { copy } = groundedCopy(spec, input.facts);
+  let texts: TextElement[] | null = null;
+  for (const scale of SCALES) {
+    texts = stack(blocks(spec, plan, input, copy, scale), plan);
+    if (texts) break;
+  }
+  if (!texts) throw new CompileError(`Les textes ne tiennent pas dans la colonne de « ${spec.layout} », même réduits`);
+  for (const t of texts) {
+    const { fontFamily, fontWeight, fontStyle, textTransform } = t.style;
+    if (!faceFor(fontFamily, fontWeight, fontStyle)) throw new CompileError(`Police non disponible : ${fontFamily} ${fontWeight} ${fontStyle}`);
+    // Jamais de caractère remplacé par une police de secours (« cœur » sans « œ ») : la spec doit changer de police.
+    const shown = textTransform === "uppercase" ? t.content.toLocaleUpperCase("fr") : t.content;
+    const missing = missingGlyphs(fontFamily, fontWeight, fontStyle, shown);
+    if (missing.length > 0) throw new CompileError(`${fontFamily} ne sait pas écrire « ${missing.join(" ")} » (${t.name})`);
+  }
+
+  const top = Math.min(...texts.map((t) => t.y));
+  const textBox: Box = { x: plan.column.x, y: top, width: plan.column.width, height: Math.max(...texts.map((t) => t.y + t.height)) - top };
+  const base = createDocument({ preset: "social-4-5" });
+  const imageId = createId();
+  const sealId = createId();
+  const image: Element[] =
+    plan.image && input.background
+      ? [{ ...createImageElement({ ...plan.image, assetId: imageId, fit: "cover" }), name: "Illustration" }]
+      : [];
+  return {
+    ...base,
+    meta: { ...base.meta, title: `Carte · ${input.facts.title}` },
+    page: { ...base.page, background: { ...base.page.background, color: spec.palette.background as HexColor } },
+    assets: { ...(input.background ? { [imageId]: input.background } : {}), [sealId]: SEAL_ASSET },
+    elements: [...image, ...treatmentElements(treatment, plan, spec.palette.background, textBox), ...texts, createGuestQr(sealId)],
+  };
+}
+
+export interface CompileReport {
+  readonly treatment: Treatment;
+  readonly checks: readonly TextCheck[];
+  readonly passed: boolean;
+  /** Formules de la spec remplacées parce qu'elles inventaient un nom ou un nombre. */
+  readonly replacedCopy: readonly string[];
+}
+
+/**
+ * Carte compilée avec un contraste vérifié sur le rendu : couleurs de la palette d'abord, puis traitement plus
+ * lourd (dégradé, puis panneau) seulement si une couleur ne suffit pas. Renvoie la meilleure version et son rapport.
+ */
+export async function compileWithContrast(
+  spec: DesignSpec,
+  input: CompileInput,
+  bytesOf: AssetBytes,
+): Promise<{ document: CreativeDocument; report: CompileReport }> {
+  const { replaced } = groundedCopy(spec, input.facts);
+  const { ink, muted, accent, background } = spec.palette;
+  const candidates = [ink, accent, muted, background, "#FFFFFF", "#111111"] as HexColor[];
+  let best: { document: CreativeDocument; report: CompileReport } | null = null;
+  for (const treatment of TREATMENTS.slice(TREATMENTS.indexOf(spec.treatment))) {
+    const draft = compileDesign(spec, input, treatment);
+    const pixels = await renderPixels({ ...draft, elements: draft.elements.filter((e) => e.type !== "text") }, bytesOf);
+    const checks: TextCheck[] = [];
+    const elements = draft.elements.map((element) => {
+      if (element.type !== "text") return element;
+      const check = readableOn(element, backgroundLuminances(pixels, element), candidates);
+      checks.push(check);
+      return { ...element, style: { ...element.style, color: check.color } };
+    });
+    const result = {
+      document: { ...draft, elements },
+      report: { treatment, checks, passed: checks.every((c) => c.passed), replacedCopy: replaced },
+    };
+    if (result.report.passed) return result;
+    const failures = (r: CompileReport) => r.checks.filter((c) => !c.passed).length;
+    if (!best || failures(result.report) < failures(best.report)) best = result;
+  }
+  return best!;
+}

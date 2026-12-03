@@ -105,7 +105,7 @@ export function traceMask(
 function applyMask(context: CanvasRenderingContext2D, mask: ImageMask, ratio: number): void {
   const { width, height } = context.canvas;
   const feather = Math.min(mask.feather * ratio, Math.min(width, height) / 6);
-  const matte = window.document.createElement("canvas");
+  const matte = Konva.Util.createCanvasElement(); // navigateur ou Node (Creative Engine V2)
   matte.width = width;
   matte.height = height;
   const shape = matte.getContext("2d");
@@ -136,7 +136,7 @@ export function photoCanvas(
   element: Pick<ImageElement, "mask" | "adjustments">,
   ratio: number,
 ): HTMLCanvasElement {
-  const canvas = window.document.createElement("canvas");
+  const canvas = Konva.Util.createCanvasElement();
   canvas.width = Math.max(1, Math.round(layout.width * ratio));
   canvas.height = Math.max(1, Math.round(layout.height * ratio));
   const context = canvas.getContext("2d", { willReadFrequently: Boolean(element.adjustments) });
