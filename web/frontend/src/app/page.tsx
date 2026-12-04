@@ -105,16 +105,16 @@ function ArrowDot() {
 /** Cartes générées par le studio Here! (briefs du banc, invités fictifs), rendues comme la carte envoyée. */
 const TICKETS = [
   {
-    src: "/images/billets/dot-aicha-yao.webp",
+    src: "/images/billets/dot-aicha-yao-billet.webp",
     event: "Dot",
     idea: "Terre et héritage : la photo du couple en tenue traditionnelle, encadrée comme un tirage.",
     alt: "Carte de la dot d'Aïcha et Yao : photo du couple en pagne dans un cadre fin, fond brun terre, bord rayé pêche, billet crème au nom de Camille N'Guessan avec le QR code.",
   },
   {
-    src: "/images/billets/anniv-30-awa.webp",
+    src: "/images/billets/anniv-30-awa-glamour.webp",
     event: "Anniversaire",
-    idea: "Façon couverture de magazine : le chiffre 30 en très grand, rose, et le portrait d'Awa.",
-    alt: "Carte des 30 ans d'Awa : grand chiffre 30 rose sur fond bordeaux, portrait souriant d'Awa en robe rouge, billet rose pâle au nom de Serge et Nadia Yao avec le QR code.",
+    idea: "Glamour, façon couverture de magazine : le chiffre 30 en très grand, rose, et un portrait studio d'Awa.",
+    alt: "Carte des 30 ans d'Awa : grand chiffre 30 rose sur fond bordeaux, portrait studio d'Awa, souriante, chignon et boucles dorées, robe rouge drapée, billet rose pâle au nom de Serge et Nadia Yao avec le QR code.",
   },
   {
     src: "/images/billets/concert-jazz.webp",
