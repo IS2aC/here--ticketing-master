@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Polices lues à l'exécution pour dessiner les cartes d'invitation (src/lib/card/fonts.ts), et skills de
   // génération des cartes (src/lib/card/skills.ts).
-  outputFileTracingIncludes: { "/**": ["./src/styles/brand/fonts/*.ttf", "./src/lib/card/skills/*.md"] },
+  outputFileTracingIncludes: { "/**": ["./src/styles/brand/fonts/*.ttf", "./src/lib/card/skills/*.md", "./src/creative-engine/server/studio/skills/content/**/*.md"] },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

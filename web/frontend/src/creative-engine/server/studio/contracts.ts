@@ -80,6 +80,36 @@ export const designSpecSchema = z.strictObject({
 });
 export type DesignSpec = z.infer<typeof designSpecSchema>;
 
+/** Styles de direction artistique (skills art-direction/*) que l'Art Director peut choisir. */
+export const STYLE_IDS = [
+  "art-direction/quiet-luxury",
+  "art-direction/fashion-editorial",
+  "art-direction/african-contemporary",
+  "art-direction/art-deco",
+  "art-direction/cinematic-prestige",
+  "art-direction/futuristic-chrome",
+  "art-direction/botanical-fine-art",
+  "art-direction/royal-opulence",
+] as const;
+
+/** Concept de l'Art Director : une idée visuelle dominante, pas encore une mise en page détaillée. */
+export const conceptSchema = z.strictObject({
+  id: z.string().regex(/^[a-z][a-z0-9-]{1,31}$/),
+  name: z.string().trim().min(2).max(60),
+  rationale: z.string().trim().min(10).max(500),
+  styleIds: z.array(z.enum(STYLE_IDS)).min(1).max(2),
+  layout: z.enum(LAYOUTS),
+  palette: z.array(hex).min(2).max(5),
+  visualMotif: z.string().trim().min(5).max(300),
+  mood: z.array(z.string().trim().min(2).max(30)).max(5),
+});
+export type Concept = z.infer<typeof conceptSchema>;
+
+export const directionSchema = z.strictObject({ concepts: z.array(conceptSchema).min(1).max(3) });
+
+/** Prompt Architect : la description de l'image, sans texte ni consigne de mise en page (le code les ajoute). */
+export const assetPromptSchema = z.strictObject({ prompt: z.string().trim().min(40).max(1500) });
+
 /** Rectangle en px de la carte (1080 × 1350). */
 export interface Box {
   readonly x: number;

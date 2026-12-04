@@ -88,7 +88,8 @@ export function cardFacts(event: EventOut): CardFacts {
   };
 }
 
-const FONT_NOTES: Record<string, string> = {
+/** Caractère de chaque police, pour les modèles de langage (chartes V1 et studio V2). */
+export const FONT_NOTES: Record<string, string> = {
   "Great Vibes": "calligraphie fluide, romantique",
   "Pinyon Script": "calligraphie anglaise, très élégante",
   Parisienne: "calligraphie légère, raffinée",
