@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SAMPLE_GUEST } from "@/lib/card/data";
+import { studioEnabled } from "@/creative-engine/server/studio/config";
 import { tableText } from "@/lib/card/layout";
 import { cardFacts } from "@/lib/card/proposals";
 import { getCardSettings, getEvent } from "@/lib/events";
@@ -54,6 +55,7 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
       sample={sample}
       facts={cardFacts(event)}
       qrStyle={settings.layout?.qr_style ?? null}
+      studio={studioEnabled()}
     />
   );
 }

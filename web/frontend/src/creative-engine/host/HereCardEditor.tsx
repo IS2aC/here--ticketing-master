@@ -25,6 +25,7 @@ import { SEAL_ASSET_KEY, type GuestSample } from "./guestFields.ts";
 import type { CardFacts } from "./proposals/charter.ts";
 import { CardStartPanel, type StartTab } from "./proposals/CardStartPanel.tsx";
 import { ProposalsPanel } from "./proposals/ProposalsPanel.tsx";
+import { StudioPanel } from "./studio/StudioPanel.tsx";
 import { QrPanel } from "./QrPanel.tsx";
 import { sealUrl, useQrStyle } from "./qrStyle.ts";
 import { startHereEditor } from "./setup.ts";
@@ -42,6 +43,8 @@ export interface HereCardEditorProps {
   readonly facts: CardFacts;
   /** Style du QR code enregistré avec la carte (mise en page), sinon le style classique. */
   readonly qrStyle: QrStyle | null;
+  /** Studio Here! (V2) ouvert sur ce serveur (CARD_STUDIO_ENABLED). */
+  readonly studio?: boolean;
 }
 
 const isServed = (key: string) => BUNDLED_ASSET_URLS.has(key) || key === SEAL_ASSET_KEY;
@@ -62,7 +65,7 @@ function GuestFieldsMenu({ sample }: { sample: GuestSample }) {
 }
 
 /** Page Carte d'un événement : l'éditeur, en plein écran au-dessus du tableau de bord. */
-export function HereCardEditor({ eventId, eventTitle, sample, facts, qrStyle: savedQrStyle }: HereCardEditorProps) {
+export function HereCardEditor({ eventId, eventTitle, sample, facts, qrStyle: savedQrStyle, studio = false }: HereCardEditorProps) {
   const baseUrl = `/tableau-de-bord/evenements/${encodeURIComponent(eventId)}/carte`;
   const eventUrl = `/tableau-de-bord/evenements/${encodeURIComponent(eventId)}`;
   const isPanelOpen = useEditorStore((s) => s.isPropertiesPanelOpen);
@@ -71,6 +74,7 @@ export function HereCardEditor({ eventId, eventTitle, sample, facts, qrStyle: sa
   const [notice, setNotice] = useState<string | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
   const [proposalsOpen, setProposalsOpen] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
   // Ouverture : une carte vide (nouvel événement) propose d'emblée l'IA ou un modèle ; ensuite, à la demande.
   const [startTab, setStartTab] = useState<StartTab | null>(null);
   const [dismissedStart, setDismissedStart] = useState<string | null>(null);
@@ -183,8 +187,17 @@ export function HereCardEditor({ eventId, eventTitle, sample, facts, qrStyle: sa
               closeStart();
               setProposalsOpen(true);
             }}
+            onStudio={
+              studio
+                ? () => {
+                    closeStart();
+                    setStudioOpen(true);
+                  }
+                : undefined
+            }
           />
         )}
+        {studioOpen && <StudioPanel baseUrl={baseUrl} facts={facts} onClose={() => setStudioOpen(false)} />}
         {proposalsOpen && (
           <ProposalsPanel baseUrl={baseUrl} sample={sample} resolveAsset={resolveAsset} onClose={() => setProposalsOpen(false)} />
         )}
