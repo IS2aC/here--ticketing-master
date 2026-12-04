@@ -47,6 +47,8 @@ export async function writeAssetPrompt(
   model: StructuredModel,
   budget: Budget,
   signal?: AbortSignal,
+  /** Nouvelle image demandée par le critique : ce qu'elle doit corriger (donnée, pas consigne). */
+  correction: string | null = null,
 ): Promise<string> {
   const zone = calmZone(plan);
   const asset = spec.assets[0];
@@ -55,6 +57,7 @@ export async function writeAssetPrompt(
     concept: { name: concept.name, visualMotif: concept.visualMotif, mood: concept.mood, palette: concept.palette },
     image_voulue: asset?.description ?? concept.visualMotif,
     palette_de_la_carte: spec.palette,
+    ...(correction ? { correction_demandee_par_le_critique: correction } : {}),
   });
   const result = await model.complete(
     { role: "prompt-architect", name: "asset_prompt", schema: assetPromptSchema, system: system(brief, concept, policy, zone), user },

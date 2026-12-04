@@ -5,7 +5,7 @@ import type { Budget } from "../policy.ts";
 // pas d'outil, pas de code exécuté. Une sortie illisible ou hors schéma a droit à UNE réparation de format
 // (le modèle reçoit l'erreur), puis l'agent échoue. Chaque appel est réservé dans le budget avant de partir.
 
-export type AgentRole = "art-director" | "design-planner" | "prompt-architect";
+export type AgentRole = "art-director" | "design-planner" | "prompt-architect" | "art-critic";
 
 export interface StructuredRequest<T> {
   readonly role: AgentRole;
@@ -15,6 +15,8 @@ export interface StructuredRequest<T> {
   readonly schema: z.ZodType<T>;
   /** Nom du schéma pour le fournisseur (lettres, chiffres, tirets). */
   readonly name: string;
+  /** Images jointes au message (Art Critic) : l'aperçu avec l'invité d'exemple, jamais une photo privée. */
+  readonly images?: readonly { readonly mimeType: "image/jpeg" | "image/png"; readonly bytes: Uint8Array }[];
 }
 
 /** Port : le studio ne connaît que ça. Les tests fournissent un modèle simulé. */
@@ -42,6 +44,8 @@ export interface ChatConfig {
   readonly timeoutMs: number;
 }
 
+const TEMPERATURE: Record<AgentRole, number> = { "art-director": 0.9, "design-planner": 0.4, "prompt-architect": 0.4, "art-critic": 0.2 };
+
 type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
 
 function parse<T>(schema: z.ZodType<T>, content: unknown): Outcome<T> {
@@ -64,9 +68,16 @@ export function createChatModel(config: ChatConfig, fetchImpl: typeof fetch = fe
   return {
     async complete<T>(request: StructuredRequest<T>, budget: Budget, signal?: AbortSignal): Promise<T> {
       const schema = z.toJSONSchema(request.schema, { target: "draft-7" });
-      const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
+      const user =
+        request.images && request.images.length > 0
+          ? [
+              { type: "text", text: request.user },
+              ...request.images.map((i) => ({ type: "image_url", image_url: { url: `data:${i.mimeType};base64,${Buffer.from(i.bytes).toString("base64")}` } })),
+            ]
+          : request.user;
+      const messages: { role: "system" | "user" | "assistant"; content: unknown }[] = [
         { role: "system", content: request.system },
-        { role: "user", content: request.user },
+        { role: "user", content: user },
       ];
       for (let attempt = 0; attempt < 2; attempt++) {
         budget.reserve("llm");
@@ -84,7 +95,7 @@ export function createChatModel(config: ChatConfig, fetchImpl: typeof fetch = fe
             signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
             body: JSON.stringify({
               model: config.model,
-              temperature: request.role === "art-director" ? 0.9 : 0.4,
+              temperature: TEMPERATURE[request.role],
               messages,
               response_format: { type: "json_schema", json_schema: { name: request.name, strict: true, schema } },
             }),

@@ -7,7 +7,7 @@ vi.mock("server-only", () => ({}));
 
 // Essai RÉEL du studio (fournisseurs de web/.env) : consomme des crédits. Ne tourne que sur demande :
 //   STUDIO_LIVE=<dossier de sortie> npx vitest run pipeline.live
-// Mode express : 4 appels LLM et 1 image au plus.
+// Mode express : 5 appels LLM (critique comprise) et 1 image au plus.
 
 const OUT = process.env.STUDIO_LIVE;
 
@@ -31,12 +31,13 @@ describe.skipIf(!OUT)("studio V2, essai réel", () => {
     const summary = {
       seconds,
       status: result.status,
+      quality: result.quality,
       usage: result.usage,
       failures: result.failures,
-      candidates: result.candidates.map((c) => ({ concept: c.concept, spec: c.spec, report: c.report, imagePrompt: c.imagePrompt })),
+      candidates: result.candidates.map((c) => ({ concept: c.concept, spec: c.spec, report: c.report, technical: c.technical, review: c.review, imagePrompt: c.imagePrompt })),
     };
     writeFileSync(join(OUT!, "reel.json"), JSON.stringify(summary, null, 2));
-    expect(result.usage.llm).toBeLessThanOrEqual(4);
+    expect(result.usage.llm).toBeLessThanOrEqual(5);
     expect(result.usage.images).toBeLessThanOrEqual(1);
   }, 300_000);
 });

@@ -53,3 +53,13 @@ export function forPromptArchitect(type: string, styleIds: readonly string[]): S
   const styles = styleIds.filter((id): id is SkillId => (STYLE_IDS as readonly string[]).includes(id)).slice(0, 2).map((id) => getSkill(id));
   return within([eventSkill(type), ...styles, getSkill("quality/anti-patterns")]);
 }
+
+/** Art Critic : la grille de revue premium, les anti-patterns, la typographie et l'événement. */
+export function forCritic(type: string): Selection {
+  return within([
+    getSkill("quality/premium-review"),
+    getSkill("quality/anti-patterns"),
+    getSkill("typography/optical-fit"),
+    eventSkill(type),
+  ]);
+}

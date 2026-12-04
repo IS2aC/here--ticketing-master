@@ -1,7 +1,7 @@
 import "server-only";
 import { loadImage } from "skia-canvas";
 import { proposalsConfig } from "@/lib/card/proposals";
-import { DEFAULT_QR_STYLE } from "@/lib/card/qr";
+import { DEFAULT_QR_STYLE, SAMPLE_QR_VALUE } from "@/lib/card/qr";
 import { sampleSeal } from "@/lib/card/sampleSeal";
 import { imageGenerationService } from "../imageGeneration/service.ts";
 import type { ImageGenerationErrorBody, ImageGenerationResponse } from "../../integrations/ai/contract.ts";
@@ -10,6 +10,7 @@ import type { ImageGenerator, StudioPorts } from "./pipeline.ts";
 
 // Ports réels du studio V2 : les fournisseurs déjà configurés pour la V1.
 //   - texte : CARD_AI_* (lib/card/proposals.ts), modèle remplaçable par CARD_STUDIO_LLM_MODEL ;
+//   - vision (Art Critic) : CARD_STUDIO_VISION_MODEL, sinon le modèle du studio ;
 //   - images : IMAGE_* (server/imageGeneration), le même service que « Créer avec l'IA ».
 
 export class StudioUnavailable extends Error {
@@ -23,6 +24,14 @@ export function studioModel(env: Readonly<Record<string, string | undefined>> = 
   const config = proposalsConfig();
   if (!config) throw new StudioUnavailable("Aucun modèle de langage configuré (CARD_AI_PROVIDER)");
   const model = env.CARD_STUDIO_LLM_MODEL?.trim() || config.model;
+  return createChatModel({ ...config, model });
+}
+
+/** Modèle de vision de l'Art Critic : CARD_STUDIO_VISION_MODEL, sinon le modèle du studio (qui doit lire les images). */
+export function studioCritic(env: Readonly<Record<string, string | undefined>> = process.env): StructuredModel {
+  const config = proposalsConfig();
+  if (!config) throw new StudioUnavailable("Aucun modèle de langage configuré (CARD_AI_PROVIDER)");
+  const model = env.CARD_STUDIO_VISION_MODEL?.trim() || env.CARD_STUDIO_LLM_MODEL?.trim() || config.model;
   return createChatModel({ ...config, model });
 }
 
@@ -51,8 +60,10 @@ async function previewSeal(): Promise<Uint8Array> {
 export function studioPorts(): StudioPorts {
   return {
     model: studioModel(),
+    critic: studioCritic(),
     images: studioImages(),
     seal: previewSeal,
+    sealQr: SAMPLE_QR_VALUE,
     measure: async (bytes) => {
       const image = await loadImage(Buffer.from(bytes));
       return { width: image.width, height: image.height };

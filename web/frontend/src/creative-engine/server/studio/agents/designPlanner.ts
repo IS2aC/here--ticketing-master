@@ -27,6 +27,7 @@ Garde la famille du concept (« ${concept.layout} ») sauf raison forte.
 Polices autorisées (uniquement celles-ci) :
 ${fonts}
 - fonts.text : jamais une calligraphie (script) ; date et lieu doivent se lire.
+- fonts.accent : jamais une calligraphie non plus (« Invitation personnelle pour » et la phrase de fin font 24 px). La calligraphie se réserve au titre ou au nom de l'invité.
 - fonts.guest (nom de l'invité) : ${Object.keys(GUEST_FONTS).join(", ")} seulement.
 - Deux familles, trois au plus, sur toute la carte.
 

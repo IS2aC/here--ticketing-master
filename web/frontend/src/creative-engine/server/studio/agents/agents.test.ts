@@ -87,6 +87,18 @@ describe("adaptateur LLM à sortie structurée", () => {
     expect(fetchImpl).toHaveBeenCalledOnce();
   });
 
+  it("joint l'image en data URL pour le critique, à côté des données", async () => {
+    const fetchImpl = vi.fn(async () => reply({ ok: true }));
+    const image = { mimeType: "image/jpeg" as const, bytes: new Uint8Array([0xff, 0xd8, 0xff]) };
+    await createChatModel(config, fetchImpl).complete({ role: "art-critic", name: "t", schema, system: "s", user: "{}", images: [image] }, new Budget({ maxLlmCalls: 5, maxImageCalls: 0 }));
+    const body = JSON.parse((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(body.messages[1].content).toEqual([
+      { type: "text", text: "{}" },
+      { type: "image_url", image_url: { url: "data:image/jpeg;base64,/9j/" } },
+    ]);
+    expect(body.temperature).toBe(0.2);
+  });
+
   it("refuse de partir quand le budget est épuisé", async () => {
     const fetchImpl = vi.fn(async () => reply({ ok: true }));
     const call = createChatModel(config, fetchImpl).complete({ role: "art-director", name: "t", schema, system: "s", user: "{}" }, new Budget({ maxLlmCalls: 0, maxImageCalls: 0 }));

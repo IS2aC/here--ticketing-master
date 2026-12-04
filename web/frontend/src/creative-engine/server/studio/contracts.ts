@@ -117,3 +117,80 @@ export interface Box {
   readonly width: number;
   readonly height: number;
 }
+
+/** Critères de l'Art Critic et leur poids (spécification § 10). Le score pondéré est calculé par le code. */
+export const CRITERIA = {
+  direction: 0.2,
+  composition: 0.2,
+  typography: 0.2,
+  originality: 0.1,
+  palette: 0.1,
+  premium: 0.1,
+  brief: 0.1,
+} as const;
+export type Criterion = keyof typeof CRITERIA;
+
+/** Seuil provisoire de qualité, sur 10 (à calibrer avec des designers et des organisateurs). */
+export const QUALITY_THRESHOLD = 8;
+
+/**
+ * Corrections que le critique peut proposer : des changements de la DesignSpec, jamais de code ni de coordonnées.
+ * `target` et `value` sont lus selon `op` puis la spec corrigée repasse la validation complète.
+ *   set-font          target : title | text | accent | guest      value : une famille autorisée
+ *   set-color         target : background | ink | muted | accent  value : #RRGGBB
+ *   set-title-scale   value : 0.7 à 1.4
+ *   set-density       value : airy | balanced | dense
+ *   set-treatment     value : none | gradient | panel
+ *   set-layout        value : une famille de mise en page
+ *   set-image-side    value : left | right | top
+ *   clear-copy        target : eyebrow | closing   (moins de texte décoratif)
+ *   regenerate-image  value : ce que la nouvelle image doit corriger (une phrase)
+ */
+export const REPAIR_OPS = [
+  "set-font",
+  "set-color",
+  "set-title-scale",
+  "set-density",
+  "set-treatment",
+  "set-layout",
+  "set-image-side",
+  "clear-copy",
+  "regenerate-image",
+] as const;
+export const REPAIR_TARGETS = ["title", "text", "accent", "guest", "background", "ink", "muted", "eyebrow", "closing"] as const;
+
+export const repairOpSchema = z.strictObject({
+  op: z.enum(REPAIR_OPS),
+  target: z.enum(REPAIR_TARGETS).nullable(),
+  value: z.string().trim().max(200).nullable(),
+});
+export type RepairOp = z.infer<typeof repairOpSchema>;
+
+const score = z.number().min(0).max(10);
+
+export const critiqueSchema = z.strictObject({
+  scores: z.strictObject({
+    direction: score,
+    composition: score,
+    typography: score,
+    originality: score,
+    palette: score,
+    premium: score,
+    brief: score,
+  }),
+  issues: z
+    .array(
+      z.strictObject({
+        category: z.enum(["hierarchy", "composition", "typography", "palette", "image", "brief", "other"]),
+        severity: z.enum(["minor", "major", "critical"]),
+        /** Défaut observable, ou goût : seuls les défauts observables déclenchent une correction. */
+        observable: z.boolean(),
+        explanation: z.string().trim().min(5).max(300),
+        repair: repairOpSchema.nullable(),
+      }),
+    )
+    .max(8),
+  confidence: z.number().min(0).max(1),
+  summary: z.string().trim().max(400),
+});
+export type Critique = z.infer<typeof critiqueSchema>;

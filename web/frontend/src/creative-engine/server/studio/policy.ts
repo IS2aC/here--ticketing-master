@@ -40,18 +40,23 @@ export interface StudioPolicy {
   /** Appels LLM et images pour tout le job. */
   readonly maxLlmCalls: number;
   readonly maxImageCalls: number;
+  /** Tours de correction après la critique, par concept (spécification § 11). */
+  readonly maxRepairs: number;
+  /** L'aperçu peut-il partir chez le critique ? Jamais s'il porte un portrait privé. */
+  readonly critique: boolean;
   /** Hommage : aucun personnage, visage ni silhouette dans les images. */
   readonly noPeople: boolean;
   /** Photos de l'organisateur envoyées au fournisseur d'images : jamais en V2 initiale. */
   readonly sendReferences: false;
 }
 
-/** Plafonds par mode (spécification § 11) ; les réparations de la phase 4 s'y ajouteront. */
-const LIMITS: Record<StudioMode, { concepts: number; llm: number; images: number }> = {
-  // 1 concept : direction, plan (+1 réparation), prompt.
-  express: { concepts: 1, llm: 4, images: 1 },
-  // 3 concepts : direction, puis plan (+1 réparation) et prompt par concept.
-  studio: { concepts: 3, llm: 10, images: 3 },
+/** Plafonds par mode (spécification § 11). Les réparations de format de l'adaptateur comptent aussi. */
+const LIMITS: Record<StudioMode, { concepts: number; llm: number; images: number; repairs: number }> = {
+  // 1 concept : direction, plan (+1 réparation de spec), prompt, critique. Pas de correction par l'IA.
+  express: { concepts: 1, llm: 5, images: 1, repairs: 0 },
+  // 3 concepts : direction, puis par concept plan (+1), prompt, critique, et un tour de correction
+  // (critique, et prompt si l'image est refaite). 4 images en tout : 3, plus une seule image refaite.
+  studio: { concepts: 3, llm: 18, images: 4, repairs: 1 },
 };
 
 export function resolvePolicy(brief: CreativeBrief): StudioPolicy {
@@ -65,6 +70,8 @@ export function resolvePolicy(brief: CreativeBrief): StudioPolicy {
     maxConcepts: limits.concepts,
     maxLlmCalls: limits.llm,
     maxImageCalls: limits.images,
+    maxRepairs: limits.repairs,
+    critique: !brief.portrait,
     noPeople: tribute,
     sendReferences: false,
   };

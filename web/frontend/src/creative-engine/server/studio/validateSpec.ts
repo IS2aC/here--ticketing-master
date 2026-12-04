@@ -23,6 +23,8 @@ export function validateSpec(input: unknown, options: { readonly hasImage: boole
   if (NEEDS_IMAGE.has(spec.layout) && spec.assets.length === 0) problems.push(`assets : « ${spec.layout} » demande une image de fond`);
   // Date, lieu et tenue doivent se lire : pas de calligraphie pour le texte courant.
   if (kindOf(spec.fonts.text) === "script") problems.push("fonts.text : une calligraphie n'est pas lisible pour la date et le lieu");
+  // Surtitre de l'invité et phrase de fin : 24 à 26 px. Une calligraphie à cette taille ne se lit pas (essai réel du 04/12).
+  if (kindOf(spec.fonts.accent) === "script") problems.push("fonts.accent : une calligraphie n'est pas lisible à la taille des petites formules");
   const { background, ink, muted, accent } = spec.palette;
   // Contraste de la palette sur son propre fond : les dégradés et panneaux sont de cette couleur. Le contraste
   // réel, sur l'image, est mesuré après le rendu.
