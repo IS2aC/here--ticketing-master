@@ -22,13 +22,22 @@ export interface LayoutPlan {
   readonly anchor: "top" | "center" | "bottom";
   /** Zone du dégradé ou du panneau, s'il y en a un. */
   readonly scrim: Box;
-  /** Sens du dégradé : vers le bas (opaque en bas), vers le haut (opaque en haut) ou uniforme. */
-  readonly fade: "down" | "up" | "band" | "flat";
+  /** Sens du dégradé : vers le bas (opaque en bas), vers le haut (opaque en haut), sur le côté gauche ou uniforme. */
+  readonly fade: "down" | "up" | "band" | "side" | "flat";
   /** Taille de base du titre, avant `titleScale`. */
   readonly titleBase: number;
   /** Multiplicateur des espaces entre blocs. */
   readonly gap: number;
+  /** Deuxième colonne, sous la première : date, lieu et tenue y vont (framed). */
+  readonly lower?: Box;
+  /** Bord rayé de la carte (framed). */
+  readonly stripe?: Box;
 }
+
+/** Photo encadrée de « framed », et largeur de son bord rayé. */
+export const FRAMED = { photo: { width: 470, height: 640 }, top: 96, stripe: 40 } as const;
+/** Début de l'image de « numeral » et largeur du fondu qui la mêle à la couleur du fond. */
+export const NUMERAL = { imageX: 340, fade: 460, column: 540 } as const;
 
 const MARGIN = { airy: 96, balanced: 80, dense: 64 } as const;
 const GAP = { airy: 1.3, balanced: 1, dense: 0.8 } as const;
@@ -98,6 +107,26 @@ export function planLayout(spec: Pick<DesignSpec, "layout" | "params">, hasImage
       const column = { x: m, y: top + 60, width: W - 2 * m, height: ABOVE_SEAL - top - 60 };
       return { layout: "full-bleed", image: hasImage ? full : null, column, align: "left", anchor: "bottom", scrim: { x: 0, y: top - 80, width: W, height: H - top + 80 }, fade: "down", titleBase: 96, gap };
     }
+    case "framed": {
+      const { photo, top, stripe } = FRAMED;
+      const right = spec.params.imageSide === "right";
+      // Photo d'un côté, bord rayé de l'autre ; titre et formule à côté de la photo, date et lieu dessous.
+      const inner = { left: right ? stripe + 48 : m, right: right ? W - m : W - stripe - 32 };
+      const image = { x: right ? inner.right - photo.width : inner.left, y: top, ...photo };
+      const column = right
+        ? { x: inner.left, y: top, width: image.x - 56 - inner.left, height: photo.height }
+        : { x: image.x + photo.width + 56, y: top, width: inner.right - (image.x + photo.width + 56), height: photo.height };
+      const lowerY = top + photo.height + 44;
+      const lower = { x: inner.left, y: lowerY, width: inner.right - inner.left, height: ABOVE_SEAL - lowerY };
+      const stripeBox = { x: right ? 0 : W - stripe, y: 0, width: stripe, height: H };
+      return { layout: "framed", image: hasImage ? image : null, column, align: "left", anchor: "center", scrim: column, fade: "flat", titleBase: 108, gap, lower, stripe: stripeBox };
+    }
+    case "numeral": {
+      // Chiffre de l'âge, prénom, date et lieu à gauche ; portrait à droite, fondu dans la couleur du fond.
+      const column = { x: m, y: m, width: NUMERAL.column, height: ABOVE_SEAL - m };
+      const image = { x: NUMERAL.imageX, y: 0, width: W - NUMERAL.imageX, height: H };
+      return { layout: "numeral", image: hasImage ? image : null, column, align: "left", anchor: "bottom", scrim: { x: 0, y: 0, width: m + NUMERAL.column + 40, height: H }, fade: "side", titleBase: 116, gap };
+    }
     case "type-first": {
       const column = { x: m + 20, y: m + 40, width: W - 2 * (m + 20), height: ABOVE_SEAL - (m + 40) };
       return { layout: "type-first", image: null, column, align: "center", anchor: "center", scrim: inflate(column, 48), fade: "flat", titleBase: 136, gap };
@@ -110,7 +139,7 @@ export const roomSteps = (layout: LayoutId): number =>
   layout === "editorial" ? EDITORIAL_BANDS.length : layout === "full-bleed" ? FULL_BLEED_TOPS.length : 1;
 
 /** Familles qui n'ont pas de sens sans image de fond. */
-export const NEEDS_IMAGE: ReadonlySet<LayoutId> = new Set(["editorial", "split", "asymmetric", "full-bleed"]);
+export const NEEDS_IMAGE: ReadonlySet<LayoutId> = new Set(["editorial", "split", "asymmetric", "full-bleed", "framed", "numeral"]);
 
 export function intersects(a: Box, b: Box): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;

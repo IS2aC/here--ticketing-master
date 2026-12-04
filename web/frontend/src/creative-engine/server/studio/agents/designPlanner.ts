@@ -34,8 +34,9 @@ ${fonts}
 
 Palette : background est la couleur du fond, et celle des dégradés et panneaux ; ink (titre, date, nom) doit contraster à 4,5:1 au moins sur background, muted et accent à 3:1 au moins.
 ${brief.facts.colors.length > 0 ? `Code couleur de l'organisateur : ${brief.facts.colors.slice(0, 2).join(" et ")}. Ces couleurs DOIVENT figurer dans la palette (fond, encre ou accent), au plus légèrement ajustées pour le contraste.\n` : ""}treatment : « none » si l'image laisse une zone calme sous les textes (ou s'il n'y a pas d'image), « gradient » sinon ; « panel » seulement en dernier recours. Le moteur alourdit lui-même si le contraste mesuré ne suffit pas.
-copy : formules en français, sans faute ni emoji ; eyebrow ${COPY_LIMITS.eyebrow} caractères au plus (« Nous nous marions »), guestLabel ${COPY_LIMITS.guestLabel} (« Invitation personnelle pour »), closing ${COPY_LIMITS.closing} (phrase de fin, sans date). N'invente AUCUN nom, chiffre, lieu, horaire ni contrainte : une formule qui en contient est remplacée.
+copy : formules en français, sans faute ni emoji ; eyebrow ${COPY_LIMITS.eyebrow} caractères au plus (« Nous nous marions » ; une annonce pour l'invité, jamais le nom du concept ni un mot de mise en page), guestLabel ${COPY_LIMITS.guestLabel} (« Invitation personnelle pour »), closing ${COPY_LIMITS.closing} (phrase de fin, sans date). N'invente AUCUN nom, chiffre, lieu, horaire ni contrainte : une formule qui en contient est remplacée.
 assets : une image de fond décrite en français (sujet, matière, lumière, palette), toujours, sauf pour type-first (liste vide). Pas de texte, logo ni QR code dans l'image.
+framed et numeral : l'image est un portrait des personnes fêtées (inventées), visage entier et visible, jamais un objet ni un tissu seul ; framed : imageSide left, sauf raison forte.
 version : ${SPEC_VERSION} ; conceptId : « ${concept.id} ».
 
 Skills :

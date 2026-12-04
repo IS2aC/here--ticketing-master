@@ -94,4 +94,21 @@ export const SPECS: Record<DesignSpec["layout"], DesignSpec> = {
     treatment: "none",
     assets: [],
   },
+  framed: {
+    ...base,
+    conceptId: "terre-heritage",
+    layout: "framed",
+    palette: { background: "#6B2A1E", ink: "#FBEFE3", muted: "#F0D7C2", accent: "#E8B07E" },
+    fonts: { title: "Cormorant Garamond", text: "Poppins", accent: "Poppins", guest: "Playfair Display" },
+    treatment: "none",
+  },
+  numeral: {
+    ...base,
+    conceptId: "chapitre",
+    layout: "numeral",
+    params: { ...base.params, imageSide: "right" },
+    palette: { background: "#4A0D24", ink: "#FFFFFF", muted: "#F6D6E0", accent: "#FF9EC4" },
+    fonts: { title: "Playfair Display", text: "Poppins", accent: "Poppins", guest: "Poppins" },
+    treatment: "none",
+  },
 };

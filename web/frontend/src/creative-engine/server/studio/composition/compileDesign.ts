@@ -12,7 +12,7 @@ import { cardTitle, defaultTexts } from "../../../host/proposals/fallback.ts";
 import { TREATMENTS, type Box, type DesignSpec, type Treatment } from "../contracts.ts";
 import { backgroundLuminances, readableOn, type TextCheck } from "./contrast.ts";
 import { faceFor, findFont, missingGlyphs } from "./fontRegistry.ts";
-import { planLayout, roomSteps, type LayoutPlan } from "./layouts.ts";
+import { FRAMED, NUMERAL, planLayout, roomSteps, type LayoutPlan } from "./layouts.ts";
 import { renderPixels, type AssetBytes } from "./preview.ts";
 
 // Compilateur du studio V2 : DesignSpec + faits de l'événement → CreativeDocument de l'éditeur (format natif,
@@ -38,7 +38,7 @@ export class CompileError extends Error {
 
 export { LONG_GUEST_NAME };
 
-type Role = "eyebrow" | "title" | "date" | "venue" | "dress" | "guestLabel" | "guestName" | "guestTable" | "closing";
+type Role = "eyebrow" | "numeral" | "title" | "date" | "venue" | "dress" | "guestLabel" | "guestName" | "guestTable" | "closing";
 
 interface Block {
   readonly role: Role;
@@ -55,6 +55,7 @@ interface Block {
 
 const NAMES: Record<Role, string> = {
   eyebrow: "Annonce",
+  numeral: "Âge",
   title: "Titre",
   date: "Date",
   venue: "Lieu",
@@ -109,12 +110,26 @@ export function groundedCopy(spec: DesignSpec, facts: CardFacts): { copy: Design
  * (environ 390 points de large), où 22 px deviennent à peine 8 points. Banc du 04/12 (ADR-006 § 9) : les petits
  * textes de la V2 étaient trop petits. Une carte qui ne tient pas à ces tailles est refusée, pas rétrécie.
  */
+/** Âge annoncé par le titre (« Les 50 ans de Marie-Christine » → « 50 ») ; null sans âge. */
+export function ageOf(facts: CardFacts): string | null {
+  return /(?:^|\s)(\d{1,3})\s*ans\b/i.exec(facts.title)?.[1] ?? null;
+}
+
+/** Titre sous le chiffre de « numeral » : le prénom seul quand le titre le donne après l'âge. */
+export function numeralTitle(facts: CardFacts): string {
+  const name = /\d{1,3}\s*ans\s+(?:de\s+|d['’]\s*)(.+)$/iu.exec(facts.title)?.[1]?.trim();
+  return name && /^\p{Lu}/u.test(name) ? name : cardTitle(facts);
+}
+
+/** Rôles posés dans la colonne du bas quand la famille en a une (framed). */
+const LOWER_ROLES: ReadonlySet<Role> = new Set(["date", "venue", "dress"]);
+
 export const MIN_READABLE = { eyebrow: 20, date: 26, venue: 22, dress: 22, guestLabel: 22, guestTable: 22, closing: 22 } as const;
 
 function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: DesignSpec["copy"], scale: number): Block[] {
   const { facts } = input;
   const { palette, fonts } = spec;
-  const col = plan.column;
+  const columnOf = (role: Role) => (plan.lower && LOWER_ROLES.has(role) ? plan.lower : plan.column);
   const s = (size: number) => Math.round(size * scale * 10) / 10;
   /** Taille réduite avec l'échelle, jamais sous le minimum lisible. */
   const at = (size: number, floor: number) => Math.max(floor, s(size));
@@ -126,15 +141,20 @@ function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: D
           maxLines,
           minSize,
           after,
-          element: { ...createTextElement({ x: col.x, y: col.y, width: col.width, height: 10, content, style: { align, ...style } }), name: NAMES[role] },
+          element: { ...createTextElement({ ...columnOf(role), height: 10, content, style: { align, ...style } }), name: NAMES[role] },
         }
       : null;
 
   const titleFont = fonts.title;
-  const titleLines = balancedLines(cardTitle(facts));
+  const age = plan.layout === "numeral" ? ageOf(facts) : null;
+  const titleLines = balancedLines(age ? numeralTitle(facts) : cardTitle(facts));
   const accentItalic = findFont(fonts.accent)?.italicWeights.includes(400) ? "italic" : "normal";
   const list: (Block | null)[] = [
     text("eyebrow", copy.eyebrow, styleOf(fonts.text, at(24, MIN_READABLE.eyebrow), palette.accent, { fontWeight: weightOf(fonts.text, [500, 600, 400]), textTransform: "uppercase", letterSpacing: 0.22 }), 1, MIN_READABLE.eyebrow, 22),
+    age
+      ? // Chiffre dans la police du texte, en gras : les chiffres elzéviriens d'un titre à empattements (Playfair) sont trop petits.
+        text("numeral", age, styleOf(fonts.text, s(360 * spec.params.titleScale), palette.accent, { fontWeight: weightOf(fonts.text, [800, 700, 600, 400]), lineHeight: 0.9, letterSpacing: -0.05 }), 1, 180, 8)
+      : null,
     text(
       "title",
       titleLines,
@@ -215,6 +235,15 @@ function stack(list: readonly Block[], plan: LayoutPlan, scale: number): TextEle
   });
 }
 
+/** Blocs placés dans la colonne, et dans la colonne du bas pour la date et le lieu quand la famille en a une. */
+function stackAll(list: readonly Block[], plan: LayoutPlan, scale: number): TextElement[] | null {
+  const { lower } = plan;
+  if (!lower) return stack(list, plan, scale);
+  const upper = stack(list.filter((b) => !LOWER_ROLES.has(b.role)), plan, scale);
+  const below = upper && stack(list.filter((b) => LOWER_ROLES.has(b.role)), { ...plan, column: lower, anchor: "top" }, scale);
+  return upper && below ? [...upper, ...below] : null;
+}
+
 const SCALES = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58];
 
 /**
@@ -248,9 +277,57 @@ export function balancedLines(text: string, maxLines = 3, perLine = 16): string 
   return best.join("\n");
 }
 
+/** Décor propre à la famille : cadre et bord rayé de « framed », fondu du portrait de « numeral ». */
+function layoutDecor(plan: LayoutPlan, palette: DesignSpec["palette"]): Element[] {
+  const bg = palette.background.toUpperCase();
+  const accent = palette.accent as HexColor;
+  if (plan.layout === "numeral" && plan.image) {
+    return [
+      {
+        ...createShapeElement({ x: plan.image.x - 1, y: 0, width: NUMERAL.fade, height: 1350, shape: "rect", fill: null }),
+        gradient: { from: `${bg}FF` as HexColor, to: `${bg}00` as HexColor, angle: 0 },
+        name: "Fondu du portrait",
+      },
+    ];
+  }
+  if (plan.layout !== "framed") return [];
+  const decor: Element[] = [];
+  if (plan.image) {
+    const inset = 14;
+    const { x, y, width, height } = plan.image;
+    decor.push({
+      ...createShapeElement({ x: x - inset, y: y - inset, width: width + 2 * inset, height: height + 2 * inset, shape: "rect", fill: null, stroke: { color: accent, width: 2, style: "solid" } }),
+      name: "Cadre de la photo",
+    });
+  }
+  if (plan.stripe) {
+    // Rayures en biais : des segments à 45° dans la largeur du bord.
+    const { x, width } = plan.stripe;
+    const length = Math.round(width * Math.SQRT2);
+    for (let cy = -FRAMED.stripe; cy < 1350 + FRAMED.stripe; cy += 26) {
+      decor.push({
+        ...createShapeElement({ x: x + width / 2 - length / 2, y: cy, width: length, height: 0, shape: "line", stroke: { color: accent, width: 7, style: "solid" } }),
+        rotation: 315,
+        name: "Rayure",
+      });
+    }
+  }
+  return decor;
+}
+
 function treatmentElements(treatment: Treatment, plan: LayoutPlan, background: string, text: Box): Element[] {
-  if (treatment === "none") return [];
+  // Photo encadrée : les textes sont posés sur la couleur du fond, jamais sur l'image.
+  if (treatment === "none" || plan.layout === "framed") return [];
   const bg = background.toUpperCase();
+  if (plan.fade === "side") {
+    // Aplat sous la colonne, fondu vers le portrait.
+    const right = plan.scrim.x + plan.scrim.width;
+    const alpha = treatment === "panel" ? "F2" : "D9";
+    return [
+      { ...createShapeElement({ x: 0, y: 0, width: right, height: 1350, shape: "rect", fill: `${bg}${alpha}` as HexColor }), name: "Aplat" },
+      { ...createShapeElement({ x: right, y: 0, width: 200, height: 1350, shape: "rect", fill: null }), gradient: { from: `${bg}${alpha}` as HexColor, to: `${bg}00` as HexColor, angle: 0 }, name: "Dégradé" },
+    ];
+  }
   // Le traitement suit les textes réellement posés, pas toute la colonne.
   const box: Box =
     treatment === "panel" || plan.fade === "flat"
@@ -315,7 +392,7 @@ export function compileDesign(spec: DesignSpec, input: CompileInput, treatment: 
   for (let room = 0; room < roomSteps(spec.layout) && !texts; room++) {
     plan = planLayout(spec, input.background !== null, room);
     for (const scale of SCALES) {
-      texts = stack(blocks(spec, plan, input, copy, scale), plan, scale);
+      texts = stackAll(blocks(spec, plan, input, copy, scale), plan, scale);
       if (texts) break;
     }
   }
@@ -343,7 +420,7 @@ export function compileDesign(spec: DesignSpec, input: CompileInput, treatment: 
     meta: { ...base.meta, title: `Carte · ${input.facts.title}` },
     page: { ...base.page, background: { ...base.page.background, color: spec.palette.background as HexColor } },
     assets: { ...(input.background ? { [imageId]: input.background } : {}), [qrId]: STUB_QR_ASSET },
-    elements: [...image, ...treatmentElements(treatment, plan, spec.palette.background, textBox), ...texts, ...stubElements(spec, input, qrId)],
+    elements: [...image, ...layoutDecor(plan, spec.palette), ...treatmentElements(treatment, plan, spec.palette.background, textBox), ...texts, ...stubElements(spec, input, qrId)],
   };
 }
 

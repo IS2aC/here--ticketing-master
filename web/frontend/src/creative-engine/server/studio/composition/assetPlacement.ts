@@ -12,6 +12,10 @@ export const LAYOUT_NOTES: Record<LayoutId, string> = {
   asymmetric: "image plein cadre, gros titre aligné à gauche en haut ; affiche, audacieux. Le haut de l'image doit être calme.",
   "full-bleed": "image plein cadre, textes alignés à gauche dans le bas ; immersif. Le bas de l'image doit être calme.",
   "type-first": "pas d'image : la typographie fait la carte, sur la couleur du fond ; épuré, lettré.",
+  framed:
+    "photo encadrée d'un filet, comme un tirage posé sur la carte (params.imageSide : left ou right), titre et formule à côté, date et lieu dessous, bord de la carte rayé à l'accent ; chaleureux, familial. Pour un couple, une famille, une dot, un mariage : la photo montre les personnes, cadrées serré.",
+  numeral:
+    "le chiffre de l'âge en très grand à l'accent, le prénom dessous, portrait sur la droite qui se fond dans la couleur du fond ; affiche, festif. Seulement pour un anniversaire dont le titre donne l'âge ; le tiers gauche de l'image doit être calme.",
 };
 
 const pct = (value: number) => `${Math.round(value * 100)} %`;

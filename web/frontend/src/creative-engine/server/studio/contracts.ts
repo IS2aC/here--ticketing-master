@@ -16,7 +16,7 @@ const families = FONT_CATALOG.map((f) => f.family) as [string, ...string[]];
 const guestFamilies = Object.keys(GUEST_FONTS) as [keyof typeof GUEST_FONTS, ...(keyof typeof GUEST_FONTS)[]];
 
 /** Familles de mise en page réellement implémentées (composition/layouts.ts). Les autres viendront après validation visuelle. */
-export const LAYOUTS = ["centered", "editorial", "split", "asymmetric", "full-bleed", "type-first"] as const;
+export const LAYOUTS = ["centered", "editorial", "split", "asymmetric", "full-bleed", "type-first", "framed", "numeral"] as const;
 export type LayoutId = (typeof LAYOUTS)[number];
 
 /**

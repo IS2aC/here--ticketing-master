@@ -105,16 +105,16 @@ function ArrowDot() {
 /** Cartes générées par le studio Here! (briefs du banc, invités fictifs), rendues comme la carte envoyée. */
 const TICKETS = [
   {
-    src: "/images/billets/mariage-bordeaux.webp",
-    event: "Mariage",
-    idea: "Bordeaux et crème, très élégant, un peu comme un billet de cinéma.",
-    alt: "Carte de mariage de Mariam et Serge : rideau de velours bordeaux, texte sur fond crème, billet bordeaux au nom d'Aya Kouamé avec le QR code.",
+    src: "/images/billets/dot-aicha-yao.webp",
+    event: "Dot",
+    idea: "Terre et héritage : la photo du couple en tenue traditionnelle, encadrée comme un tirage.",
+    alt: "Carte de la dot d'Aïcha et Yao : photo du couple en pagne dans un cadre fin, fond brun terre, bord rayé pêche, billet crème au nom de Camille N'Guessan avec le QR code.",
   },
   {
-    src: "/images/billets/anniv-50-ans.webp",
+    src: "/images/billets/anniv-30-awa.webp",
     event: "Anniversaire",
-    idea: "Gala doré, champagne, élégant pour mes 50 ans.",
-    alt: "Carte des 50 ans de Marie-Christine : fond bleu nuit et filets dorés, billet ivoire au nom de Serge et Nadia Yao avec le QR code.",
+    idea: "Façon couverture de magazine : le chiffre 30 en très grand, rose, et le portrait d'Awa.",
+    alt: "Carte des 30 ans d'Awa : grand chiffre 30 rose sur fond bordeaux, portrait souriant d'Awa en robe rouge, billet rose pâle au nom de Serge et Nadia Yao avec le QR code.",
   },
   {
     src: "/images/billets/concert-jazz.webp",

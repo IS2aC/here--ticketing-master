@@ -1,5 +1,6 @@
 import { directionSchema, LAYOUTS, type Concept, type LayoutId } from "../contracts.ts";
 import { LAYOUT_NOTES } from "../composition/assetPlacement.ts";
+import { ageOf } from "../composition/compileDesign.ts";
 import type { Budget, CreativeBrief, StudioPolicy } from "../policy.ts";
 import { referencesText, selectReferences } from "../references/select.ts";
 import { forDirector } from "../skills/selector.ts";
@@ -11,7 +12,7 @@ import type { StructuredModel } from "./structuredModel.ts";
 
 function system(brief: CreativeBrief, policy: StudioPolicy, count: number): string {
   const skills = forDirector(brief.facts.type);
-  const layouts = allowedLayouts(policy).map((id) => `- ${id} : ${LAYOUT_NOTES[id]}`).join("\n");
+  const layouts = allowedLayouts(policy, brief).map((id) => `- ${id} : ${LAYOUT_NOTES[id]}`).join("\n");
   const references = selectReferences(brief.facts.type);
   const inspiration =
     references.length > 0
@@ -33,9 +34,14 @@ ${UNTRUSTED_NOTE}
 Réponds uniquement avec le JSON demandé.`;
 }
 
-/** Familles proposées : sans `type-first` (carte sans image), sauf si l'organisateur le demande. */
-function allowedLayouts(policy: StudioPolicy): LayoutId[] {
-  return LAYOUTS.filter((id) => id !== "type-first" || policy.typeOnly);
+/**
+ * Familles proposées : sans `type-first` (carte sans image), sauf si l'organisateur le demande ; `numeral`
+ * seulement quand le titre donne un âge ; `framed` jamais pour un hommage (pas de personnes dans l'image).
+ */
+function allowedLayouts(policy: StudioPolicy, brief: CreativeBrief): LayoutId[] {
+  return LAYOUTS.filter(
+    (id) => (id !== "type-first" || policy.typeOnly) && (id !== "numeral" || ageOf(brief.facts) !== null) && (id !== "framed" || !policy.noPeople),
+  );
 }
 
 export async function direct(
@@ -57,5 +63,5 @@ export async function direct(
   return result.concepts
     .filter((c) => !seen.has(c.id) && seen.add(c.id))
     .slice(0, count)
-    .map((c) => (c.layout === "type-first" && !policy.typeOnly ? { ...c, layout: "editorial" as const } : c));
+    .map((c) => (allowedLayouts(policy, brief).includes(c.layout) ? c : { ...c, layout: "editorial" as const }));
 }
