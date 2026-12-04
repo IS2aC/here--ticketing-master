@@ -1,8 +1,14 @@
 import { STUB } from "@/lib/card/layout";
+import { addAsset } from "../domain/commands/documentCommands.ts";
+import { addElement, removeElement, updateElement } from "../domain/commands/elementCommands.ts";
+import type { CommandResult } from "../domain/commands/result.ts";
 import { createShapeElement, createTextElement } from "../domain/document/factories.ts";
+import type { CreativeDocument } from "../domain/document/types.ts";
+import { createId } from "../domain/ids.ts";
+import { contrastRatio } from "../editor/colors.ts";
 import type { Element, HexColor, TextStyle } from "../domain/elements/types.ts";
 import { fittedFontSize } from "../editor/actions.ts";
-import { createGuestName, createGuestTable, createStubQr, GUEST_FONTS, type GuestSample } from "./guestFields.ts";
+import { createGuestName, createGuestTable, createStubQr, GUEST_FONTS, isStubQr, slotOf, STUB_QR_ASSET, type GuestSample } from "./guestFields.ts";
 
 // Billet à souche en bas de la carte (ADR-007), commun au studio V2 et aux cartes IA V1 : billet dans une couleur,
 // encoches et perforation dans celle du fond, nom et table de l'invité à gauche, souche à droite avec « Scannez ici »
@@ -15,8 +21,10 @@ export const LONG_GUEST_NAME = "Marie-Josée Kouassi-N'Guessan";
 export interface TicketStubOptions {
   /** Couleur du billet. */
   readonly paper: HexColor;
-  /** Textes du billet, encoches et perforation (la couleur du fond de la carte, en général). */
+  /** Textes du billet et perforation (la couleur du fond de la carte, en général). */
   readonly onPaper: HexColor;
+  /** Encoches : ce qu'il y a autour du billet (par défaut, `onPaper`). */
+  readonly ground?: HexColor;
   /** Cadre du QR code, mentions. */
   readonly accent: HexColor;
   /** Style des mentions « À présenter à l'accueil » et « Scannez ici » (police, graisse). */
@@ -40,7 +48,7 @@ export function ticketStubElements(options: TicketStubOptions): Element[] {
     ...createShapeElement({ x: perf - length / 2, y: ticket.y + ticket.height / 2, width: length, height: 0, shape: "line", stroke: { color: `${onPaper}66` as HexColor, width: 3, style: "dashed" } }),
     rotation: 90,
   };
-  const notch = (y: number) => named(createShapeElement({ x: perf - 20, y: y - 20, width: 40, height: 40, shape: "ellipse", fill: onPaper }), "Talon · encoche");
+  const notch = (y: number) => named(createShapeElement({ x: perf - 20, y: y - 20, width: 40, height: 40, shape: "ellipse", fill: options.ground ?? onPaper }), "Talon · encoche");
   const mention = (content: string, x: number, y: number, width: number, size: number, align: "left" | "center") =>
     createTextElement({
       x, y, width, height: Math.round(size * 1.3), content,
@@ -62,4 +70,33 @@ export function ticketStubElements(options: TicketStubOptions): Element[] {
     table,
     createStubQr(qrAssetId),
   ];
+}
+
+/**
+ * Commandes qui passent une carte de l'éditeur (« Mon propre modèle », modèle de la bibliothèque, ancienne carte)
+ * au billet à souche : les anciens champs invité et le sceau sont retirés, le billet est posé en bas de la carte.
+ * Billet noir sur un fond clair, ivoire sur un fond sombre ; tout reste modifiable. Rien si la carte a déjà son billet.
+ */
+export function ticketCommands(doc: CreativeDocument, sample: GuestSample): ((d: CreativeDocument) => CommandResult)[] {
+  if (isStubQr(doc, slotOf(doc, "guest-qr"))) return [];
+  const commands: ((d: CreativeDocument) => CommandResult)[] = [];
+  for (const element of doc.elements) {
+    if (!element.slot) continue;
+    if (element.locked) commands.push((d) => updateElement(d, { id: element.id, patch: { locked: false } }));
+    commands.push((d) => removeElement(d, { id: element.id }));
+  }
+  const qrAssetId = createId();
+  commands.push((d) => addAsset(d, { id: qrAssetId, asset: STUB_QR_ASSET }));
+  const ground = doc.page.background.color.slice(0, 7) as HexColor;
+  const light = contrastRatio(ground, "#0B0B0B" as HexColor) >= contrastRatio(ground, "#FFFFFF" as HexColor);
+  const elements = ticketStubElements({
+    paper: (light ? "#0B0B0B" : "#F7F1E8") as HexColor,
+    onPaper: (light ? "#FFFFFF" : "#0B0B0B") as HexColor,
+    ground,
+    accent: (light ? "#C9A24A" : "#A8823C") as HexColor,
+    sample,
+    qrAssetId,
+  });
+  for (const element of elements) commands.push((d) => addElement(d, { element }));
+  return commands;
 }

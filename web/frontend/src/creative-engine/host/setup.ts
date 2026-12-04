@@ -1,9 +1,6 @@
-import { QR_SPOT, qrPosition } from "@/lib/card/layout";
-import { addAsset } from "../domain/commands/documentCommands.ts";
-import { addElement, moveElement, updateElement } from "../domain/commands/elementCommands.ts";
+import { updateElement } from "../domain/commands/elementCommands.ts";
 import { createDocument as createBlankDocument } from "../domain/document/factories.ts";
 import type { CreativeDocument } from "../domain/document/types.ts";
-import { createId } from "../domain/ids.ts";
 import { configureImageGeneration } from "../editor/imageGeneration.ts";
 import { configureGuestSlots } from "../editor/guestSlots.ts";
 import { configureLibrary } from "../editor/library.ts";
@@ -24,20 +21,8 @@ import { ok, type TemplateCatalog } from "../library/contracts.ts";
 import { createDeviceImageLibrary } from "../library/deviceImages.ts";
 import { createIndexedDbRepository } from "../persistence/indexedDbRepository.ts";
 import { konvaTextMeasurer } from "../rendering/konva/measureText.ts";
-import {
-  createGuestName,
-  createGuestQr,
-  createGuestTable,
-  GUEST_FONTS,
-  hasGuestFields,
-  SEAL_ASSET,
-  SEAL_ASSET_KEY,
-  isSampleQrKey,
-  isStubQr,
-  sealInPlace,
-  slotOf,
-  type GuestSample,
-} from "./guestFields.ts";
+import { GUEST_FONTS, isSampleQrKey, slotOf, type GuestSample } from "./guestFields.ts";
+import { ticketCommands } from "./ticketStub.ts";
 import { createHereRepository } from "./hereRepository.ts";
 
 // Démarrage de l'éditeur dans Here! : stockage de la carte de l'événement (serveur + appareil), modèles au
@@ -66,6 +51,12 @@ function cardTemplates(catalog: TemplateCatalog): TemplateCatalog {
  */
 export function ensureGuestFields(sample: GuestSample): void {
   const doc = currentDocument();
+  // Toute carte a son billet à souche (ADR-007) : une carte sans champs invité, ou avec l'ancien sceau, y passe.
+  const ticket = ticketCommands(doc, sample);
+  if (ticket.length > 0) {
+    useDocumentStore.getState().executeAll("Passer au billet à souche", ticket);
+    return;
+  }
   const commands: DocumentCommand[] = [];
   for (const [slot, content] of [
     ["guest-name", sample.name],
@@ -74,29 +65,6 @@ export function ensureGuestFields(sample: GuestSample): void {
     const field = slotOf(doc, slot);
     if (field?.type === "text" && field.content !== content)
       commands.push((d) => updateElement(d, { id: field.id, patch: { content } }));
-  }
-  // Le sceau est toujours en bas à droite : une ancienne carte qui le plaçait ailleurs y est ramenée.
-  const seal = slotOf(doc, "guest-qr");
-  // Le QR d'un talon de billet (carte du studio V2) reste dans son talon.
-  if (seal && !isStubQr(doc, seal) && !sealInPlace(seal)) {
-    const { left, top } = qrPosition(QR_SPOT);
-    commands.push(
-      (d) => updateElement(d, { id: seal.id, patch: { locked: false } }),
-      (d) => moveElement(d, { id: seal.id, x: left, y: top }),
-      (d) => updateElement(d, { id: seal.id, patch: { locked: true } }),
-    );
-  }
-  if (!hasGuestFields(doc)) {
-    let sealId = Object.entries(doc.assets).find(([, a]) => a.source.key === SEAL_ASSET_KEY)?.[0];
-    if (!sealId) {
-      const id = createId();
-      sealId = id;
-      commands.push((d) => addAsset(d, { id, asset: SEAL_ASSET }));
-    }
-    if (!slotOf(doc, "guest-name")) commands.push((d) => addElement(d, { element: createGuestName(sample) }));
-    if (!slotOf(doc, "guest-table")) commands.push((d) => addElement(d, { element: createGuestTable(sample) }));
-    const assetId = sealId;
-    commands.push((d) => addElement(d, { element: createGuestQr(assetId) }));
   }
   if (commands.length > 0) useDocumentStore.getState().executeAll("Ajouter les champs invité", commands);
 }

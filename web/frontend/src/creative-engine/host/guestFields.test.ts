@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { qrPosition, QR_SPOT, textBox } from "@/lib/card/layout";
+import { qrPosition, QR_SPOT, STUB, textBox } from "@/lib/card/layout";
 import { addAsset } from "../domain/commands/documentCommands.ts";
 import { addElement } from "../domain/commands/elementCommands.ts";
 import { createDocument, createTextElement } from "../domain/document/factories.ts";
@@ -15,6 +15,7 @@ import {
   toCardLayout,
   withoutGuestFields,
 } from "./guestFields.ts";
+import { ticketCommands } from "./ticketStub.ts";
 
 const SEAL_ID = "a0000000-0000-4000-8000-0000000000aa";
 const SAMPLE = { name: "Monsieur et Madame Konan", table: "Table 4 · VIP" };
@@ -123,5 +124,37 @@ describe("calligraphie du nom de l'invité", () => {
     };
     const result = toCardLayout(scripted);
     expect(result.ok && result.layout.name).toMatchObject({ font: "script", bold: false });
+  });
+});
+
+describe("passage au billet à souche (ADR-007)", () => {
+  it("remplace le sceau et les champs invité d'une carte de l'éditeur par le billet", () => {
+    const before = card();
+    const after = apply(before, ...ticketCommands(before, SAMPLE));
+    expect(validateDocument(after)).toEqual([]);
+    const layout = toCardLayout(after);
+    if (!layout.ok) throw new Error(layout.message);
+    expect(layout.layout.qr_frame).toBe("talon");
+    expect(layout.layout.name.align).toBe("left");
+    // Un seul exemplaire de chaque champ, dans le billet ; les autres éléments de la carte restent.
+    for (const slot of ["guest-name", "guest-table", "guest-qr"] as const) {
+      const fields = after.elements.filter((e) => e.slot === slot);
+      expect(fields, slot).toHaveLength(1);
+      expect(fields[0]!.y, slot).toBeGreaterThanOrEqual(STUB.top);
+    }
+    expect(after.elements.some((e) => e.type === "text" && e.content === "Aïcha & Koffi")).toBe(true);
+    // Déjà au billet : plus rien à faire.
+    expect(ticketCommands(after, SAMPLE)).toEqual([]);
+  });
+
+  it("billet ivoire sur une carte au fond sombre, noir sur un fond clair", () => {
+    const paper = (doc: CreativeDocument) => {
+      const ticket = apply(doc, ...ticketCommands(doc, SAMPLE)).elements.find((e) => e.name === "Talon");
+      return ticket?.type === "shape" ? ticket.fill : null;
+    };
+    const blank = createDocument({ preset: "social-4-5" });
+    const dark = { ...blank, page: { ...blank.page, background: { ...blank.page.background, color: "#101820" as const } } };
+    expect(paper(dark)).toBe("#F7F1E8");
+    expect(paper({ ...blank, page: { ...blank.page, background: { ...blank.page.background, color: "#FFFFFF" as const } } })).toBe("#0B0B0B");
   });
 });
