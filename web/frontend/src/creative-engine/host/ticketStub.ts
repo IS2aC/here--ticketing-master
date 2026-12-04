@@ -37,7 +37,9 @@ export interface TicketStubOptions {
 }
 
 export function ticketStubElements(options: TicketStubOptions): Element[] {
-  const { paper, onPaper, accent, sample, qrAssetId } = options;
+  const { paper, onPaper, sample, qrAssetId } = options;
+  // Accent trop proche du billet (billet bordeaux, accent bordeaux) : le cadre et les mentions prennent la couleur des textes.
+  const accent = contrastRatio(options.accent, paper) >= 2 ? options.accent : onPaper;
   const guestFont = options.guestFont ?? "Playfair Display";
   const { ticket, perforation: perf, qr } = STUB;
   const bottom = ticket.y + ticket.height;

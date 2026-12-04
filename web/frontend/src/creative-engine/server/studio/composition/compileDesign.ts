@@ -131,14 +131,16 @@ function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: D
       : null;
 
   const titleFont = fonts.title;
+  const titleLines = balancedLines(cardTitle(facts));
   const accentItalic = findFont(fonts.accent)?.italicWeights.includes(400) ? "italic" : "normal";
   const list: (Block | null)[] = [
     text("eyebrow", copy.eyebrow, styleOf(fonts.text, at(24, MIN_READABLE.eyebrow), palette.accent, { fontWeight: weightOf(fonts.text, [500, 600, 400]), textTransform: "uppercase", letterSpacing: 0.22 }), 1, MIN_READABLE.eyebrow, 22),
     text(
       "title",
-      balancedLines(cardTitle(facts)),
+      titleLines,
       styleOf(titleFont, s(plan.titleBase * spec.params.titleScale), palette.ink, { fontWeight: weightOf(titleFont, [600, 700, 500, 400]), lineHeight: findFont(titleFont)?.kind === "script" ? 1.1 : 1.05 }),
-      3,
+      // Autant de lignes que la coupe choisie : sinon le moteur de texte recoupe un nom (« Marie- / Christine »).
+      titleLines.split("\n").length,
       30,
       40,
     ),
