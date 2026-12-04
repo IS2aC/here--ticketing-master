@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { qrPosition, textBox } from "@/lib/card/layout";
+import { STUB, textBox } from "@/lib/card/layout";
 import { z } from "zod";
 import { validateDocument } from "../../domain/schema/validate.ts";
 import { contrastRatio, targetContrast } from "../../editor/colors.ts";
@@ -158,16 +158,18 @@ describe("carte générée par l'IA", () => {
     }
   });
 
-  it("avec des photos : textes en bas, nom de l'invité jamais sous le sceau", () => {
+  it("avec des photos : textes en bas, invité et QR code dans le billet à souche", () => {
     const doc = composeOnImage(illustration, FACTS, SAMPLE, "photos");
     expect(validateDocument(doc)).toEqual([]);
     const layout = toCardLayout(doc);
     if (!layout.ok) throw new Error(layout.message);
-    expect(layout.layout.qr).toBe("bas-droite");
+    expect(layout.layout.qr_frame).toBe("talon");
+    expect(layout.layout.name.align).toBe("left");
+    // Le nom reste à gauche de la perforation.
     const name = textBox(layout.layout.name);
-    expect(name.left + name.width).toBeLessThanOrEqual(qrPosition("bas-droite").left);
+    expect(name.left + name.width).toBeLessThanOrEqual(STUB.perforation);
     // Rien d'écrit dans la moitié haute : elle est aux personnes des photos.
-    for (const element of doc.elements) if (element.type === "text") expect(element.y, element.name).toBeGreaterThan(600);
+    for (const element of doc.elements) if (element.type === "text") expect(element.y, element.name).toBeGreaterThan(540);
     for (const element of doc.elements) {
       if (element.type !== "text") continue;
       const behind = backgroundBehind(doc, element) ?? doc.page.background.color;
@@ -183,14 +185,15 @@ describe("carte générée par l'IA", () => {
     expect(free.elements.some((e) => e.name === "Tenue")).toBe(false);
   });
 
-  it("le nom de l'invité garde une marge dans son voile", () => {
+  it("textes de l'événement au-dessus du billet, invité dedans", () => {
     for (const layout of ["centre", "photos"] as const) {
       const doc = composeOnImage(illustration, FACTS, SAMPLE, layout);
-      const name = doc.elements.find((e) => e.type === "text" && e.slot === "guest-name");
-      const veil = doc.elements.find((e) => e.name === (layout === "photos" ? "Voile invité" : "Voile"));
-      if (!name || !veil) throw new Error("nom ou voile absent");
-      expect(name.x, layout).toBeGreaterThanOrEqual(veil.x + 32);
-      expect(name.x + name.width, layout).toBeLessThanOrEqual(veil.x + veil.width - 32);
+      for (const element of doc.elements) {
+        if (element.type !== "text") continue;
+        const inStub = element.slot !== undefined || element.name?.startsWith("Talon");
+        if (inStub) expect(element.y, `${layout} · ${element.name}`).toBeGreaterThanOrEqual(STUB.top);
+        else expect(element.y + element.height, `${layout} · ${element.name}`).toBeLessThanOrEqual(STUB.top - 24);
+      }
     }
   });
 });
@@ -199,7 +202,7 @@ describe("carte d'hommage", () => {
   const illustration = { kind: "image", mimeType: "image/png", width: 1024, height: 1280, source: { type: "local", key: `sha256-${"a".repeat(64)}` }, provenance: "ai" } as const;
   const portrait = { ...illustration, width: 600, height: 800, source: { type: "local", key: `sha256-${"b".repeat(64)}` }, provenance: "upload" } as const;
 
-  it("pose le portrait tel quel, en arche et en noir et blanc, textes au-dessus du sceau", () => {
+  it("pose le portrait tel quel, en arche et en noir et blanc, textes au-dessus du billet", () => {
     const doc = composeOnImage(illustration, { ...FACTS, type: "funerailles" }, SAMPLE, "centre", portrait);
     expect(validateDocument(doc)).toEqual([]);
     const photo = doc.elements.find((e) => e.name === "Portrait");
@@ -207,10 +210,9 @@ describe("carte d'hommage", () => {
     expect(doc.assets[photo.assetId]).toBe(portrait);
     expect(photo.mask?.shape).toBe("arch");
     expect(photo.adjustments?.saturation).toBe(-1);
-    const seal = qrPosition("bas-droite");
     for (const element of doc.elements) {
-      if (element.type !== "text") continue;
-      expect(element.y + element.height, element.name).toBeLessThanOrEqual(seal.top);
+      if (element.type !== "text" || element.slot || element.name?.startsWith("Talon")) continue;
+      expect(element.y + element.height, element.name).toBeLessThanOrEqual(STUB.top);
       expect(element.y, element.name).toBeGreaterThanOrEqual(photo.y + photo.height);
       const behind = backgroundBehind(doc, element) ?? doc.page.background.color;
       expect(contrastRatio(element.style.color, behind), element.name).toBeGreaterThanOrEqual(targetContrast(element) - 0.05);

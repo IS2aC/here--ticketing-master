@@ -4,7 +4,7 @@ import jsQR from "jsqr";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import type { ImageAsset } from "../../../domain/document/types.ts";
-import { SEAL_ASSET_KEY } from "../../../host/guestFields.ts";
+import { isSampleQrKey } from "../../../host/guestFields.ts";
 import { composeOnImage } from "../../../host/proposals/aiCard.ts";
 import type { CardFacts } from "../../../host/proposals/charter.ts";
 
@@ -67,7 +67,7 @@ describe("aperçu raster côté serveur", () => {
     const doc = composeOnImage(illustration, FACTS, SAMPLE);
     const [art, seal] = await Promise.all([illustrationBytes(), sealBytes()]);
     const png = await renderPreview(doc, async (_id, asset) =>
-      asset.source.key === SEAL_ASSET_KEY ? seal : asset.source.key === "test/illustration" ? art : null,
+      isSampleQrKey(asset.source.key) ? seal : asset.source.key === "test/illustration" ? art : null,
     );
     const out = process.env.PREVIEW_OUT;
     if (out) {

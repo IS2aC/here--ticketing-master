@@ -1,12 +1,11 @@
-import type { TextLayout } from "@/lib/card/layout";
 import { createDocument, createImageElement, createShapeElement, createTextElement } from "../../../domain/document/factories.ts";
 import type { CreativeDocument, ImageAsset } from "../../../domain/document/types.ts";
 import type { Element, FontWeight, HexColor, TextElement, TextStyle } from "../../../domain/elements/types.ts";
 import { createId } from "../../../domain/ids.ts";
 import { fittedFontSize } from "../../../editor/actions.ts";
 import { measuredTextHeight } from "../../../editor/textMeasure.ts";
-import { STUB } from "@/lib/card/layout";
-import { createGuestName, createGuestTable, createStubQr, GUEST_FONTS, STUB_QR_ASSET, type GuestSample } from "../../../host/guestFields.ts";
+import { STUB_QR_ASSET, type GuestSample } from "../../../host/guestFields.ts";
+import { LONG_GUEST_NAME, ticketStubElements } from "../../../host/ticketStub.ts";
 import { isGrounded, type CardFacts } from "../../../host/proposals/charter.ts";
 import { dressLine } from "../../../host/proposals/compose.ts";
 import { cardTitle, defaultTexts } from "../../../host/proposals/fallback.ts";
@@ -37,8 +36,7 @@ export class CompileError extends Error {
   }
 }
 
-/** Nom d'invité long, pour réserver la place : Satori réduit ensuite chaque nom réel à sa zone. */
-export const LONG_GUEST_NAME = "Marie-Josée Kouassi-N'Guessan";
+export { LONG_GUEST_NAME };
 
 type Role = "eyebrow" | "title" | "date" | "venue" | "dress" | "guestLabel" | "guestName" | "guestTable" | "closing";
 
@@ -292,53 +290,18 @@ function treatmentElements(treatment: Treatment, plan: LayoutPlan, background: s
   return [flat(0, bottom), fadeShape(bottom, solid, clear)];
 }
 
-/**
- * Talon de billet en bas de la carte (style « billet à souche », choisi le 04/12) : billet dans la couleur des
- * textes, encoches et perforation dans celle du fond, nom et table de l'invité à gauche, souche à droite avec le QR
- * code cadré dans la couleur d'accent. Le décor fait partie du fond ; le nom, la table et le QR sont les champs que
- * Satori remplit pour chaque invité, avec la ligne « code · vérifiée par Here! » et le symbole Here!.
- */
+/** Billet à souche (ADR-007) dans les couleurs et les polices de la spec. */
 function stubElements(spec: DesignSpec, input: CompileInput, qrAssetId: string): Element[] {
   const { palette, fonts } = spec;
-  const paper = palette.ink as HexColor;
-  const onPaper = palette.background as HexColor;
-  const accent = palette.accent as HexColor;
-  const { ticket, perforation: perf, qr } = STUB;
-  const bottom = ticket.y + ticket.height;
-  const named = <T extends Element>(element: T, name: string): T => ({ ...element, name });
-  // Ligne verticale : segment horizontal tourné de 90° autour de son milieu.
-  const length = ticket.height - 60;
-  const perforation: Element = {
-    ...createShapeElement({ x: perf - length / 2, y: ticket.y + ticket.height / 2, width: length, height: 0, shape: "line", stroke: { color: `${onPaper}66` as HexColor, width: 3, style: "dashed" } }),
-    rotation: 90,
-  };
-  const notch = (y: number) => named(createShapeElement({ x: perf - 20, y: y - 20, width: 40, height: 40, shape: "ellipse", fill: onPaper }), "Talon · encoche");
-  const label = createTextElement({
-    x: STUB.text.x, y: ticket.y + 50, width: STUB.text.width, height: 26, content: "À présenter à l'accueil",
-    style: { ...styleOf(fonts.text, 20, accent, { fontWeight: weightOf(fonts.text, [600, 500, 400]), textTransform: "uppercase", letterSpacing: 0.18 }), align: "left" },
+  return ticketStubElements({
+    paper: palette.ink as HexColor,
+    onPaper: palette.background as HexColor,
+    accent: palette.accent as HexColor,
+    mention: { fontFamily: fonts.text, fontWeight: weightOf(fonts.text, [600, 500, 400]) },
+    guestFont: fonts.guest,
+    sample: input.sample,
+    qrAssetId,
   });
-  const stubWidth = 1036 - perf;
-  const scan = createTextElement({
-    x: perf, y: ticket.y + 22, width: stubWidth, height: 24, content: "Scannez ici",
-    style: { ...styleOf(fonts.text, 18, accent, { fontWeight: weightOf(fonts.text, [600, 500, 400]), textTransform: "uppercase", letterSpacing: 0.2 }), align: "center" },
-  });
-  // Champs invité : place réservée pour un nom long sur une ligne ; Satori réduit chaque nom réel à sa zone.
-  const nameLayout = { x: STUB.text.x + STUB.text.width / 2, y: ticket.y + 128, width: STUB.text.width, color: onPaper, font: GUEST_FONTS[fonts.guest], bold: fonts.guest !== "Great Vibes", align: "left" as const };
-  const probe = createGuestName({ name: LONG_GUEST_NAME, table: "" }, { ...nameLayout, size: 54 });
-  const name = createGuestName(input.sample, { ...nameLayout, size: Math.min(54, fittedFontSize(probe, 30, 54)) });
-  const table = createGuestTable(input.sample, { ...nameLayout, y: ticket.y + 186, size: 26, font: "sans", bold: false });
-  return [
-    named(createShapeElement({ x: ticket.x, y: ticket.y, width: ticket.width, height: ticket.height, shape: "rect", fill: paper, cornerRadius: 22 }), "Talon"),
-    notch(ticket.y),
-    notch(bottom),
-    named(perforation, "Talon · perforation"),
-    named(createShapeElement({ x: qr.x - 10, y: qr.y - 10, width: qr.size + 20, height: qr.size + 20, shape: "rect", fill: null, stroke: { color: accent, width: 6, style: "solid" }, cornerRadius: 18 }), "Talon · cadre du QR"),
-    { ...label, name: "Talon · mention" },
-    { ...scan, name: "Talon · consigne" },
-    name,
-    table,
-    createStubQr(qrAssetId),
-  ];
 }
 
 /** Document de la carte pour cette spec et ce traitement. Lève CompileError si les textes ne tiennent pas. */

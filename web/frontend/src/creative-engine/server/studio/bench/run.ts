@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { cardImagePrompt } from "@/lib/card/imagePrompt";
 import type { ImageAsset } from "../../../domain/document/types.ts";
 import type { GuestSample } from "../../../host/guestFields.ts";
-import { SEAL_ASSET_KEY } from "../../../host/guestFields.ts";
+import { isSampleQrKey } from "../../../host/guestFields.ts";
 import { composeOnImage } from "../../../host/proposals/aiCard.ts";
 import { reviewCard } from "../agents/artCritic.ts";
 import { renderPreview } from "../composition/preview.ts";
@@ -66,8 +66,8 @@ export async function runV1(brief: BenchBrief, deps: BenchDeps): Promise<{ card:
     const { width, height } = await deps.ports.measure(image.bytes);
     const asset: ImageAsset = { kind: "image", mimeType: image.mimeType, width, height, source: { type: "local", key: `bench/${brief.id}` }, provenance: "ai" };
     const document = composeOnImage(asset, brief.facts, deps.sample);
-    const seal = await deps.ports.seal();
-    const preview = await renderPreview(document, async (_id, a) => (a.source.key === SEAL_ASSET_KEY ? seal : a.source.key === asset.source.key ? image.bytes : null));
+    const seal = await (deps.ports.stubQr ?? deps.ports.seal)();
+    const preview = await renderPreview(document, async (_id, a) => (isSampleQrKey(a.source.key) ? seal : a.source.key === asset.source.key ? image.bytes : null));
     // La V1 n'a pas de rapport de contraste : seuls le format et le QR sont contrôlés.
     const technical = await checkTechnical(preview, { treatment: "none", checks: [], passed: true, replacedCopy: [] } as never, deps.ports.sealQr);
     let score: number | null = null;

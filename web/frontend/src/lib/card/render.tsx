@@ -9,7 +9,7 @@ import { cardFonts } from "./fonts";
 import { ICON_SVG } from "./icons";
 import { CARD_LIBRARY, type CardStyle } from "./library";
 import { parseQrStyle, qrMatrix, styledQrSvg } from "./qr";
-import { FONT_FAMILY, QR_SPOT, qrPosition, STUB, tableText, textBox, type CardLayout, type TextLayout } from "./layout";
+import { FONT_FAMILY, QR_SPOT, qrPosition, tableText, textBox, type CardLayout, type TextLayout } from "./layout";
 import { fittedSize } from "./measure";
 import { paletteOf, type CardColors } from "./palettes";
 import { CompactSeal, HERE_SYMBOL, StubAccess } from "./seal";
@@ -102,130 +102,116 @@ function where(data: CardData): string | null {
   );
 }
 
-// --- Le sceau Here! : identique sur toutes les cartes, non modifiable -----------------------------
+// --- Le billet à souche (ADR-007) : invité, QR code et sceau Here!, dans les couleurs de la famille ----------
+
+/** Billet de chaque famille : couleur du billet, de ses textes, de l'accent (cadre du QR) et du fond (encoches). */
+function ticketColors(family: CardStyle["family"], c: CardColors): { paper: string; text: string; accent: string; ground: string } {
+  switch (family) {
+    case "ceremonie":
+      return { paper: c.ink, text: c.ivory, accent: c.gold, ground: c.ivory };
+    case "rendez_vous":
+      return { paper: c.white, text: c.ink, accent: c.red, ground: c.red };
+    case "officiel":
+      return { paper: c.ink, text: c.white, accent: c.red, ground: c.white };
+    case "hommage":
+      return { paper: c.white, text: c.ink, accent: c.gray500, ground: c.stone50 };
+    case "soiree":
+      return { paper: c.ivory, text: c.ink, accent: c.gold, ground: c.ink };
+  }
+}
 
 function Seal({
   data,
   qr,
-  mono,
+  style,
 }: {
   data: CardData;
   qr: string;
-  mono: boolean;
+  style: CardStyle;
 }) {
+  const mono = style.family === "hommage";
+  const t = ticketColors(style.family, colorsOf(style.family, data.palette));
   const details = [
     `${data.seats} personne${data.seats > 1 ? "s" : ""}`,
     data.category,
     data.seat,
   ].filter(Boolean);
+  const height = 228;
+  const stub = 240; // largeur de la souche
+  const left = 42;
+  const width = CARD_WIDTH - 84;
+  const perforation = left + width - stub;
+  const tile = 188;
+  // Quatre modules de marge blanche autour du QR code.
+  const pad = Math.ceil((tile * 4) / (qrMatrix(data.qrValue).size + 8));
+  const notch = (top: number) => (
+    <div style={{ position: "absolute", left: perforation - 18, top: top - 18, width: 36, height: 36, borderRadius: 18, background: t.ground }} />
+  );
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: 42,
-        right: 42,
-        top: SEAL_TOP,
-        height: 228,
-        borderRadius: 30,
-        background: C.white,
-        color: C.ink,
-        display: "flex",
-        alignItems: "center",
-        gap: 33,
-        padding: "21px 36px 21px 21px",
-        boxShadow: "0 0 0 1.5px rgba(11,11,11,.08)",
-      }}
-    >
+    <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: CARD_WIDTH, height: CARD_HEIGHT }}>
       <div
         style={{
+          position: "absolute",
+          left,
+          top: SEAL_TOP,
+          width,
+          height,
+          borderRadius: 22,
+          background: t.paper,
+          color: t.text,
           display: "flex",
-          width: 186,
-          height: 186,
-          padding: 9,
-          background: C.white,
+          alignItems: "center",
+          padding: "0 0 0 44px",
         }}
       >
-        <img src={qr} width={168} height={168} alt="" />
-      </div>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          flex: 1,
-          minWidth: 0,
-        }}
-      >
-        <div
-          style={{
-            fontSize: 16,
-            fontWeight: 600,
-            letterSpacing: 2.2,
-            textTransform: "uppercase",
-            color: C.gray600,
-          }}
-        >
-          Invitation personnelle
-        </div>
-        <div
-          style={{
-            fontSize: data.guestName.length > 22 ? 27 : 33,
-            fontWeight: 600,
-            lineHeight: 1.2,
-            margin: "6px 0 9px",
-            maxHeight: 80,
-            overflow: "hidden",
-          }}
-        >
-          {data.guestName}
-        </div>
-        <div style={{ display: "flex", fontSize: 19.5, color: C.gray600 }}>
-          <span style={{ fontWeight: 600, color: C.ink }}>{details[0]}</span>
-          {details.length > 1 ? (
-            <span>{`\u00a0· ${details.slice(1).join(" · ")}`}</span>
-          ) : null}
+        <div style={{ display: "flex", flexDirection: "column", width: width - stub - 88, minWidth: 0 }}>
+          <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: 2.6, textTransform: "uppercase", color: t.accent }}>
+            {"À présenter à l'accueil"}
+          </div>
+          <div
+            style={{
+              fontFamily: "Playfair Display",
+              fontSize: data.guestName.length > 22 ? 34 : 42,
+              fontWeight: 600,
+              lineHeight: 1.15,
+              margin: "8px 0 8px",
+              maxHeight: 82,
+              overflow: "hidden",
+            }}
+          >
+            {data.guestName}
+          </div>
+          <div style={{ display: "flex", fontSize: 20 }}>
+            <span style={{ fontWeight: 600 }}>{details[0]}</span>
+            {details.length > 1 ? <span style={{ opacity: 0.8 }}>{`\u00a0· ${details.slice(1).join(" · ")}`}</span> : null}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14, opacity: 0.72 }}>
+            <img src={svgUri(HERE_SYMBOL(mono ? C.gray500 : C.red))} width={26} height={26} alt="" />
+            <div style={{ display: "flex", fontFamily: "DM Mono", fontSize: 17, letterSpacing: 0.5 }}>{`${data.code} · vérifiée par Here!`}</div>
+          </div>
         </div>
       </div>
+      {/* Perforation et encoches */}
+      <div style={{ position: "absolute", left: perforation - 1.5, top: SEAL_TOP + 26, height: height - 52, width: 0, borderLeft: `3px dashed ${t.text}`, opacity: 0.4 }} />
+      {notch(SEAL_TOP)}
+      {notch(SEAL_TOP + height)}
+      {/* Souche : QR code cadré */}
       <div
         style={{
+          position: "absolute",
+          left: perforation + (stub - tile) / 2 - 8,
+          top: SEAL_TOP + (height - tile) / 2 - 8,
+          width: tile + 16,
+          height: tile + 16,
+          borderRadius: 16,
+          border: `5px solid ${t.accent}`,
           display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-end",
+          alignItems: "center",
           justifyContent: "center",
-          gap: 10,
-          height: "100%",
-          paddingLeft: 33,
-          borderLeft: `1.5px solid ${C.gray300}`,
-          textAlign: "right",
         }}
       >
-        <img
-          src={svgUri(HERE_SYMBOL(mono ? C.gray500 : C.red))}
-          width={51}
-          height={51}
-          alt=""
-        />
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-end",
-            fontSize: 18,
-            fontWeight: 600,
-            lineHeight: 1.3,
-          }}
-        >
-          <span>Invitation</span>
-          <span>vérifiée par Here!</span>
-        </div>
-        <div
-          style={{
-            fontFamily: "DM Mono",
-            fontSize: 16.5,
-            letterSpacing: 0.6,
-            color: C.gray600,
-          }}
-        >
-          {data.code}
+        <div style={{ display: "flex", width: tile - 6, height: tile - 6, padding: pad - 3, background: C.white }}>
+          <img src={qr} width={tile - 2 * pad} height={tile - 2 * pad} alt="" />
         </div>
       </div>
     </div>
@@ -987,7 +973,7 @@ export async function renderCard(
       ) : (
         <>
           <Family data={data} style={style} />
-          <Seal data={data} qr={qr} mono={style.family === "hommage"} />
+          <Seal data={data} qr={qr} style={style} />
         </>
       )}
     </div>,

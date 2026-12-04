@@ -71,3 +71,32 @@ describe("QR code de la carte d'un invité (Satori)", () => {
     expect(await decode(whatsapp)).toBe(TOKEN_URL);
   }, 30_000);
 });
+
+describe("billet à souche des modèles intégrés (ADR-007)", () => {
+  it.each(["mariage", "funerailles", "anniversaire", "seminaire", "concert_prive"] as const)(
+    "%s : le QR se relit après la compression WhatsApp",
+    async (type) => {
+      const data = {
+        type,
+        title: "Mariage d'Aïcha & Koffi",
+        startsAt: "2027-03-20T15:00:00Z",
+        durationMinutes: null,
+        locationName: "Sofitel Abidjan Hôtel Ivoire",
+        locationAddress: "Boulevard Hassan II, Cocody",
+        dressCode: null,
+        guestName: "Marie-Josée Kouassi-N'Guessan",
+        category: "VIP",
+        seat: "Table 12",
+        seats: 2,
+        code: "HX7K2P",
+        qrValue: TOKEN_URL,
+        background: null,
+        layout: null,
+      } as unknown as CardData;
+      const png = Buffer.from(await (await renderCard(data)).arrayBuffer());
+      const whatsapp = await sharp(png).resize({ width: 720 }).jpeg({ quality: 60 }).toBuffer();
+      expect(await decode(whatsapp)).toBe(TOKEN_URL);
+    },
+    30_000,
+  );
+});
