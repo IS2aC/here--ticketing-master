@@ -55,10 +55,22 @@ export interface Review {
 }
 
 /** `image` : l'aperçu en JPEG (720 px suffisent pour juger, et coûtent moins cher). */
-export async function review(
+export function review(
   brief: CreativeBrief,
   concept: Concept,
   spec: DesignSpec,
+  image: Uint8Array,
+  model: StructuredModel,
+  budget: Budget,
+  signal?: AbortSignal,
+): Promise<Review> {
+  return reviewCard(brief, { concept, spec }, image, model, budget, signal);
+}
+
+/** Critique d'une carte quelconque ; `design` null : carte sans concept ni spec (V1, pour le banc d'essai). */
+export async function reviewCard(
+  brief: CreativeBrief,
+  design: { readonly concept: Concept; readonly spec: DesignSpec } | null,
   image: Uint8Array,
   model: StructuredModel,
   budget: Budget,
@@ -69,8 +81,10 @@ export async function review(
     evenement: eventType(brief.facts.type as EventType).label,
     demande: brief.intent || null,
     code_couleur: brief.facts.colors.length > 0 ? brief.facts.colors : null,
-    concept: { name: concept.name, rationale: concept.rationale, visualMotif: concept.visualMotif, mood: concept.mood },
-    spec: { layout: spec.layout, params: spec.params, palette: spec.palette, fonts: spec.fonts, treatment: spec.treatment },
+    ...(design && {
+      concept: { name: design.concept.name, rationale: design.concept.rationale, visualMotif: design.concept.visualMotif, mood: design.concept.mood },
+      spec: { layout: design.spec.layout, params: design.spec.params, palette: design.spec.palette, fonts: design.spec.fonts, treatment: design.spec.treatment },
+    }),
   });
   const critique = await model.complete(
     { role: "art-critic", name: "critique", schema: critiqueSchema, system: system(brief), user, images: [{ mimeType: "image/jpeg", bytes: image }] },
