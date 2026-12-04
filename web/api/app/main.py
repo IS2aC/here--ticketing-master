@@ -9,7 +9,7 @@ from app.catalog import sync_catalog
 from app.config import get_settings
 from app.db import dispose_engine, get_session
 from app.platform import refresh_settings
-from app.routers import health, v1
+from app.routers import card_studio, health, v1
 
 
 @asynccontextmanager
@@ -65,3 +65,4 @@ if settings.cors_origin_list:
 
 app.include_router(health.router)
 app.include_router(v1.router)
+app.include_router(card_studio.internal)

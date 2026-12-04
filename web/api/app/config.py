@@ -61,6 +61,11 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     google_client_secret: str = ""
 
+    # Studio de cartes V2 : jeton partagé avec le worker du studio (routes /internal/studio). Vide : routes
+    # fermées. Un job dont le worker ne donne plus signe de vie pendant ce délai est marqué en échec.
+    studio_worker_token: str = ""
+    studio_lease_seconds: int = 90
+
     @field_validator("database_url")
     @classmethod
     def use_asyncpg_driver(cls, url: str) -> str:

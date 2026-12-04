@@ -674,3 +674,46 @@ class CardDesignAsset(Base):
     content_type: Mapped[str]
     content: Mapped[bytes]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class CardStudioJob(Base):
+    """Job du studio de cartes V2 : créé par l'organisateur, exécuté par le worker du studio (ADR-005)."""
+
+    __tablename__ = "card_studio_jobs"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=func.gen_random_uuid()
+    )
+    event_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("events.id", ondelete="CASCADE")
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    mode: Mapped[str]
+    brief: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    status: Mapped[str] = mapped_column(server_default="queued")
+    stage: Mapped[str | None]
+    cancel_requested: Mapped[bool] = mapped_column(server_default="false")
+    lease_until: Mapped[datetime | None]
+    usage: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, server_default='{"llm": 0, "images": 0}'
+    )
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    error: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    started_at: Mapped[datetime | None]
+    finished_at: Mapped[datetime | None]
+
+
+class CardStudioFile(Base):
+    """Aperçu ou image générée d'un job du studio."""
+
+    __tablename__ = "card_studio_files"
+
+    job_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("card_studio_jobs.id", ondelete="CASCADE"), primary_key=True
+    )
+    name: Mapped[str] = mapped_column(primary_key=True)
+    content_type: Mapped[str]
+    content: Mapped[bytes]
