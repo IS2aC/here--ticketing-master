@@ -251,3 +251,17 @@ describe("textes affichés par composition", () => {
     for (const id of COMPOSITIONS) expect(visibleTexts(id).includes("tagline"), id).toBe(id === "festival-nuit-couleurs");
   });
 });
+
+describe("titre de la carte", () => {
+  it("retire le type en tête seulement devant un nom, sans couper le reste", async () => {
+    const { cardTitle } = await import("./fallback.ts");
+    const title = (t: string) => cardTitle({ ...FACTS_FOR_TITLE, title: t });
+    expect(title("Mariage d'Aïcha & Koffi")).toBe("Aïcha\n& Koffi");
+    expect(title("Dot de Christelle")).toBe("Christelle");
+    expect(title("Anniversaire Kevin")).toBe("Kevin");
+    expect(title("Mariage civil de Fatou & Yannick")).toBe("Mariage civil de Fatou\n& Yannick");
+    expect(title("Les 50 ans de Marie-Christine")).toBe("Les 50 ans de Marie-Christine");
+  });
+});
+
+const FACTS_FOR_TITLE = { type: "mariage", title: "", dateLine: "", placeLines: [], dressCode: null, theme: null, colors: [], rsvpLine: null, description: null };

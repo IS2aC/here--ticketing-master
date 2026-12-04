@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import QRCode from "qrcode";
@@ -151,6 +151,14 @@ describe("exécution du banc (fournisseurs simulés)", () => {
     design.mockClear();
     await runBench(briefs, deps, out, 2);
     expect(design).not.toHaveBeenCalled();
+
+    // Une V1 ratée est refaite seule ; la V2 réussie est gardée.
+    const saved = JSON.parse(readFileSync(join(out, "results.json"), "utf8"));
+    saved[1].v1 = { ...saved[1].v1, file: null, score: null, error: "Génération d'image : busy" };
+    writeFileSync(join(out, "results.json"), JSON.stringify(saved));
+    const rerun = await runBench(briefs, deps, out, 2);
+    expect(design).not.toHaveBeenCalled();
+    expect(rerun[1]!.v1).toMatchObject({ file: `v1/${briefs[1]!.id}.jpg`, error: null });
   });
 
   it("côtés tirés au hasard mais reproductibles", () => {

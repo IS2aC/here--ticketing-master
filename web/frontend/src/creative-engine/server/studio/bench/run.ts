@@ -125,7 +125,10 @@ export async function runBench(briefs: readonly BenchBrief[], deps: BenchDeps, o
   const queue = briefs.filter((b) => !done(previous.get(b.id)));
   async function worker() {
     for (let brief = queue.shift(); brief; brief = queue.shift()) {
-      const [v1, v2] = await Promise.all([runV1(brief, deps), runV2(brief, deps)]);
+      // Reprise : une carte déjà réussie est gardée, seule celle qui manque est refaite (pas de crédits en double).
+      const before = previous.get(brief.id);
+      const keep = (card: BenchCard | undefined) => (card?.file ? { card, jpeg: null } : null);
+      const [v1, v2] = await Promise.all([keep(before?.v1) ?? runV1(brief, deps), keep(before?.v2) ?? runV2(brief, deps)]);
       for (const [variant, out] of [["v1", v1], ["v2", v2]] as const) if (out.jpeg) writeFileSync(join(outDir, variant, `${brief.id}.jpg`), out.jpeg);
       rows.set(brief.id, { id: brief.id, type: brief.facts.type, intent: brief.intent, v1: v1.card, v2: v2.card });
       save();

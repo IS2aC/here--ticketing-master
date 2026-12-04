@@ -6,6 +6,7 @@ import { sampleSeal } from "@/lib/card/sampleSeal";
 import { imageGenerationService } from "../imageGeneration/service.ts";
 import type { ImageGenerationErrorBody, ImageGenerationResponse } from "../../integrations/ai/contract.ts";
 import { createChatModel, type StructuredModel } from "./agents/structuredModel.ts";
+import { createQueue, retryWhileBusy } from "./imageQueue.ts";
 import type { ImageGenerator, StudioPorts } from "./pipeline.ts";
 
 // Ports réels du studio V2 : les fournisseurs déjà configurés pour la V1.
@@ -35,6 +36,9 @@ export function studioCritic(env: Readonly<Record<string, string | undefined>> =
   return createChatModel({ ...config, model });
 }
 
+/** Une génération d'image à la fois pour tout le studio (le service refuse les autres). */
+const imageTurn = createQueue();
+
 export function studioImages(): ImageGenerator {
   const service = imageGenerationService();
   const capabilities = service.capabilities().body as { enabled: boolean; sizes: string[] };
@@ -43,7 +47,10 @@ export function studioImages(): ImageGenerator {
     sizes: capabilities.sizes,
     async generate({ prompt, size }, budget, signal) {
       budget.reserve("image");
-      const reply = await service.generate({ prompt, size, count: 1, noText: true, references: [] }, signal);
+      const reply = await imageTurn(
+        () => retryWhileBusy(() => service.generate({ prompt, size, count: 1, noText: true, references: [] }, signal), (r) => r.status === 429 && (r.body as ImageGenerationErrorBody).error.code === "busy", signal),
+        signal,
+      );
       if (reply.status !== 200) throw new Error(`Génération d'image : ${(reply.body as ImageGenerationErrorBody).error.code}`);
       const image = (reply.body as ImageGenerationResponse).images[0];
       if (!image) throw new Error("Génération d'image : aucune image");
