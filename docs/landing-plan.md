@@ -15,9 +15,11 @@ Fusion de deux documents, gardés comme sources :
 - Mobile d'abord ; parler de bénéfices plutôt que de technologie ; ne pas limiter Here! aux mariages.
 - Page courte : chaque section doit faire avancer vers l'inscription. Une section qui répète le parcours est supprimée.
 
-## Décisions à prendre (contradictions entre les deux documents)
+## Décisions (contradictions entre les deux documents)
 
-| Question | Mise à jour (Facebook) | Optimisation (02/12) | Proposition |
+Propositions validées par l'utilisateur le 04/12/2026.
+
+| Question | Mise à jour (Facebook) | Optimisation (02/12) | Décision |
 |---|---|---|---|
 | « Comment ça marche » (4 étapes) | supprimer, doublon du parcours | garder | **Supprimer.** « Le parcours » raconte déjà les étapes ; la note « Liste privée » va dans la FAQ. |
 | « Here! en chiffres » (12 types, 20 polices…) | supprimer, chiffres sur le produit | garder, avec des chiffres d'usage réels | **Supprimer maintenant**, revenir avec de vrais chiffres (événements, invités accueillis, taux de réponse) dans le bloc Témoignages. |
@@ -26,10 +28,10 @@ Fusion de deux documents, gardés comme sources :
 | Professionnels | absent | pages dédiées, offre, démo | Un bloc court sur la landing ; les pages dédiées attendent l'offre pro (lot 7). |
 | Carrousel de cartes dans le hero | absent | demandé | Plutôt la maquette actuelle du hero + la vitrine des billets dans « Les cartes ». À revoir quand la galerie existe. |
 
-Autres choix à faire :
-- Types d'événements de la checklist absents du produit (baby shower, soirée privée, conférence, gala) : les ajouter au produit, ou s'en tenir aux types existants (`lib/event-types.ts`).
-- « Créé avec Here! » sur les cartes gratuites : déjà couvert par la ligne « vérifiée par Here! » du billet (ADR-007), conforme à la règle de marque. Proposition : ne rien ajouter sur la carte elle-même.
-- « Appels » (conseillère) : inclus ou option ? Tant que ce n'est pas fixé, ce n'est pas un argument (voir lot 1).
+Autres choix :
+- **À trancher :** types d'événements de la checklist absents du produit (baby shower, soirée privée, conférence, gala) : les ajouter au produit, ou s'en tenir aux types existants (`lib/event-types.ts`).
+- « Créé avec Here! » sur les cartes gratuites : déjà couvert par la ligne « vérifiée par Here! » du billet (ADR-007), conforme à la règle de marque. **Décidé :** ne rien ajouter sur la carte elle-même.
+- **À trancher :** « Appels » (conseillère), inclus ou option ? Tant que ce n'est pas fixé, ce n'est pas un argument (voir lot 1).
 
 ## Structure cible (11 sections)
 
