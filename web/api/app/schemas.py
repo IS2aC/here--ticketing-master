@@ -362,6 +362,8 @@ class TextLayout(BaseModel):
     # Poppins, Playfair Display ou Great Vibes (calligraphie)
     font: Literal["sans", "serif", "script"] = "serif"
     bold: bool = False
+    # Talon de billet : le nom et la table sont alignés à gauche dans leur zone.
+    align: Literal["center", "left"] = "center"
 
 
 def _luminance(color: str) -> float:
@@ -400,6 +402,8 @@ class CardLayout(BaseModel):
         "bas-droite", "bas-gauche", "bas-centre", "haut-droite", "haut-gauche"
     ] = "bas-droite"
     qr_style: QrStyle | None = None  # None : QR code classique, noir à points carrés
+    # « sceau » : vignette blanche en bas à droite ; « talon » : talon de billet (studio V2), décor dans le fond.
+    qr_frame: Literal["sceau", "talon"] = "sceau"
 
 
 class PublicCard(BaseModel):

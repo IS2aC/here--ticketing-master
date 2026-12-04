@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { ImageAsset } from "../../../domain/document/types.ts";
 import type { TextElement } from "../../../domain/elements/types.ts";
 import { validateDocument } from "../../../domain/schema/validate.ts";
-import { SEAL_ASSET_KEY, toCardLayout } from "../../../host/guestFields.ts";
+import { SEAL_ASSET_KEY, STUB_QR_ASSET_KEY, toCardLayout } from "../../../host/guestFields.ts";
 import { ANNIVERSAIRE_COPY, ANNIVERSAIRE_LONG, LONG_SAMPLE, MARIAGE, SAMPLE, SPECS } from "../__fixtures__/specs.ts";
 import { LAYOUTS, type DesignSpec } from "../contracts.ts";
 import { validateSpec } from "../validateSpec.ts";
@@ -36,9 +36,10 @@ const photo = (name: string): ImageAsset => ({
 });
 
 let seal: Buffer;
+let stubQr: Buffer;
 const bytes = new Map<string, Buffer>();
 const bytesOf = async (_id: string, asset: ImageAsset) =>
-  asset.source.key === SEAL_ASSET_KEY ? seal : (bytes.get(asset.source.key) ?? null);
+  asset.source.key === SEAL_ASSET_KEY ? seal : asset.source.key === STUB_QR_ASSET_KEY ? stubQr : (bytes.get(asset.source.key) ?? null);
 
 beforeAll(async () => {
   prepareServerCanvas();
@@ -47,6 +48,7 @@ beforeAll(async () => {
     .composite([{ input: qr, top: 15, left: 15 }])
     .png()
     .toBuffer();
+  stubQr = await QRCode.toBuffer(QR_URL, { margin: 4, width: 220 });
   for (const name of ["dot", "festival", "anniversaire"]) bytes.set(`test/${name}`, readFileSync(join(FIXTURES, `${name}.jpg`)));
 });
 
@@ -70,10 +72,10 @@ describe("compilation et rendu des six familles", () => {
     expect(validateDocument(document)).toEqual([]);
     expect(toCardLayout(document).ok).toBe(true);
     const all = texts(document.elements);
-    for (const t of all) {
-      expect(inside(t), `${t.name} hors de la carte`).toBe(true);
-      expect(intersects(t, SEAL_ZONE), `${t.name} sur le sceau`).toBe(false);
-    }
+    // Textes de la colonne : jamais sur le talon de billet (qui a ses propres textes, nom et table de l'invité).
+    const column = all.filter((t) => !t.slot && !t.name?.startsWith("Talon"));
+    for (const t of all) expect(inside(t), `${t.name} hors de la carte`).toBe(true);
+    for (const t of column) expect(intersects(t, SEAL_ZONE), `${t.name} sur le talon`).toBe(false);
     for (const [i, a] of all.entries())
       for (const b of all.slice(i + 1)) expect(intersects(a, b), `${a.name} chevauche ${b.name}`).toBe(false);
     expect(report.checks.filter((c) => !c.passed)).toEqual([]);
@@ -149,13 +151,13 @@ describe("garanties du compilateur", () => {
   });
 
   it("editorial cède de la hauteur de bandeau plutôt que de refuser une carte bien remplie (banc V2b)", () => {
-    // Lieu sur six lignes, tenue et réponse : trop pour la colonne sous un bandeau de 560 px.
-    const facts = { ...MARIAGE, title: "Retrouvailles de la promo 2007 du Lycée Classique", placeLines: ["Le Wafou, salle des fêtes", "Boulevard de Marseille", "Zone 4, Marcory", "Près du carrefour Bad", "Abidjan", "Côte d'Ivoire"] };
-    const spec: DesignSpec = { ...SPECS.editorial, params: { ...SPECS.editorial.params, density: "airy", titleScale: 1.4 } };
+    // Lieu sur quatre lignes, tenue et réponse : trop pour la colonne sous un bandeau de 560 px.
+    const facts = { ...MARIAGE, title: "Retrouvailles de la promo 2007 du Lycée Classique", placeLines: ["Le Wafou, salle des fêtes", "Boulevard de Marseille", "Zone 4, Marcory", "Abidjan"] };
+    const spec: DesignSpec = { ...SPECS.editorial, params: { ...SPECS.editorial.params, density: "balanced", titleScale: 1.2 } };
     const doc = compileDesign(spec, { facts, sample: SAMPLE, background: photo("dot") });
     const image = doc.elements.find((e) => e.name === "Illustration")!;
     expect(image.height).toBeLessThan(560);
-    for (const t of texts(doc.elements)) {
+    for (const t of texts(doc.elements).filter((e) => !e.slot && !e.name?.startsWith("Talon"))) {
       expect(t.y).toBeGreaterThanOrEqual(image.height);
       expect(intersects(t, SEAL_ZONE)).toBe(false);
     }

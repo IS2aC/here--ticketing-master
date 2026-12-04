@@ -2,7 +2,7 @@ import "server-only";
 import { loadImage } from "skia-canvas";
 import { proposalsConfig } from "@/lib/card/proposals";
 import { DEFAULT_QR_STYLE, SAMPLE_QR_VALUE } from "@/lib/card/qr";
-import { sampleSeal } from "@/lib/card/sampleSeal";
+import { sampleSeal, sampleStubQr } from "@/lib/card/sampleSeal";
 import { imageGenerationService } from "../imageGeneration/service.ts";
 import type { ImageGenerationErrorBody, ImageGenerationResponse } from "../../integrations/ai/contract.ts";
 import { createChatModel, type StructuredModel } from "./agents/structuredModel.ts";
@@ -64,12 +64,18 @@ async function previewSeal(): Promise<Uint8Array> {
   return new Uint8Array(await (await sampleSeal(DEFAULT_QR_STYLE)).arrayBuffer());
 }
 
+/** QR d'aperçu du talon de billet (cartes V2). */
+async function previewStubQr(): Promise<Uint8Array> {
+  return new Uint8Array(await (await sampleStubQr(DEFAULT_QR_STYLE)).arrayBuffer());
+}
+
 export function studioPorts(): StudioPorts {
   return {
     model: studioModel(),
     critic: studioCritic(),
     images: studioImages(),
     seal: previewSeal,
+    stubQr: previewStubQr,
     sealQr: SAMPLE_QR_VALUE,
     measure: async (bytes) => {
       const image = await loadImage(Buffer.from(bytes));

@@ -59,8 +59,10 @@ describe("QR code de la carte d'un invité (Satori)", () => {
   it.each([
     { name: "QR classique", style: null },
     { name: "QR stylisé, points ronds", style: { dots: "ronds", corners: "arrondis", color: "#7A5A1E" } as const },
-  ])("$name : se relit sur la carte entière, puis réduite et compressée", async ({ style }) => {
-    const png = await card({ ...LAYOUT, qr_style: style });
+    { name: "talon de billet", style: null, frame: "talon" as const },
+    { name: "talon de billet, points ronds", style: { dots: "ronds", corners: "arrondis", color: "#7A5A1E" } as const, frame: "talon" as const },
+  ])("$name : se relit sur la carte entière, puis réduite et compressée", async ({ style, frame }) => {
+    const png = await card({ ...LAYOUT, qr_style: style, ...(frame ? { qr_frame: frame } : {}) });
     const { width, height } = await sharp(png).metadata();
     expect([width, height]).toEqual([CARD_WIDTH, CARD_HEIGHT]);
     expect(await decode(png)).toBe(TOKEN_URL);

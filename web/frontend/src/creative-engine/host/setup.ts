@@ -32,6 +32,8 @@ import {
   hasGuestFields,
   SEAL_ASSET,
   SEAL_ASSET_KEY,
+  isSampleQrKey,
+  isStubQr,
   sealInPlace,
   slotOf,
   type GuestSample,
@@ -75,7 +77,8 @@ export function ensureGuestFields(sample: GuestSample): void {
   }
   // Le sceau est toujours en bas à droite : une ancienne carte qui le plaçait ailleurs y est ramenée.
   const seal = slotOf(doc, "guest-qr");
-  if (seal && !sealInPlace(seal)) {
+  // Le QR d'un talon de billet (carte du studio V2) reste dans son talon.
+  if (seal && !isStubQr(doc, seal) && !sealInPlace(seal)) {
     const { left, top } = qrPosition(QR_SPOT);
     commands.push(
       (d) => updateElement(d, { id: seal.id, patch: { locked: false } }),
@@ -122,7 +125,7 @@ export function startHereEditor(options: HereEditorOptions): () => void {
     assets: [createBundledAssetLibrary(), deviceImages],
     device: deviceImages,
     isAssetAvailable: (asset) =>
-      asset.source.type === "local" || BUNDLED_ASSET_URLS.has(asset.source.key) || asset.source.key === SEAL_ASSET_KEY,
+      asset.source.type === "local" || BUNDLED_ASSET_URLS.has(asset.source.key) || isSampleQrKey(asset.source.key),
   });
   configureImageGeneration(createHttpImageGenerator({ baseUrl: "/api/image-generation" }));
   // Satori dessine les champs invité : ses polices, sans effets.

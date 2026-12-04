@@ -1,7 +1,7 @@
 import "server-only";
 import type { CreativeDocument, ImageAsset } from "../../domain/document/types.ts";
 import type { GuestSample } from "../../host/guestFields.ts";
-import { SEAL_ASSET_KEY } from "../../host/guestFields.ts";
+import { isSampleQrKey } from "../../host/guestFields.ts";
 import { direct } from "./agents/artDirector.ts";
 import { review, type Review } from "./agents/artCritic.ts";
 import { planDesign } from "./agents/designPlanner.ts";
@@ -42,6 +42,8 @@ export interface StudioPorts {
   readonly images: ImageGenerator;
   /** Octets du sceau d'aperçu, et ce que son QR fictif contient (pour le contrôle technique). */
   readonly seal: () => Promise<Uint8Array>;
+  /** QR d'aperçu du talon de billet des cartes V2 (par défaut, le sceau, posé dans la tuile du talon). */
+  readonly stubQr?: () => Promise<Uint8Array>;
   readonly sealQr: string;
   /** Dimensions d'une image générée (le fournisseur ne les donne pas toujours). */
   readonly measure: (bytes: Uint8Array) => Promise<{ width: number; height: number }>;
@@ -128,7 +130,7 @@ export async function designCards(
     return { status: "failed", candidates: [], quality: null, failures: [{ conceptId: null, stage: "direction", message: messageOf(error) }], usage: budget.used, reason: null };
   }
 
-  const context: Context = { brief, sample, ports, policy, budget, seal: await ports.seal(), failures, signal, progress };
+  const context: Context = { brief, sample, ports, policy, budget, seal: await (ports.stubQr ?? ports.seal)(), failures, signal, progress };
   const kept: Candidate[] = [];
   for (const concept of concepts) {
     signal?.throwIfAborted();
@@ -177,7 +179,7 @@ async function designConcept(context: Context, concept: Concept): Promise<{ best
       progress("composing");
       const files = image?.files ?? new Map<string, GeneratedImage>();
       const bytesOf = async (_id: string, asset: ImageAsset) =>
-        asset.source.key === SEAL_ASSET_KEY ? context.seal : (files.get(asset.source.key)?.bytes ?? null);
+        isSampleQrKey(asset.source.key) ? context.seal : (files.get(asset.source.key)?.bytes ?? null);
       const input = { facts: brief.facts, sample: context.sample, background: image?.asset ?? null };
       let compiled;
       try {

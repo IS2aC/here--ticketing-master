@@ -8,11 +8,11 @@ import { formatDate, formatDuration, formatTime } from "@/lib/events";
 import { cardFonts } from "./fonts";
 import { ICON_SVG } from "./icons";
 import { CARD_LIBRARY, type CardStyle } from "./library";
-import { parseQrStyle, styledQrSvg } from "./qr";
-import { FONT_FAMILY, QR_SPOT, qrPosition, tableText, textBox, type CardLayout, type TextLayout } from "./layout";
+import { parseQrStyle, qrMatrix, styledQrSvg } from "./qr";
+import { FONT_FAMILY, QR_SPOT, qrPosition, STUB, tableText, textBox, type CardLayout, type TextLayout } from "./layout";
 import { fittedSize } from "./measure";
 import { paletteOf, type CardColors } from "./palettes";
-import { CompactSeal, HERE_SYMBOL } from "./seal";
+import { CompactSeal, HERE_SYMBOL, StubAccess } from "./seal";
 import { svgUri } from "./svg";
 
 // Carte d'invitation en image (1080 × 1350, format 4:5 optimal dans WhatsApp), d'après uiux/visual-identity/mockups/carte-*.
@@ -250,8 +250,9 @@ function Placed({ text, layout, size }: { text: string; layout: TextLayout; size
         height: box.height,
         display: "flex",
         alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
+        justifyContent: layout.align === "left" ? "flex-start" : "center",
+        textAlign: layout.align === "left" ? "left" : "center",
+        whiteSpace: "nowrap",
         fontFamily: FONT_FAMILY[layout.font],
         fontWeight: layout.bold ? 600 : 400,
         fontSize: size,
@@ -274,7 +275,11 @@ function CustomCard({ data, qr, fitted }: { data: CardData; qr: string; fitted: 
       <img src={data.background as string} width={CARD_WIDTH} height={CARD_HEIGHT} alt="" style={{ position: "absolute", inset: 0 }} />
       <Placed text={data.guestName} layout={layout.name} size={fitted.name} />
       {layout.table && table && fitted.table ? <Placed text={table} layout={layout.table} size={fitted.table} /> : null}
-      <CompactSeal qr={qr} code={data.code} left={spot.left} top={spot.top} />
+      {layout.qr_frame === "talon" ? (
+        <StubAccess qr={qr} modules={qrMatrix(data.qrValue, parseQrStyle(layout.qr_style)).size} code={data.code} color={layout.name.color} />
+      ) : (
+        <CompactSeal qr={qr} code={data.code} left={spot.left} top={spot.top} />
+      )}
     </div>
   );
 }

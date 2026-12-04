@@ -1,4 +1,4 @@
-import { CANVAS, GUEST_MIN_SIZE, QR_BOX, QR_SPOT, qrPosition, textBox, type CardLayout, type TextLayout } from "@/lib/card/layout";
+import { CANVAS, GUEST_MIN_SIZE, QR_BOX, QR_SPOT, qrPosition, STUB, textBox, type CardLayout, type TextLayout } from "@/lib/card/layout";
 import { createImageElement, createTextElement } from "../domain/document/factories.ts";
 import type { CreativeDocument, ImageAsset } from "../domain/document/types.ts";
 import type { Element, GuestSlot, TextElement } from "../domain/elements/types.ts";
@@ -23,6 +23,21 @@ export const SEAL_ASSET: ImageAsset = {
   source: { type: "remote", key: SEAL_ASSET_KEY },
   provenance: "template",
 };
+
+/** QR code d'exemple du talon de billet (studio V2) : la tuile blanche seule, sans sceau. */
+export const STUB_QR_ASSET_KEY = "here/qr-talon-apercu.png";
+
+export const STUB_QR_ASSET: ImageAsset = {
+  kind: "image",
+  mimeType: "image/png",
+  width: STUB.qr.size,
+  height: STUB.qr.size,
+  source: { type: "remote", key: STUB_QR_ASSET_KEY },
+  provenance: "template",
+};
+
+/** Ressources d'exemple servies par Here! (sceau, QR du talon) : jamais téléversées, jamais dans le décor. */
+export const isSampleQrKey = (key: string): boolean => key === SEAL_ASSET_KEY || key === STUB_QR_ASSET_KEY;
 
 /** Polices que Satori connaît pour les champs invité (fichiers TTF de styles/brand/fonts). */
 export const GUEST_FONTS = { "Playfair Display": "serif", Poppins: "sans", "Great Vibes": "script" } as const satisfies Record<
@@ -67,7 +82,7 @@ function guestText(slot: "guest-name" | "guest-table", content: string, layout: 
       fontSize: layout.size,
       lineHeight: SATORI_LINE_HEIGHT,
       color: layout.color as TextElement["style"]["color"],
-      align: "center",
+      align: layout.align ?? "center",
     },
   });
   return { ...element, slot, name: slot === "guest-name" ? "Nom de l'invité" : "Table · catégorie" };
@@ -102,6 +117,21 @@ export function createGuestQr(assetId: Id): Element {
   };
 }
 
+/** QR code du talon de billet : verrouillé, dans la tuile du talon. */
+export function createStubQr(assetId: Id): Element {
+  const { x, y, size } = STUB.qr;
+  return {
+    ...createImageElement({ x, y, width: size, height: size, assetId, fit: "contain" }),
+    slot: "guest-qr",
+    name: "QR code (talon)",
+    locked: true,
+  };
+}
+
+/** Le QR code est-il celui d'un talon de billet ? */
+export const isStubQr = (doc: CreativeDocument, element: Element | undefined): boolean =>
+  element?.type === "image" && doc.assets[element.assetId]?.source.key === STUB_QR_ASSET_KEY;
+
 /** Le sceau est-il à sa place (en bas à droite) ? Les anciennes cartes pouvaient le mettre ailleurs. */
 export function sealInPlace(element: Pick<Element, "x" | "y">): boolean {
   const { left, top } = qrPosition(QR_SPOT);
@@ -122,6 +152,7 @@ export function toTextLayout(element: TextElement): TextLayout {
     font: (GUEST_FONTS as Record<string, TextLayout["font"]>)[element.style.fontFamily] ?? "sans",
     // Great Vibes n'a qu'une graisse.
     bold: element.style.fontWeight >= 600 && element.style.fontFamily !== "Great Vibes",
+    ...(element.style.align === "left" ? { align: "left" as const } : {}),
   };
 }
 
@@ -144,12 +175,13 @@ export function toCardLayout(doc: CreativeDocument): LayoutResult {
       name: toTextLayout(name),
       table: table?.type === "text" && !table.hidden ? toTextLayout(table) : null,
       qr: QR_SPOT,
+      ...(isStubQr(doc, slotOf(doc, "guest-qr")) ? { qr_frame: "talon" as const } : {}),
     },
   };
 }
 
 /** Décor de la carte : le document sans les champs invité, que Satori dessinera pour chaque invité. */
 export function withoutGuestFields(doc: CreativeDocument): CreativeDocument {
-  const assets = Object.fromEntries(Object.entries(doc.assets).filter(([, a]) => a.source.key !== SEAL_ASSET_KEY));
+  const assets = Object.fromEntries(Object.entries(doc.assets).filter(([, a]) => !isSampleQrKey(a.source.key)));
   return { ...doc, assets, elements: doc.elements.filter((e) => e.slot === undefined) };
 }

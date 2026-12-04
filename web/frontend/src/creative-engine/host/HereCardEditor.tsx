@@ -21,13 +21,13 @@ import { ToolRail } from "../ui/ToolRail/ToolRail.tsx";
 import { TopBar } from "../ui/TopBar/TopBar.tsx";
 import { Workspace } from "../ui/Workspace/Workspace.tsx";
 import { addGuestName, toggleGuestTable, validateCard } from "./guestActions.ts";
-import { SEAL_ASSET_KEY, type GuestSample } from "./guestFields.ts";
+import { isSampleQrKey, SEAL_ASSET_KEY, type GuestSample } from "./guestFields.ts";
 import type { CardFacts } from "./proposals/charter.ts";
 import { CardStartPanel, type StartTab } from "./proposals/CardStartPanel.tsx";
 import { ProposalsPanel } from "./proposals/ProposalsPanel.tsx";
 import { StudioPanel } from "./studio/StudioPanel.tsx";
 import { QrPanel } from "./QrPanel.tsx";
-import { sealUrl, useQrStyle } from "./qrStyle.ts";
+import { sealUrl, stubQrUrl, useQrStyle } from "./qrStyle.ts";
 import { startHereEditor } from "./setup.ts";
 import { useLocalAssetUrls } from "./useLocalAssetUrls.ts";
 import "../styles/fonts.css";
@@ -47,7 +47,7 @@ export interface HereCardEditorProps {
   readonly studio?: boolean;
 }
 
-const isServed = (key: string) => BUNDLED_ASSET_URLS.has(key) || key === SEAL_ASSET_KEY;
+const isServed = (key: string) => BUNDLED_ASSET_URLS.has(key) || isSampleQrKey(key);
 
 /** Champs invité : nom, table et catégorie (le QR code a son propre panneau). */
 function GuestFieldsMenu({ sample }: { sample: GuestSample }) {
@@ -100,7 +100,9 @@ export function HereCardEditor({ eventId, eventTitle, sample, facts, qrStyle: sa
     (_id: string, asset: ImageAsset) =>
       asset.source.key === SEAL_ASSET_KEY
         ? sealUrl(baseUrl, qrStyle)
-        : (BUNDLED_ASSET_URLS.get(asset.source.key) ?? localUrls.get(asset.source.key) ?? null),
+        : isSampleQrKey(asset.source.key)
+          ? stubQrUrl(baseUrl, qrStyle)
+          : (BUNDLED_ASSET_URLS.get(asset.source.key) ?? localUrls.get(asset.source.key) ?? null),
     [baseUrl, localUrls, qrStyle],
   );
 

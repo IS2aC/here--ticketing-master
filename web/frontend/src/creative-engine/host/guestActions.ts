@@ -14,7 +14,7 @@ import {
   withoutGuestFields,
   type GuestSample,
 } from "./guestFields.ts";
-import { sealIsScannable, sealUrl } from "./qrStyle.ts";
+import { sealIsScannable, sealUrl, stubQrUrl } from "./qrStyle.ts";
 
 // Actions de l'hôte sur les champs invité, et validation de la carte (décor + mise en page vers Satori).
 
@@ -47,7 +47,8 @@ export async function validateCard(
   if (!layout.ok) return layout;
   // Le QR code doit se scanner : contraste sur le blanc du sceau, puis relecture du sceau dessiné par Satori.
   const readable =
-    contrastRatio(qrStyle.color as HexColor, "#FFFFFF") >= QR_MIN_CONTRAST && (await sealIsScannable(sealUrl(baseUrl, qrStyle)));
+    contrastRatio(qrStyle.color as HexColor, "#FFFFFF") >= QR_MIN_CONTRAST &&
+    (await sealIsScannable(layout.layout.qr_frame === "talon" ? stubQrUrl(baseUrl, qrStyle) : sealUrl(baseUrl, qrStyle)));
   if (!readable)
     return { ok: false, message: "Le QR code ne se relit pas avec ce style : choisissez une couleur plus foncée ou des points carrés." };
   const isDefault = qrStyle.dots === "carres" && qrStyle.corners === "carres" && qrStyle.color === DEFAULT_QR_STYLE.color;

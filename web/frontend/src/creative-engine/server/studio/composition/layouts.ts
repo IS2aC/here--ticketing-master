@@ -1,16 +1,16 @@
-import { CANVAS, QR_BOX, qrPosition, QR_SPOT } from "@/lib/card/layout";
+import { CANVAS, STUB } from "@/lib/card/layout";
 import type { Box, DesignSpec, LayoutId } from "../contracts.ts";
 
 // Familles de mise en page du studio V2 (spécification § 8) : des fonctions déterministes. Le LLM choisit la
 // famille et ses paramètres ; ici, le code place l'image, la colonne de texte et la zone du traitement.
-// Toutes respectent la place du sceau Here! (en bas à droite, ADR-001 : le QR ne bouge pas en V2 initiale).
+// Toutes laissent le bas de la carte au talon de billet (nom de l'invité, QR code, sceau Here!) : aucun texte n'y entre.
 
 const { width: W, height: H } = CANVAS;
 
-/** Sceau, plus une marge : aucun texte n'y entre. */
-const seal = qrPosition(QR_SPOT);
-export const SEAL_ZONE: Box = { x: seal.left - 24, y: seal.top - 24, width: W - seal.left + 24, height: H - seal.top + 24 };
-export const SEAL_BOX: Box = { x: seal.left, y: seal.top, width: QR_BOX.width, height: QR_BOX.height };
+/** Talon de billet, plus une marge : aucun texte de la colonne n'y entre. */
+export const SEAL_ZONE: Box = { x: 0, y: STUB.top - 24, width: W, height: H - STUB.top + 24 };
+/** Tuile du QR code dans le talon. */
+export const SEAL_BOX: Box = { x: STUB.qr.x, y: STUB.qr.y, width: STUB.qr.size, height: STUB.qr.size };
 
 export interface LayoutPlan {
   readonly layout: LayoutId;
@@ -33,9 +33,7 @@ export interface LayoutPlan {
 const MARGIN = { airy: 96, balanced: 80, dense: 64 } as const;
 const GAP = { airy: 1.3, balanced: 1, dense: 0.8 } as const;
 
-/** Bord gauche de la zone du sceau : une colonne qui descend jusqu'en bas doit rester à sa gauche. */
-const LEFT_OF_SEAL = SEAL_ZONE.x - 24;
-/** Bas d'une colonne pleine largeur : au-dessus du sceau. */
+/** Bas de toute colonne : au-dessus du talon. */
 const ABOVE_SEAL = SEAL_ZONE.y - 24;
 
 const inflate = (box: Box, by: number): Box => ({
@@ -49,7 +47,10 @@ const inflate = (box: Box, by: number): Box => ({
  * Hauteurs du bandeau image d'« editorial », de la plus généreuse à la plus serrée : avec les tailles minimales
  * lisibles, une longue liste de textes ne tient pas toujours sous un bandeau de 560 px (banc V2b, 04/12).
  */
-export const EDITORIAL_BANDS = [560, 480, 400] as const;
+export const EDITORIAL_BANDS = [560, 480, 400, 320] as const;
+
+/** Haut de la zone de texte de « full-bleed », du plus bas au plus haut : même logique, au-dessus du talon. */
+export const FULL_BLEED_TOPS = [460, 380, 300] as const;
 
 /**
  * Plan de la carte. `hasImage` : une image de fond est fournie (les familles qui en exigent une sont vérifiées avant).
@@ -66,7 +67,7 @@ export function planLayout(spec: Pick<DesignSpec, "layout" | "params">, hasImage
     }
     case "editorial": {
       const band = EDITORIAL_BANDS[Math.min(room, EDITORIAL_BANDS.length - 1)]!;
-      const column = { x: m, y: band + 48, width: LEFT_OF_SEAL - m, height: H - m - band - 48 };
+      const column = { x: m, y: band + 48, width: W - 2 * m, height: ABOVE_SEAL - band - 48 };
       return {
         layout: "editorial",
         image: hasImage ? { x: 0, y: 0, width: W, height: band } : null,
@@ -82,19 +83,19 @@ export function planLayout(spec: Pick<DesignSpec, "layout" | "params">, hasImage
     case "split": {
       const half = W / 2;
       if (spec.params.imageSide === "right") {
-        const column = { x: m, y: m, width: half - 2 * m + 24, height: H - 2 * m };
+        const column = { x: m, y: m, width: half - 2 * m + 24, height: ABOVE_SEAL - m };
         return { layout: "split", image: hasImage ? { x: half, y: 0, width: half, height: H } : null, column, align: "left", anchor: "center", scrim: { x: 0, y: 0, width: half, height: H }, fade: "flat", titleBase: 80, gap };
       }
       const column = { x: half + m - 24, y: m, width: half - 2 * m + 24, height: ABOVE_SEAL - m };
       return { layout: "split", image: hasImage ? { x: 0, y: 0, width: half, height: H } : null, column, align: "left", anchor: "center", scrim: { x: half, y: 0, width: half, height: H }, fade: "flat", titleBase: 80, gap };
     }
     case "asymmetric": {
-      const column = { x: m, y: m, width: 640, height: 860 };
+      const column = { x: m, y: m, width: 640, height: Math.min(860, ABOVE_SEAL - m) };
       return { layout: "asymmetric", image: hasImage ? full : null, column, align: "left", anchor: "top", scrim: { x: 0, y: 0, width: W, height: 1000 }, fade: "up", titleBase: 124, gap };
     }
     case "full-bleed": {
-      const top = 460;
-      const column = { x: m, y: top + 60, width: LEFT_OF_SEAL - m, height: H - m - top - 60 };
+      const top = FULL_BLEED_TOPS[Math.min(room, FULL_BLEED_TOPS.length - 1)]!;
+      const column = { x: m, y: top + 60, width: W - 2 * m, height: ABOVE_SEAL - top - 60 };
       return { layout: "full-bleed", image: hasImage ? full : null, column, align: "left", anchor: "bottom", scrim: { x: 0, y: top - 80, width: W, height: H - top + 80 }, fade: "down", titleBase: 96, gap };
     }
     case "type-first": {
@@ -104,8 +105,9 @@ export function planLayout(spec: Pick<DesignSpec, "layout" | "params">, hasImage
   }
 }
 
-/** Nombre de crans de place essayés par famille (seul le bandeau d'« editorial » peut céder de la hauteur). */
-export const roomSteps = (layout: LayoutId): number => (layout === "editorial" ? EDITORIAL_BANDS.length : 1);
+/** Nombre de crans de place essayés par famille (bandeau d'« editorial », haut des textes de « full-bleed »). */
+export const roomSteps = (layout: LayoutId): number =>
+  layout === "editorial" ? EDITORIAL_BANDS.length : layout === "full-bleed" ? FULL_BLEED_TOPS.length : 1;
 
 /** Familles qui n'ont pas de sens sans image de fond. */
 export const NEEDS_IMAGE: ReadonlySet<LayoutId> = new Set(["editorial", "split", "asymmetric", "full-bleed"]);

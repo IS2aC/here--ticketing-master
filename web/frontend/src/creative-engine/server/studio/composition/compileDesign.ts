@@ -5,7 +5,8 @@ import type { Element, FontWeight, HexColor, TextElement, TextStyle } from "../.
 import { createId } from "../../../domain/ids.ts";
 import { fittedFontSize } from "../../../editor/actions.ts";
 import { measuredTextHeight } from "../../../editor/textMeasure.ts";
-import { createGuestName, createGuestQr, createGuestTable, GUEST_FONTS, SEAL_ASSET, type GuestSample } from "../../../host/guestFields.ts";
+import { STUB } from "@/lib/card/layout";
+import { createGuestName, createGuestTable, createStubQr, GUEST_FONTS, STUB_QR_ASSET, type GuestSample } from "../../../host/guestFields.ts";
 import { isGrounded, type CardFacts } from "../../../host/proposals/charter.ts";
 import { dressLine } from "../../../host/proposals/compose.ts";
 import { cardTitle, defaultTexts } from "../../../host/proposals/fallback.ts";
@@ -113,7 +114,7 @@ export function groundedCopy(spec: DesignSpec, facts: CardFacts): { copy: Design
 export const MIN_READABLE = { eyebrow: 20, date: 26, venue: 22, dress: 22, guestLabel: 22, guestTable: 22, closing: 22 } as const;
 
 function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: DesignSpec["copy"], scale: number): Block[] {
-  const { facts, sample } = input;
+  const { facts } = input;
   const { palette, fonts } = spec;
   const col = plan.column;
   const s = (size: number) => Math.round(size * scale * 10) / 10;
@@ -152,20 +153,9 @@ function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: D
   const last = trimmed.at(-1);
   if (last) trimmed[trimmed.length - 1] = { ...last, after: 44 };
 
-  // Champs invité : ce que Satori sait faire (trois polices, texte centré sur x dans sa largeur).
-  const guestFamily = GUEST_FONTS[fonts.guest];
-  const center = col.x + col.width / 2;
-  const guestLayout = (size: number, color: string, font: TextLayout["font"], bold: boolean): TextLayout => ({ x: center, y: 0, size, width: col.width, color, font, bold });
-  const nameSize = s(fonts.guest === "Great Vibes" ? 64 : 54);
-  const guestName: Block = { role: "guestName", maxLines: 1, minSize: 30, after: 4, element: createGuestName(sample, guestLayout(nameSize, palette.ink, guestFamily, fonts.guest !== "Great Vibes")) };
-  // Table : 22 px pour un texte normal ; une table très longue est réduite par Satori pour chaque invité.
-  const guestTable: Block = { role: "guestTable", maxLines: 1, minSize: 18, after: 36, element: createGuestTable(sample, guestLayout(at(26, MIN_READABLE.guestTable), palette.muted, "sans", false)) };
-
+  // Le nom et la table de l'invité sont dans le talon (stubElements), pas dans la colonne.
   return [
     ...trimmed,
-    ...[text("guestLabel", copy.guestLabel, styleOf(fonts.accent, at(26, MIN_READABLE.guestLabel), palette.accent, { fontStyle: accentItalic }), 1, MIN_READABLE.guestLabel, 8)].filter((b): b is Block => b !== null),
-    guestName,
-    guestTable,
     ...[text("closing", balancedLines(facts.rsvpLine ?? copy.closing, 2, 34), styleOf(fonts.accent, at(26, MIN_READABLE.closing), palette.muted, { fontStyle: accentItalic }), 2, MIN_READABLE.closing, 0)].filter((b): b is Block => b !== null),
   ];
 }
@@ -188,19 +178,10 @@ function fitBlock(block: Block): TextElement | null {
 /** Taille qui tient dans `maxLines` lignes à la largeur du bloc ; null si même la taille minimale déborde. */
 function fitOnce(block: Block): TextElement | null {
   const { element } = block;
-  // Nom de l'invité : la place est réservée pour un nom long, sur une ligne.
-  const probe = block.role === "guestName" ? { ...element, content: LONG_GUEST_NAME } : element;
+  const probe = element;
   const explicit = probe.content.split("\n").length;
   let size = element.style.fontSize;
   if (explicit === block.maxLines || block.maxLines === 1) size = Math.min(size, fittedFontSize(probe, block.minSize, size));
-  // Nom de l'invité : un nom plus long que la réserve est réduit par Satori pour chaque invité ; ici, la taille
-  // minimale suffit.
-  if (block.role === "guestName") {
-    // …mais le nom montré dans l'éditeur tient toujours sur une ligne.
-    size = Math.min(size, fittedFontSize(element, 14, size));
-    const own = { ...element, style: { ...element.style, fontSize: size } };
-    return { ...own, height: size * own.style.lineHeight };
-  }
   for (;;) {
     const sized = { ...probe, style: { ...probe.style, fontSize: size } };
     const height = measuredTextHeight(sized);
@@ -311,6 +292,55 @@ function treatmentElements(treatment: Treatment, plan: LayoutPlan, background: s
   return [flat(0, bottom), fadeShape(bottom, solid, clear)];
 }
 
+/**
+ * Talon de billet en bas de la carte (style « billet à souche », choisi le 04/12) : billet dans la couleur des
+ * textes, encoches et perforation dans celle du fond, nom et table de l'invité à gauche, souche à droite avec le QR
+ * code cadré dans la couleur d'accent. Le décor fait partie du fond ; le nom, la table et le QR sont les champs que
+ * Satori remplit pour chaque invité, avec la ligne « code · vérifiée par Here! » et le symbole Here!.
+ */
+function stubElements(spec: DesignSpec, input: CompileInput, qrAssetId: string): Element[] {
+  const { palette, fonts } = spec;
+  const paper = palette.ink as HexColor;
+  const onPaper = palette.background as HexColor;
+  const accent = palette.accent as HexColor;
+  const { ticket, perforation: perf, qr } = STUB;
+  const bottom = ticket.y + ticket.height;
+  const named = <T extends Element>(element: T, name: string): T => ({ ...element, name });
+  // Ligne verticale : segment horizontal tourné de 90° autour de son milieu.
+  const length = ticket.height - 60;
+  const perforation: Element = {
+    ...createShapeElement({ x: perf - length / 2, y: ticket.y + ticket.height / 2, width: length, height: 0, shape: "line", stroke: { color: `${onPaper}66` as HexColor, width: 3, style: "dashed" } }),
+    rotation: 90,
+  };
+  const notch = (y: number) => named(createShapeElement({ x: perf - 20, y: y - 20, width: 40, height: 40, shape: "ellipse", fill: onPaper }), "Talon · encoche");
+  const label = createTextElement({
+    x: STUB.text.x, y: ticket.y + 50, width: STUB.text.width, height: 26, content: "À présenter à l'accueil",
+    style: { ...styleOf(fonts.text, 20, accent, { fontWeight: weightOf(fonts.text, [600, 500, 400]), textTransform: "uppercase", letterSpacing: 0.18 }), align: "left" },
+  });
+  const stubWidth = 1036 - perf;
+  const scan = createTextElement({
+    x: perf, y: ticket.y + 22, width: stubWidth, height: 24, content: "Scannez ici",
+    style: { ...styleOf(fonts.text, 18, accent, { fontWeight: weightOf(fonts.text, [600, 500, 400]), textTransform: "uppercase", letterSpacing: 0.2 }), align: "center" },
+  });
+  // Champs invité : place réservée pour un nom long sur une ligne ; Satori réduit chaque nom réel à sa zone.
+  const nameLayout = { x: STUB.text.x + STUB.text.width / 2, y: ticket.y + 128, width: STUB.text.width, color: onPaper, font: GUEST_FONTS[fonts.guest], bold: fonts.guest !== "Great Vibes", align: "left" as const };
+  const probe = createGuestName({ name: LONG_GUEST_NAME, table: "" }, { ...nameLayout, size: 54 });
+  const name = createGuestName(input.sample, { ...nameLayout, size: Math.min(54, fittedFontSize(probe, 30, 54)) });
+  const table = createGuestTable(input.sample, { ...nameLayout, y: ticket.y + 186, size: 26, font: "sans", bold: false });
+  return [
+    named(createShapeElement({ x: ticket.x, y: ticket.y, width: ticket.width, height: ticket.height, shape: "rect", fill: paper, cornerRadius: 22 }), "Talon"),
+    notch(ticket.y),
+    notch(bottom),
+    named(perforation, "Talon · perforation"),
+    named(createShapeElement({ x: qr.x - 10, y: qr.y - 10, width: qr.size + 20, height: qr.size + 20, shape: "rect", fill: null, stroke: { color: accent, width: 6, style: "solid" }, cornerRadius: 18 }), "Talon · cadre du QR"),
+    { ...label, name: "Talon · mention" },
+    { ...scan, name: "Talon · consigne" },
+    name,
+    table,
+    createStubQr(qrAssetId),
+  ];
+}
+
 /** Document de la carte pour cette spec et ce traitement. Lève CompileError si les textes ne tiennent pas. */
 export function compileDesign(spec: DesignSpec, input: CompileInput, treatment: Treatment = spec.treatment): CreativeDocument {
   const { copy } = groundedCopy(spec, input.facts);
@@ -338,7 +368,7 @@ export function compileDesign(spec: DesignSpec, input: CompileInput, treatment: 
   const textBox: Box = { x: plan.column.x, y: top, width: plan.column.width, height: Math.max(...texts.map((t) => t.y + t.height)) - top };
   const base = createDocument({ preset: "social-4-5" });
   const imageId = createId();
-  const sealId = createId();
+  const qrId = createId();
   const image: Element[] =
     plan.image && input.background
       ? [{ ...createImageElement({ ...plan.image, assetId: imageId, fit: "cover" }), name: "Illustration" }]
@@ -347,8 +377,8 @@ export function compileDesign(spec: DesignSpec, input: CompileInput, treatment: 
     ...base,
     meta: { ...base.meta, title: `Carte · ${input.facts.title}` },
     page: { ...base.page, background: { ...base.page.background, color: spec.palette.background as HexColor } },
-    assets: { ...(input.background ? { [imageId]: input.background } : {}), [sealId]: SEAL_ASSET },
-    elements: [...image, ...treatmentElements(treatment, plan, spec.palette.background, textBox), ...texts, createGuestQr(sealId)],
+    assets: { ...(input.background ? { [imageId]: input.background } : {}), [qrId]: STUB_QR_ASSET },
+    elements: [...image, ...treatmentElements(treatment, plan, spec.palette.background, textBox), ...texts, ...stubElements(spec, input, qrId)],
   };
 }
 
