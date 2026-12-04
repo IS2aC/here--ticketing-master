@@ -13,6 +13,8 @@ import { LandingEffects } from "@/components/landing/landing-effects";
 import { HeroWall } from "@/components/landing/hero-wall";
 import { PathChart } from "@/components/landing/path-chart";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
+import { TestimonialBand } from "@/components/landing/testimonial-band";
+import { TESTIMONIALS } from "@/components/landing/testimonials";
 import { WhatsAppPhone } from "@/components/landing/whatsapp-phone";
 import "./landing.css";
 
@@ -342,6 +344,9 @@ export default function Landing({ searchParams }: PageProps<"/">) {
             <EventShowcase hint />
           </div>
         </section>
+
+        {/* ===== Témoignages (masqués tant qu'il n'y a pas d'avis réels) ===== */}
+        <TestimonialBand items={TESTIMONIALS} />
 
         {/* ===== Bandeau défilant ===== */}
         <section className="lp-marquee" aria-label="Types d'événements">

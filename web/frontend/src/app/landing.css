@@ -350,6 +350,21 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes lp-mq { to { transform: translateX(-50%); } }
 .lp-events-head > p { font-size: 16px; color: var(--lp-muted); max-width: 300px; text-align: right; }
 
+/* ===== Témoignages ===== */
+.lp-tm { padding: 96px 0 32px; overflow: hidden; }
+.lp-tm-title { font-size: max(28px, 3vw); line-height: 1.1; text-align: center; padding: 0 32px; }
+.lp-tm-viewport { margin-top: 48px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.lp-tm-track { display: flex; width: max-content; animation: lp-mq 60s linear infinite; }
+.lp-tm-viewport:hover .lp-tm-track, .lp-tm-viewport:focus-within .lp-tm-track { animation-play-state: paused; }
+.lp-tm-copy { display: contents; }
+.lp-tm-item { flex: 0 0 360px; margin: 0 12px; padding: 28px; border-radius: var(--lp-r-lg); background: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.lp-tm-item blockquote { margin: 0; font-size: 17px; line-height: 1.55; }
+.lp-tm-item figcaption { display: flex; align-items: center; gap: 12px; }
+.lp-tm-item figcaption img, .lp-tm-initial { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+.lp-tm-initial { display: grid; place-items: center; background: var(--lp-ink); color: #fff; font-weight: 700; }
+.lp-tm-item strong { display: block; font-size: 15px; }
+.lp-tm-item small { color: var(--lp-muted); font-size: 13px; }
+
 /* ===== Bandeau défilant ===== */
 
 /* ===== Les cartes ===== */
@@ -539,4 +554,7 @@ html.lenis, html.lenis body { height: auto; }
   .lp-float.on, .lp-typing i, .lp-wa-feed > .on,
   .lp-wordmark p { transition: none; }
   .lp-carousel-item img, .lp-carousel-nav button { transition: none; }
+  .lp-tm-track { animation: none; }
+  .lp-tm-viewport { overflow-x: auto; mask-image: none; }
+  .lp-tm-copy, .lp-tm-rep { display: none; }
 }

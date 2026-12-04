@@ -73,7 +73,7 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 - [x] Cartes créées par l'IA mises en avant : la carte de mariage dans « Ce que vous obtenez » et à côté du parcours (« J-30 · la carte envoyée »), la carte de dot dans le téléphone WhatsApp (messages et relance réécrits pour cette dot). Les maquettes de cartes standard (`invitation-card.tsx`) ne servent plus et sont supprimées.
 - [ ] **Vraies captures du produit** (tableau de bord, scan) : demandent l'application lancée avec un événement de démonstration (Docker non actif dans WSL, pas de PostgreSQL local) ou un compte de démonstration sur le site déployé.
 - [x] Ordre : hero, ce que vous obtenez, citation, le parcours, les cartes, les événements, bandeau, « Liste privée », appel final.
-- [ ] **Témoignages** : l'utilisateur a demandé une bande d'avis fictifs avec photos générées ; refusé sous cette forme (faux avis présentés comme vrais). Alternatives proposées le 04/12 : composant prêt mais masqué jusqu'aux premiers vrais avis, ou bande « Ils préparent leur événement » sans citation inventée.
+- [x] **Témoignages** : bande défilante prête et masquée (04/12, option choisie par l'utilisateur). Elle s'affiche dès qu'un avis réel est ajouté dans `web/frontend/src/components/landing/testimonials.ts` (prénom, événement, citation, photo facultative fournie par la personne). Aucun avis ni photo inventés.
 
 ### Lot 3 : FAQ, contact, footer, pages légales
 
