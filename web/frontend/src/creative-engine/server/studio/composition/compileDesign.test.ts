@@ -120,6 +120,12 @@ describe("garanties du compilateur", () => {
     expect(noImage.ok).toBe(false);
     const script = validateSpec({ ...SPECS.centered, fonts: { ...SPECS.centered.fonts, text: "Great Vibes" } }, { hasImage: true });
     expect(script.ok ? [] : script.problems).toEqual(["fonts.text : une calligraphie n'est pas lisible pour la date et le lieu"]);
+    // Petites formules (24 à 26 px) : ni calligraphie, ni police tout en capitales (« 1er » deviendrait « 1ER »).
+    for (const accent of ["Pinyon Script", "Cinzel", "Bebas Neue"]) {
+      const small = validateSpec({ ...SPECS.centered, fonts: { ...SPECS.centered.fonts, accent } }, { hasImage: true });
+      expect(small.ok ? [] : small.problems).toEqual([expect.stringMatching(/^fonts\.accent : /)]);
+    }
+    expect(validateSpec({ ...SPECS.centered, fonts: { ...SPECS.centered.fonts, accent: "Anton" } }, { hasImage: true }).ok).toBe(true);
     const unknownFont = validateSpec({ ...SPECS.centered, fonts: { ...SPECS.centered.fonts, title: "Comic Sans MS" } }, { hasImage: true });
     expect(unknownFont.ok).toBe(false);
     const coords = validateSpec({ ...SPECS.centered, layers: [] }, { hasImage: true });

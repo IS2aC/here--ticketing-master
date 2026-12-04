@@ -10,6 +10,9 @@ import { NEEDS_IMAGE } from "./composition/layouts.ts";
 
 export type SpecResult = { readonly ok: true; readonly spec: DesignSpec } | { readonly ok: false; readonly problems: readonly string[] };
 
+/** Polices du catalogue dont les minuscules sont des capitales (vérifié sur les fichiers de police). */
+export const CAPS_ONLY: ReadonlySet<string> = new Set(["Cinzel", "Bebas Neue"]);
+
 const kindOf = (family: string) => FONT_CATALOG.find((f) => f.family === family)?.kind;
 
 export function validateSpec(input: unknown, options: { readonly hasImage: boolean }): SpecResult {
@@ -24,6 +27,8 @@ export function validateSpec(input: unknown, options: { readonly hasImage: boole
   // Date, lieu et tenue doivent se lire : pas de calligraphie pour le texte courant.
   if (kindOf(spec.fonts.text) === "script") problems.push("fonts.text : une calligraphie n'est pas lisible pour la date et le lieu");
   // Surtitre de l'invité et phrase de fin : 24 à 26 px. Une calligraphie à cette taille ne se lit pas (essai réel du 04/12).
+  // Polices sans minuscules (petites capitales) : une phrase entière et « 1er » s'y lisent mal (« 1ER MARS »).
+  if (CAPS_ONLY.has(spec.fonts.accent)) problems.push(`fonts.accent : ${spec.fonts.accent} n'a que des capitales, illisible pour une phrase et pour « 1er »`);
   if (kindOf(spec.fonts.accent) === "script") problems.push("fonts.accent : une calligraphie n'est pas lisible à la taille des petites formules");
   const { background, ink, muted, accent } = spec.palette;
   // Contraste de la palette sur son propre fond : les dégradés et panneaux sont de cette couleur. Le contraste

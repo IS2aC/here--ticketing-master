@@ -28,6 +28,7 @@ Polices autorisées (uniquement celles-ci) :
 ${fonts}
 - fonts.text : jamais une calligraphie (script) ; date et lieu doivent se lire.
 - fonts.accent : jamais une calligraphie non plus (« Invitation personnelle pour » et la phrase de fin font 24 px). La calligraphie se réserve au titre ou au nom de l'invité.
+- fonts.accent : pas de police tout en capitales (Cinzel, Bebas Neue) : la phrase de fin s'y lit mal et « 1er » y devient « 1ER ».
 - fonts.guest (nom de l'invité) : ${Object.keys(GUEST_FONTS).join(", ")} seulement.
 - Deux familles, trois au plus, sur toute la carte.
 

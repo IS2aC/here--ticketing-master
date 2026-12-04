@@ -261,6 +261,18 @@ function treatmentElements(treatment: Treatment, plan: LayoutPlan, background: s
     const top = Math.max(0, text.y - 40);
     return [fadeShape(top - FADE, clear, solid), flat(top, 1350 - top)];
   }
+  if (plan.fade === "band") {
+    // Bande sur toute la largeur, fondue en haut et en bas : aucun bord visible sur les côtés (un voile aux coins
+    // arrondis coupait l'image, essai réel du 04/12). L'image reste visible au-dessus et au-dessous des textes.
+    const top = Math.max(0, text.y - 40);
+    const bottom = Math.min(1350, text.y + text.height + 40);
+    const band = `${bg}D9` as HexColor;
+    return [
+      fadeShape(top - FADE, clear, band),
+      { ...createShapeElement({ x: 0, y: top, width: 1080, height: bottom - top, shape: "rect", fill: band }), name: "Bande" },
+      fadeShape(bottom, band, clear),
+    ];
+  }
   const bottom = Math.min(1350, text.y + text.height + 40);
   return [flat(0, bottom), fadeShape(bottom, solid, clear)];
 }

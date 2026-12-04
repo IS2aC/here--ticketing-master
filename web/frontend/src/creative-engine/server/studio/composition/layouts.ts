@@ -23,7 +23,7 @@ export interface LayoutPlan {
   /** Zone du dégradé ou du panneau, s'il y en a un. */
   readonly scrim: Box;
   /** Sens du dégradé : vers le bas (opaque en bas), vers le haut (opaque en haut) ou uniforme. */
-  readonly fade: "down" | "up" | "flat";
+  readonly fade: "down" | "up" | "band" | "flat";
   /** Taille de base du titre, avant `titleScale`. */
   readonly titleBase: number;
   /** Multiplicateur des espaces entre blocs. */
@@ -53,7 +53,7 @@ export function planLayout(spec: Pick<DesignSpec, "layout" | "params">, hasImage
   switch (spec.layout) {
     case "centered": {
       const column = { x: m + 40, y: m + 60, width: W - 2 * (m + 40), height: ABOVE_SEAL - (m + 60) };
-      return { layout: "centered", image: hasImage ? full : null, column, align: "center", anchor: "center", scrim: inflate(column, 48), fade: "flat", titleBase: 92, gap };
+      return { layout: "centered", image: hasImage ? full : null, column, align: "center", anchor: "center", scrim: inflate(column, 48), fade: "band", titleBase: 92, gap };
     }
     case "editorial": {
       const band = 560;
