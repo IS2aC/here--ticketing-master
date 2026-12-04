@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { InvitationCard } from "./invitation-card";
 
 // Téléphone animé de la landing : la conversation WhatsApp d'un invité avec « Here! Invitations ».
 // La carte arrive, une semaine passe, Here! relance, l'invité répond, la réponse est enregistrée. Puis on recommence.
@@ -10,7 +9,7 @@ import { InvitationCard } from "./invitation-card";
 
 // Moment où chaque élément apparaît (ms depuis le début de la boucle).
 const TIMELINE = [
-  400, // 1. date « Samedi 15 novembre »
+  400, // 1. date « Mercredi 26 mai »
   1100, // 2. la carte d'invitation
   2300, // 3. « 7 jours plus tard »
   2900, // 4. Here! écrit…
@@ -122,14 +121,20 @@ export function WhatsAppPhone() {
 
           <div className="lp-wa-body">
             <div className="lp-wa-feed">
-              <span className={`lp-wa-day${on(1)}`}>Samedi 15 novembre</span>
+              <span className={`lp-wa-day${on(1)}`}>Mercredi 26 mai</span>
 
               <div className={`lp-wa-msg lp-wa-in lp-wa-cardmsg${on(2)}`}>
                 <div className="lp-wa-card">
-                  <InvitationCard model="ceremonie" />
+                  <Image
+                    src="/images/billets/dot-aicha-yao-billet.webp"
+                    alt="Carte de la dot d'Aïcha et Yao, au nom de Camille N'Guessan, avec son QR code"
+                    width={720}
+                    height={900}
+                    sizes="240px"
+                  />
                 </div>
                 <p>
-                  <b>Aya &amp; Koffi</b> ont la joie de vous inviter à leur mariage, le samedi 13 décembre à 15 h.
+                  <b>Aïcha &amp; Yao</b> ont la joie de vous inviter à leur dot, le samedi 26 juin à 11 h.
                 </p>
                 <p className="lp-wa-link">here.ci/i/k7Q2m…</p>
                 <time>10:02</time>
@@ -146,11 +151,11 @@ export function WhatsAppPhone() {
               <div className={`lp-wa-msg lp-wa-in lp-wa-relance${on(5)}`}>
                 <span className="lp-wa-tag">Relance</span>
                 <p>
-                  Bonjour Mme Diallo, Aya &amp; Koffi attendent votre réponse pour leur mariage du 13 décembre.
+                  Bonjour Camille, Aïcha &amp; Yao attendent votre réponse pour leur dot du 26 juin.
                 </p>
-                <p>Merci de confirmer avant le 6 décembre :</p>
+                <p>Merci de confirmer avant le 19 juin :</p>
                 <p className="lp-wa-link">here.ci/i/k7Q2m…</p>
-                <small className="lp-wa-trust">Envoyé par Here! au nom d&apos;Aya &amp; Koffi</small>
+                <small className="lp-wa-trust">Envoyé par Here! au nom d&apos;Aïcha &amp; Yao</small>
                 <time>10:00</time>
               </div>
 

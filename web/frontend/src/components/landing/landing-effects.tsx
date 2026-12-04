@@ -14,13 +14,10 @@ export function LandingEffects() {
     const hero = q(".lp-hero-pin");
     const panel = q(".lp-hero-panel");
     const heroCard = q(".lp-hero-card");
-    const hubPin = q(".lp-hub-pin");
-    const tiles = qa(".lp-hub-tile");
     const cards = qa(".lp-way");
     const quote = q(".lp-quote");
     const words = qa(".lp-quote .w, .lp-quote mark");
     const rows = qa(".lp-mq-row");
-    const counters = qa("[data-count]");
 
     let lastY = window.scrollY;
     let skew = 0;
@@ -48,12 +45,6 @@ export function LandingEffects() {
           const top = panel.getBoundingClientRect().top;
           panel.style.setProperty("--rv", clamp((vh * 0.6 - top) / (vh * 0.3)).toFixed(3));
         }
-      }
-
-      // Plateforme : les étapes apparaissent l'une après l'autre autour de Here!.
-      if (hubPin) {
-        const p = wide ? progressOf(hubPin) : 1;
-        tiles.forEach((t, i) => t.style.setProperty("--s", clamp((p - i * 0.06) / 0.25).toFixed(3)));
       }
 
       // Cartes empilées : une carte rétrécit quand la suivante glisse dessus.
@@ -89,31 +80,8 @@ export function LandingEffects() {
     };
     raf = requestAnimationFrame(frame);
 
-    // Chiffres qui comptent jusqu'à leur valeur.
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          const el = en.target as HTMLElement;
-          io.unobserve(el);
-          const to = Number(el.dataset.count);
-          if (still) return;
-          const t0 = performance.now();
-          const step = (t: number) => {
-            const k = clamp((t - t0) / 1200);
-            el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString("fr-FR");
-            if (k < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        });
-      },
-      { threshold: 0.5 },
-    );
-    counters.forEach((c) => io.observe(c));
-
     return () => {
       cancelAnimationFrame(raf);
-      io.disconnect();
     };
   }, []);
   return null;

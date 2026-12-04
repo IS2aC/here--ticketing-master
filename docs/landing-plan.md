@@ -64,15 +64,16 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 - [x] Champ identifiant du formulaire de connexion : laissé tel quel (campagnes WhatsApp ciblées plus tard).
 - [x] **Section « Les cartes »** : une seule vue, un carrousel de cinq cartes créées par l'IA (mariage, dot, anniversaire, concert, gala) ; les trois modèles standard ne sont plus montrés.
 
-### Lot 2 : restructuration (sans toucher au style)
+### Lot 2 : restructuration (fait le 04/12, sans toucher au style)
 
-- [ ] Supprimer « Comment ça marche » et « Here! en chiffres ».
-- [ ] Fusionner « Une seule plateforme » dans le hero ; ajouter « 0 application pour vos invités ».
-- [ ] Réécrire « Ce que vous obtenez » du problème à la réponse.
-- [ ] Remplacer le carrousel « Événements » par une grille compacte des types gérés.
-- [ ] Captures réelles dans « Le parcours » (au lieu d'illustrations).
-- [ ] Remettre l'ordre de la structure cible ; mettre à jour la navigation.
-- [x] « Les cartes » : carrousel de cinq cartes générées par l'IA (04/12).
+- [x] Supprimé « Comment ça marche » et « Here! en chiffres ». La note « Liste privée » reste dans son bandeau jusqu'à la FAQ (lot 3).
+- [x] « Une seule plateforme » fusionnée dans le hero : « Du fichier Excel à l'entrée de la salle. » sous le titre, et « 0 application à installer pour vos invités » près des boutons. Le schéma animé autour de Here! est retiré.
+- [x] « Ce que vous obtenez » réécrit du problème à la réponse (« Avant : … » puis ce que fait Here!).
+- [x] Carrousel « Événements » **gardé** (décision du 04/12), avec les nouvelles photos ; le bandeau défilant des types reste.
+- [x] Cartes créées par l'IA mises en avant : la carte de mariage dans « Ce que vous obtenez » et à côté du parcours (« J-30 · la carte envoyée »), la carte de dot dans le téléphone WhatsApp (messages et relance réécrits pour cette dot). Les maquettes de cartes standard (`invitation-card.tsx`) ne servent plus et sont supprimées.
+- [ ] **Vraies captures du produit** (tableau de bord, scan) : demandent l'application lancée avec un événement de démonstration (Docker non actif dans WSL, pas de PostgreSQL local) ou un compte de démonstration sur le site déployé.
+- [x] Ordre : hero, ce que vous obtenez, citation, le parcours, les cartes, les événements, bandeau, « Liste privée », appel final.
+- [ ] **Témoignages** : l'utilisateur a demandé une bande d'avis fictifs avec photos générées ; refusé sous cette forme (faux avis présentés comme vrais). Alternatives proposées le 04/12 : composant prêt mais masqué jusqu'aux premiers vrais avis, ou bande « Ils préparent leur événement » sans citation inventée.
 
 ### Lot 3 : FAQ, contact, footer, pages légales
 
