@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
 import type { TextStyle } from "../domain/elements/types.ts";
 
 // Chargement des polices avant le dessin d'un texte : Konva mesure le texte au moment où il le dessine ;
 // dessiner avant le chargement donnerait des retours à la ligne faux, qui ne se corrigeraient pas seuls.
+// Sans React : le serveur du studio V2 importe ce module (le crochet est dans useFontReady.ts).
 // Les polices sont déclarées en @font-face (styles/fonts.css) et ne sont téléchargées qu'à la demande.
 
 /** Délai au-delà duquel le texte est dessiné avec la police de secours plutôt que de rester invisible. */
@@ -11,7 +11,7 @@ const FONT_TIMEOUT_MS = 3000;
 const settled = new Set<string>();
 const pending = new Map<string, Promise<void>>();
 
-function fontKey(style: Pick<TextStyle, "fontFamily" | "fontWeight" | "fontStyle">): string {
+export function fontKey(style: Pick<TextStyle, "fontFamily" | "fontWeight" | "fontStyle">): string {
   return `${style.fontStyle} ${style.fontWeight} 16px "${style.fontFamily}"`;
 }
 
@@ -46,22 +46,7 @@ export function isFontAvailable(style: Pick<TextStyle, "fontFamily" | "fontWeigh
   return declared && document.fonts.check(fontKey(style));
 }
 
-/** Vrai quand la police du style peut être utilisée pour mesurer et dessiner. */
-export function useFontReady(style: Pick<TextStyle, "fontFamily" | "fontWeight" | "fontStyle">): boolean {
-  const { fontFamily, fontWeight, fontStyle } = style;
-  const key = fontKey(style);
-  const [readyKey, setReadyKey] = useState(() => (settled.has(key) ? key : null));
-
-  useEffect(() => {
-    if (settled.has(key)) return;
-    let active = true;
-    void ensureFont({ fontFamily, fontWeight, fontStyle }).then(() => {
-      if (active) setReadyKey(key);
-    });
-    return () => {
-      active = false;
-    };
-  }, [key, fontFamily, fontWeight, fontStyle]);
-
-  return settled.has(key) || readyKey === key;
+/** Police déjà chargée (ou abandonnée après le délai) : on peut mesurer et dessiner. */
+export function isFontSettled(key: string): boolean {
+  return settled.has(key);
 }

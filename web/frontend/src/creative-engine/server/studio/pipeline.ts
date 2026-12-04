@@ -86,6 +86,10 @@ export interface StudioResult {
   readonly reason: string | null;
 }
 
+/** Étape en cours, pour la progression du job (mêmes valeurs que card_studio_jobs.stage). */
+export type StudioStage = "directing" | "planning" | "generating" | "composing" | "reviewing";
+export type OnProgress = (stage: StudioStage, usage: { readonly llm: number; readonly images: number }) => void;
+
 const isAbort = (error: unknown, signal?: AbortSignal) =>
   signal?.aborted === true || (error instanceof AgentError && error.code === "aborted");
 
@@ -98,16 +102,25 @@ interface Context {
   readonly seal: Uint8Array;
   readonly failures: Failure[];
   readonly signal?: AbortSignal;
+  readonly progress: (stage: StudioStage) => void;
 }
 
-export async function designCards(brief: CreativeBrief, sample: GuestSample, ports: StudioPorts, signal?: AbortSignal): Promise<StudioResult> {
+export async function designCards(
+  brief: CreativeBrief,
+  sample: GuestSample,
+  ports: StudioPorts,
+  signal?: AbortSignal,
+  onProgress?: OnProgress,
+): Promise<StudioResult> {
   const policy = resolvePolicy(brief);
   const budget = new Budget(policy);
   if (!policy.supported) return { status: "unsupported", candidates: [], quality: null, failures: [], usage: budget.used, reason: policy.reason };
   prepareServerCanvas();
+  const progress = (stage: StudioStage) => onProgress?.(stage, budget.used);
 
   const failures: Failure[] = [];
   let concepts: Concept[];
+  progress("directing");
   try {
     concepts = await direct(brief, policy, ports.model, budget, signal);
   } catch (error) {
@@ -115,7 +128,7 @@ export async function designCards(brief: CreativeBrief, sample: GuestSample, por
     return { status: "failed", candidates: [], quality: null, failures: [{ conceptId: null, stage: "direction", message: messageOf(error) }], usage: budget.used, reason: null };
   }
 
-  const context: Context = { brief, sample, ports, policy, budget, seal: await ports.seal(), failures, signal };
+  const context: Context = { brief, sample, ports, policy, budget, seal: await ports.seal(), failures, signal, progress };
   const kept: Candidate[] = [];
   for (const concept of concepts) {
     signal?.throwIfAborted();
@@ -130,11 +143,12 @@ export async function designCards(brief: CreativeBrief, sample: GuestSample, por
 
 /** Un concept : versions successives (première, puis corrections), et la meilleure qui passe les contrôles. */
 async function designConcept(context: Context, concept: Concept): Promise<{ best: Candidate | null; stop: boolean }> {
-  const { brief, ports, policy, budget, signal, failures } = context;
+  const { brief, ports, policy, budget, signal, failures, progress } = context;
   const versions: Candidate[] = [];
   let stage: Failure["stage"] = "planning";
   let stop = false;
   try {
+    progress("planning");
     let spec = await planDesign(brief, concept, ports.model, budget, { hasImage: concept.layout !== "type-first", signal });
     let image: { asset: ImageAsset; files: Map<string, GeneratedImage>; prompt: string } | null = null;
     let correction: string | null = null;
@@ -146,6 +160,7 @@ async function designConcept(context: Context, concept: Concept): Promise<{ best
       if (spec.assets.length === 0) image = null;
       else if (!image || correction !== null) {
         stage = "prompt";
+        progress("generating");
         const prompt = await writeAssetPrompt(brief, concept, spec, plan, policy, ports.model, budget, signal, correction);
         stage = "image";
         const generated = await ports.images.generate({ prompt, size: imageSize(plan, ports.images.sizes) }, budget, signal);
@@ -159,6 +174,7 @@ async function designConcept(context: Context, concept: Concept): Promise<{ best
       }
 
       stage = "composition";
+      progress("composing");
       const files = image?.files ?? new Map<string, GeneratedImage>();
       const bytesOf = async (_id: string, asset: ImageAsset) =>
         asset.source.key === SEAL_ASSET_KEY ? context.seal : (files.get(asset.source.key)?.bytes ?? null);
@@ -183,6 +199,7 @@ async function designConcept(context: Context, concept: Concept): Promise<{ best
       let critique: Review | null = null;
       if (policy.critique && technical.passed) {
         stage = "critique";
+        progress("reviewing");
         try {
           critique = await review(brief, concept, spec, await toJpeg(preview, 720, 0.85), ports.critic ?? ports.model, budget, signal);
         } catch (error) {

@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Image Docker minimale : .next/standalone + server.js (voir Dockerfile).
   output: "standalone",
+  // Rendu des cartes côté serveur (studio V2) : module natif, chargé tel quel par Node, jamais empaqueté.
+  serverExternalPackages: ["skia-canvas"],
   // Polices lues à l'exécution pour dessiner les cartes d'invitation (src/lib/card/fonts.ts), et skills de
   // génération des cartes (src/lib/card/skills.ts).
   outputFileTracingIncludes: { "/**": ["./src/styles/brand/fonts/*.ttf", "./src/lib/card/skills/*.md", "./src/creative-engine/server/studio/skills/content/**/*.md"] },
