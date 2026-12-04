@@ -1,3 +1,5 @@
+import type { Critique, Criterion } from "../contracts.ts";
+import type { Rescored } from "./recritic.ts";
 import type { BenchRow, Variant } from "./run.ts";
 
 // Dépouillement du banc d'essai (spécification § 13) : préférence humaine V2, rejet technique, latence, coût
@@ -202,4 +204,39 @@ ${row("Jugées envoyables", (s) => pct(s.sendableRate))}
 
 Échantillon petit : un repère pour régler le seuil, pas une preuve statistique.
 `;
+}
+
+export type Weights = Readonly<Record<Criterion, number>>;
+
+export interface Agreement {
+  readonly cards: number;
+  /** Corrélation de rang avec la moyenne humaine, par pondération essayée. */
+  readonly byWeights: Record<string, { readonly correlation: number | null; readonly threshold: Report["threshold"] }>;
+  /** Corrélation de chaque critère seul avec la moyenne humaine. */
+  readonly byCriterion: Record<string, number | null>;
+}
+
+const weighted = (scores: Critique["scores"], weights: Weights) =>
+  Math.round((Object.keys(weights) as Criterion[]).reduce((sum, k) => sum + scores[k] * weights[k], 0) * 10) / 10;
+
+/** Accord d'un critique réévalué avec les notes humaines, pour plusieurs pondérations. */
+export function agreement(rescored: readonly Rescored[], key: Key, notes: Notes, weightSets: Record<string, Weights>): Agreement {
+  const points = rescored.flatMap((r) => {
+    const side = key[r.id];
+    if (!r.scores || !side) return [];
+    const cardNotes = notes[r.id]?.[side.a === r.variant ? "a" : "b"];
+    const human = humanMean(cardNotes);
+    return human === null ? [] : [{ scores: r.scores, human, sendable: cardNotes?.envoyable ? cardNotes.envoyable === "oui" : null }];
+  });
+  const humans = points.map((p) => p.human);
+  const byWeights = Object.fromEntries(
+    Object.entries(weightSets).map(([name, weights]) => {
+      const scores = points.map((p) => weighted(p.scores, weights));
+      const labelled = points.flatMap((p, i) => (p.sendable === null ? [] : [{ score: scores[i]!, sendable: p.sendable }]));
+      return [name, { correlation: spearman(scores, humans), threshold: bestThreshold(labelled) }];
+    }),
+  );
+  const criteria = points[0] ? (Object.keys(points[0].scores) as Criterion[]) : [];
+  const byCriterion = Object.fromEntries(criteria.map((c) => [c, spearman(points.map((p) => p.scores[c]), humans)]));
+  return { cards: points.length, byWeights, byCriterion };
 }

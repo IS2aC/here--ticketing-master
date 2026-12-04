@@ -50,6 +50,8 @@ interface Block {
   readonly minSize: number;
   /** Espace après le bloc, avant l'échelle de densité. */
   readonly after: number;
+  /** Autre découpe si le texte ne tient pas à la taille minimale (la date sur deux lignes, avant « à »). */
+  readonly split?: string;
 }
 
 const NAMES: Record<Role, string> = {
@@ -103,11 +105,20 @@ export function groundedCopy(spec: DesignSpec, facts: CardFacts): { copy: Design
   };
 }
 
+/**
+ * Tailles minimales des textes secondaires, en pixels sur 1080 de large : la carte est lue sur un téléphone
+ * (environ 390 points de large), où 22 px deviennent à peine 8 points. Banc du 04/12 (ADR-006 § 9) : les petits
+ * textes de la V2 étaient trop petits. Une carte qui ne tient pas à ces tailles est refusée, pas rétrécie.
+ */
+export const MIN_READABLE = { eyebrow: 20, date: 26, venue: 22, dress: 22, guestLabel: 22, guestTable: 22, closing: 22 } as const;
+
 function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: DesignSpec["copy"], scale: number): Block[] {
   const { facts, sample } = input;
   const { palette, fonts } = spec;
   const col = plan.column;
   const s = (size: number) => Math.round(size * scale * 10) / 10;
+  /** Taille réduite avec l'échelle, jamais sous le minimum lisible. */
+  const at = (size: number, floor: number) => Math.max(floor, s(size));
   const align = plan.align;
   const text = (role: Role, content: string, style: Partial<TextStyle>, maxLines: number, minSize: number, after: number): Block | null =>
     content.trim()
@@ -123,7 +134,7 @@ function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: D
   const titleFont = fonts.title;
   const accentItalic = findFont(fonts.accent)?.italicWeights.includes(400) ? "italic" : "normal";
   const list: (Block | null)[] = [
-    text("eyebrow", copy.eyebrow, styleOf(fonts.text, s(24), palette.accent, { fontWeight: weightOf(fonts.text, [500, 600, 400]), textTransform: "uppercase", letterSpacing: 0.22 }), 1, 16, 22),
+    text("eyebrow", copy.eyebrow, styleOf(fonts.text, at(24, MIN_READABLE.eyebrow), palette.accent, { fontWeight: weightOf(fonts.text, [500, 600, 400]), textTransform: "uppercase", letterSpacing: 0.22 }), 1, MIN_READABLE.eyebrow, 22),
     text(
       "title",
       balancedLines(cardTitle(facts)),
@@ -133,9 +144,9 @@ function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: D
       40,
     ),
     // Date et lieu : une ligne par information, réduite plutôt que coupée (« 15 / h », « Assinie- / Mafia »).
-    text("date", facts.dateLine, styleOf(fonts.text, s(32), palette.ink, { fontWeight: weightOf(fonts.text, [500, 600, 400]) }), 1, 16, 10),
-    text("venue", facts.placeLines.join("\n"), styleOf(fonts.text, s(26), palette.muted), facts.placeLines.length, 15, 16),
-    text("dress", dressLine(facts.dressCode), styleOf(fonts.text, s(24), palette.accent, { fontWeight: weightOf(fonts.text, [500, 400]) }), 2, 18, 16),
+    withSplit(text("date", facts.dateLine, styleOf(fonts.text, at(34, MIN_READABLE.date), palette.ink, { fontWeight: weightOf(fonts.text, [500, 600, 400]) }), 1, MIN_READABLE.date, 10), splitDate(facts.dateLine)),
+    text("venue", facts.placeLines.join("\n"), styleOf(fonts.text, at(28, MIN_READABLE.venue), palette.muted), facts.placeLines.length, MIN_READABLE.venue, 16),
+    text("dress", dressLine(facts.dressCode), styleOf(fonts.text, at(24, MIN_READABLE.dress), palette.accent, { fontWeight: weightOf(fonts.text, [500, 400]) }), 2, MIN_READABLE.dress, 16),
   ];
   const trimmed = list.filter((b): b is Block => b !== null);
   const last = trimmed.at(-1);
@@ -147,19 +158,35 @@ function blocks(spec: DesignSpec, plan: LayoutPlan, input: CompileInput, copy: D
   const guestLayout = (size: number, color: string, font: TextLayout["font"], bold: boolean): TextLayout => ({ x: center, y: 0, size, width: col.width, color, font, bold });
   const nameSize = s(fonts.guest === "Great Vibes" ? 64 : 54);
   const guestName: Block = { role: "guestName", maxLines: 1, minSize: 30, after: 4, element: createGuestName(sample, guestLayout(nameSize, palette.ink, guestFamily, fonts.guest !== "Great Vibes")) };
-  const guestTable: Block = { role: "guestTable", maxLines: 1, minSize: 18, after: 36, element: createGuestTable(sample, guestLayout(s(26), palette.muted, "sans", false)) };
+  // Table : 22 px pour un texte normal ; une table très longue est réduite par Satori pour chaque invité.
+  const guestTable: Block = { role: "guestTable", maxLines: 1, minSize: 18, after: 36, element: createGuestTable(sample, guestLayout(at(26, MIN_READABLE.guestTable), palette.muted, "sans", false)) };
 
   return [
     ...trimmed,
-    ...[text("guestLabel", copy.guestLabel, styleOf(fonts.accent, s(26), palette.accent, { fontStyle: accentItalic }), 1, 18, 8)].filter((b): b is Block => b !== null),
+    ...[text("guestLabel", copy.guestLabel, styleOf(fonts.accent, at(26, MIN_READABLE.guestLabel), palette.accent, { fontStyle: accentItalic }), 1, MIN_READABLE.guestLabel, 8)].filter((b): b is Block => b !== null),
     guestName,
     guestTable,
-    ...[text("closing", balancedLines(facts.rsvpLine ?? copy.closing, 2, 34), styleOf(fonts.accent, s(24), palette.muted, { fontStyle: accentItalic }), 2, 18, 0)].filter((b): b is Block => b !== null),
+    ...[text("closing", balancedLines(facts.rsvpLine ?? copy.closing, 2, 34), styleOf(fonts.accent, at(26, MIN_READABLE.closing), palette.muted, { fontStyle: accentItalic }), 2, MIN_READABLE.closing, 0)].filter((b): b is Block => b !== null),
   ];
 }
 
-/** Taille qui tient dans `maxLines` lignes à la largeur du bloc ; null si même la taille minimale déborde. */
+const withSplit = (block: Block | null, split: string | null): Block | null => (block && split ? { ...block, split } : block);
+
+/** « Vendredi 12 novembre 2027 à 20 h 30 » → la date, puis « à 20 h 30 » ; null sans heure. */
+export function splitDate(line: string): string | null {
+  const at = line.lastIndexOf(" à ");
+  return at > 0 ? `${line.slice(0, at)}\n${line.slice(at + 1)}` : null;
+}
+
+/** Taille qui tient, et à défaut la découpe prévue du bloc, sur ses lignes. */
 function fitBlock(block: Block): TextElement | null {
+  const fitted = fitOnce(block);
+  if (fitted || !block.split) return fitted;
+  return fitOnce({ ...block, maxLines: block.split.split("\n").length, element: { ...block.element, content: block.split } });
+}
+
+/** Taille qui tient dans `maxLines` lignes à la largeur du bloc ; null si même la taille minimale déborde. */
+function fitOnce(block: Block): TextElement | null {
   const { element } = block;
   // Nom de l'invité : la place est réservée pour un nom long, sur une ligne.
   const probe = block.role === "guestName" ? { ...element, content: LONG_GUEST_NAME } : element;

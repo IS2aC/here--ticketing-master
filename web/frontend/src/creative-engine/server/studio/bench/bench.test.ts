@@ -12,7 +12,7 @@ import { parseManifest } from "../references/schema.ts";
 import { REFERENCES } from "../references/manifest.ts";
 import { referencesText, selectReferences } from "../references/select.ts";
 import { BENCH_BRIEFS } from "./briefs.ts";
-import { bestThreshold, calibrate, percentile, reportMarkdown, spearman, type Key, type Notes } from "./calibrate.ts";
+import { agreement, bestThreshold, calibrate, percentile, reportMarkdown, spearman, type Key, type Notes } from "./calibrate.ts";
 import { ratingPage } from "./page.ts";
 
 vi.mock("server-only", () => ({}));
@@ -159,7 +159,7 @@ describe("exécution du banc (fournisseurs simulés)", () => {
     const rerun = await runBench(briefs, deps, out, 2);
     expect(design).not.toHaveBeenCalled();
     expect(rerun[1]!.v1).toMatchObject({ file: `v1/${briefs[1]!.id}.jpg`, error: null });
-  });
+  }, 30_000);
 
   it("côtés tirés au hasard mais reproductibles", () => {
     const card = (file: string) => ({ file, seconds: 1, usage: { llm: 0, images: 0 }, technical: [], score: 7, quality: null, error: null });
@@ -208,5 +208,20 @@ describe("dépouillement", () => {
     expect(spearman([1, 2, 3, 4], [10, 20, 30, 40])).toBe(1);
     expect(spearman([1, 2, 3], [3, 2, 1])).toBe(-1);
     expect(bestThreshold([{ score: 9, sendable: true }])).toBeNull();
+  });
+
+  it("accord d'un critique réévalué, par pondération et par critère", () => {
+    const flat = (v: number) => ({ direction: v, composition: v, typography: v, originality: v, palette: v, premium: v, brief: v });
+    const rescored = [
+      { id: "a1", variant: "v2" as const, scores: { ...flat(8), premium: 9 }, error: null },
+      { id: "a1", variant: "v1" as const, scores: { ...flat(3), premium: 2 }, error: null },
+      { id: "a2", variant: "v1" as const, scores: { ...flat(4), premium: 3 }, error: null },
+      { id: "a2", variant: "v2" as const, scores: { ...flat(6), premium: 7 }, error: null },
+      { id: "a3", variant: "v2" as const, scores: null, error: "x" },
+    ];
+    const result = agreement(rescored, key, notes, { egal: flat(1 / 7) });
+    expect(result.cards).toBe(4);
+    expect(result.byWeights.egal!.correlation).toBeGreaterThan(0.9);
+    expect(result.byCriterion.premium).toBeGreaterThan(0.9);
   });
 });

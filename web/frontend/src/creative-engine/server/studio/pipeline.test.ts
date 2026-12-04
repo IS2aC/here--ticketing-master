@@ -93,7 +93,8 @@ function ports(model: StructuredModel, options: { noQr?: boolean } = {}) {
 const brief = (overrides: Partial<CreativeBrief> = {}): CreativeBrief => ({
   eventId: "evt-1",
   facts: MARIAGE,
-  intent: "Pagne kente et or, chic.",
+  // Une piste typographique est demandée : les concepts « lettre » (type-first, sans image) sont permis.
+  intent: "Pagne kente et or, chic ; une version typographique me plairait aussi.",
   mode: "studio",
   portrait: false,
   ...overrides,
@@ -334,5 +335,21 @@ describe("chaîne du studio V2 (fournisseurs simulés)", () => {
       },
     };
     await expect(designCards(brief(), SAMPLE, ports(model).ports, controller.signal)).rejects.toThrow();
+  });
+
+  it("sans demande typographique, une carte sans image devient éditoriale (image par défaut)", async () => {
+    const model = fakeModel({
+      "art-director": [{ concepts: [concept("lettre", "type-first")] }],
+      "design-planner": [plan("lettre", "editorial")],
+      "prompt-architect": [PROMPT],
+      "art-critic": [critique(7)],
+    });
+    const { ports: p, prompts } = ports(model);
+    const result = await designCards(brief({ intent: "Pagne kente et or, chic.", mode: "express" }), SAMPLE, p);
+    expect(result.status).toBe("completed");
+    expect(result.candidates[0]!.concept.layout).toBe("editorial");
+    expect(prompts).toHaveLength(1);
+    // Le Design Planner n'a pas eu « type-first » comme famille à garder.
+    expect(model.requests.find((r) => r.role === "art-director")!.system).not.toMatch(/- type-first :/);
   });
 });

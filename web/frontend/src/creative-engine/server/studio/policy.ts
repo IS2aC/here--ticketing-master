@@ -48,6 +48,16 @@ export interface StudioPolicy {
   readonly noPeople: boolean;
   /** Photos de l'organisateur envoyées au fournisseur d'images : jamais en V2 initiale. */
   readonly sendReferences: false;
+  /**
+   * Carte sans image (`type-first`) permise : seulement si l'organisateur la demande. Banc du 04/12 (ADR-006
+   * § 9) : les cartes V2 sans image ont eu 1,3 sur 5 contre 2,1 avec image.
+   */
+  readonly typeOnly: boolean;
+}
+
+/** L'organisateur demande-t-il une carte sans image, toute en lettres ? */
+export function wantsTypeOnly(intent: string): boolean {
+  return /sans (image|photo|illustration|visuel)|typograph|que du texte|uniquement (du |le )?texte|juste (du |le )?texte|lettrage/i.test(intent);
 }
 
 /** Plafonds par mode (spécification § 11). Les réparations de format de l'adaptateur comptent aussi. */
@@ -74,6 +84,7 @@ export function resolvePolicy(brief: CreativeBrief): StudioPolicy {
     critique: !brief.portrait,
     noPeople: tribute,
     sendReferences: false,
+    typeOnly: wantsTypeOnly(brief.intent),
   };
 }
 

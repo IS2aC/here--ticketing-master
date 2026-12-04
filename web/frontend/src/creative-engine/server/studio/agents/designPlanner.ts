@@ -33,9 +33,9 @@ ${fonts}
 - Deux familles, trois au plus, sur toute la carte.
 
 Palette : background est la couleur du fond, et celle des dégradés et panneaux ; ink (titre, date, nom) doit contraster à 4,5:1 au moins sur background, muted et accent à 3:1 au moins.
-treatment : « none » si l'image laisse une zone calme sous les textes (ou s'il n'y a pas d'image), « gradient » sinon ; « panel » seulement en dernier recours. Le moteur alourdit lui-même si le contraste mesuré ne suffit pas.
+${brief.facts.colors.length > 0 ? `Code couleur de l'organisateur : ${brief.facts.colors.slice(0, 2).join(" et ")}. Ces couleurs DOIVENT figurer dans la palette (fond, encre ou accent), au plus légèrement ajustées pour le contraste.\n` : ""}treatment : « none » si l'image laisse une zone calme sous les textes (ou s'il n'y a pas d'image), « gradient » sinon ; « panel » seulement en dernier recours. Le moteur alourdit lui-même si le contraste mesuré ne suffit pas.
 copy : formules en français, sans faute ni emoji ; eyebrow ${COPY_LIMITS.eyebrow} caractères au plus (« Nous nous marions »), guestLabel ${COPY_LIMITS.guestLabel} (« Invitation personnelle pour »), closing ${COPY_LIMITS.closing} (phrase de fin, sans date). N'invente AUCUN nom, chiffre, lieu, horaire ni contrainte : une formule qui en contient est remplacée.
-assets : une image de fond décrite en français (sujet, matière, lumière, palette) pour toutes les familles sauf type-first (liste vide). Pas de texte, logo ni QR code dans l'image.
+assets : une image de fond décrite en français (sujet, matière, lumière, palette), toujours, sauf pour type-first (liste vide). Pas de texte, logo ni QR code dans l'image.
 version : ${SPEC_VERSION} ; conceptId : « ${concept.id} ».
 
 Skills :
@@ -62,10 +62,10 @@ export async function planDesign(
     return model.complete({ role: "design-planner", name: "design_spec", schema: designSpecSchema, system: system(brief, concept), user }, budget, options.signal);
   };
   let spec = await ask(options.previous, options.problems);
-  let checked = validateSpec(spec, { hasImage: options.hasImage });
+  let checked = validateSpec(spec, { hasImage: options.hasImage, colors: brief.facts.colors });
   if (!checked.ok && !options.previous) {
     spec = await ask(spec, checked.problems);
-    checked = validateSpec(spec, { hasImage: options.hasImage });
+    checked = validateSpec(spec, { hasImage: options.hasImage, colors: brief.facts.colors });
   }
   if (!checked.ok) throw new AgentError("design-planner", "invalid_output", checked.problems.join(" ; "));
   return checked.spec;

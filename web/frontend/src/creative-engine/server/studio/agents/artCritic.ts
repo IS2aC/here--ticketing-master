@@ -1,6 +1,7 @@
 import { eventType, type EventType } from "@/lib/event-types";
 import { CRITERIA, critiqueSchema, LAYOUTS, REPAIR_OPS, type Concept, type Critique, type Criterion, type DesignSpec } from "../contracts.ts";
 import type { Budget, CreativeBrief } from "../policy.ts";
+import { referencesText, selectReferences } from "../references/select.ts";
 import { forCritic } from "../skills/selector.ts";
 import { UNTRUSTED_NOTE } from "./briefData.ts";
 import type { StructuredModel } from "./structuredModel.ts";
@@ -16,17 +17,27 @@ export function weightedScore(scores: Critique["scores"]): number {
 
 function system(brief: CreativeBrief): string {
   const skills = forCritic(brief.facts.type);
+  const references = selectReferences(brief.facts.type);
   return `Tu es directeur artistique indépendant. Tu évalues une carte d'invitation numérique (1080 × 1350, lue surtout sur téléphone dans WhatsApp), rendue en image.
 Distingue le goût subjectif (observable: false) d'un défaut observable (observable: true) : texte trop petit ou mal coupé, hiérarchie confuse, élément qui en chevauche un autre, image qui gêne la lecture, police inadaptée, couleurs qui se battent, carte qui ne ressemble pas à la demande.
 
-Note de 0 à 10, sans complaisance (7 = correct mais ordinaire, 8 = qu'on enverrait sans gêne, 9 et plus = remarquable) :
+Le niveau attendu par Here! : une carte « élite, stylée, chic », au niveau d'un faire-part de luxe imprimé ou d'un billet d'événement haut de gamme. La plupart des cartes générées automatiquement en sont loin : sois exigeant.
+Échelle, de 0 à 10 : 3 = générique, on ne l'enverrait pas ; 5 = correcte mais banale ; 7 = belle, on l'enverrait ; 8 = qu'un organisateur exigeant enverrait avec fierté ; 9 et plus = remarquable.
+Repères tirés des notes de l'équipe Here! :
+- une illustration décorative avec un cartouche blanc translucide posé au centre : modèle générique, 4 au plus en originality et en premium ;
+- une carte toute en lettres sur un fond uni, sans idée visuelle : 4 au plus en direction et en premium, même si elle est propre ;
+- date, lieu ou petites formules trop petits pour un téléphone (moins de 24 px sur 1080 environ) ou peu contrastés : 4 au plus en typography ;
+- couleurs demandées par l'organisateur absentes ou méconnaissables : 4 au plus en brief ;
+- ce qui plaît : une image forte, de vraie matière et lumière, intégrée à la composition (pas un fond décoratif) ; une hiérarchie nette ; de la retenue (deux ou trois couleurs, un trait fin) ; un détail signature.
+
+Critères :
 - direction : une idée visuelle forte et cohérente ;
 - composition : équilibre, marges, espace négatif, chemin de lecture ;
-- typography : choix et association des polices, tailles, interlignage, coupures ;
+- typography : lisibilité sur téléphone d'abord (tailles, contraste), puis choix et association des polices, interlignage, coupures ;
 - originality : ni modèle générique, ni cliché ;
 - palette : harmonie et justesse des couleurs ;
-- premium : perception de qualité et de soin ;
-- brief : fidélité au type d'événement, au concept et à la demande.
+- premium : perception de qualité, de luxe et de soin ;
+- brief : fidélité au type d'événement, au code couleur et à la demande.
 
 Pour chaque défaut, propose au plus UNE correction parmi : ${REPAIR_OPS.join(", ")}.
 - set-font : target title, text, accent ou guest ; value une police de la liste de la carte ou une autre du catalogue (Playfair Display, Cormorant Garamond, EB Garamond, Bodoni Moda, Cinzel, Marcellus, Italiana, Poppins, Montserrat…) ;
@@ -44,7 +55,7 @@ Ne juge pas le QR code ni le sceau Here! (en bas à droite, imposés et vérifi�
 
 Skills :
 ${skills.text}
-
+${references.length > 0 ? `\nRéférences du niveau visé (principes, données) :\n${referencesText(references)}\n` : ""}
 ${UNTRUSTED_NOTE}
 Réponds uniquement avec le JSON demandé.`;
 }

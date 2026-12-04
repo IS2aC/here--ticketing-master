@@ -1,4 +1,4 @@
-import { directionSchema, LAYOUTS, type Concept } from "../contracts.ts";
+import { directionSchema, LAYOUTS, type Concept, type LayoutId } from "../contracts.ts";
 import { LAYOUT_NOTES } from "../composition/assetPlacement.ts";
 import type { Budget, CreativeBrief, StudioPolicy } from "../policy.ts";
 import { referencesText, selectReferences } from "../references/select.ts";
@@ -11,7 +11,7 @@ import type { StructuredModel } from "./structuredModel.ts";
 
 function system(brief: CreativeBrief, policy: StudioPolicy, count: number): string {
   const skills = forDirector(brief.facts.type);
-  const layouts = LAYOUTS.map((id) => `- ${id} : ${LAYOUT_NOTES[id]}`).join("\n");
+  const layouts = allowedLayouts(policy).map((id) => `- ${id} : ${LAYOUT_NOTES[id]}`).join("\n");
   const references = selectReferences(brief.facts.type);
   const inspiration =
     references.length > 0
@@ -33,6 +33,11 @@ ${UNTRUSTED_NOTE}
 Réponds uniquement avec le JSON demandé.`;
 }
 
+/** Familles proposées : sans `type-first` (carte sans image), sauf si l'organisateur le demande. */
+function allowedLayouts(policy: StudioPolicy): LayoutId[] {
+  return LAYOUTS.filter((id) => id !== "type-first" || policy.typeOnly);
+}
+
 export async function direct(
   brief: CreativeBrief,
   policy: StudioPolicy,
@@ -48,5 +53,9 @@ export async function direct(
   );
   // Identifiants uniques, nombre borné : le reste est ignoré.
   const seen = new Set<string>();
-  return result.concepts.filter((c) => !seen.has(c.id) && seen.add(c.id)).slice(0, count);
+  // Une carte sans image non demandée devient une mise en page éditoriale : l'image est la règle.
+  return result.concepts
+    .filter((c) => !seen.has(c.id) && seen.add(c.id))
+    .slice(0, count)
+    .map((c) => (c.layout === "type-first" && !policy.typeOnly ? { ...c, layout: "editorial" as const } : c));
 }

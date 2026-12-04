@@ -79,7 +79,8 @@ describe("compilation et rendu des six familles", () => {
     expect(report.checks.filter((c) => !c.passed)).toEqual([]);
     // Faits exacts, jamais réécrits.
     const contents = all.map((t) => t.content).join("\n");
-    expect(contents).toContain(facts.dateLine);
+    // Date longue en colonne étroite : coupée avant « à », jamais rétrécie sous le minimum lisible.
+    expect(contents.replace(/\n/g, " ")).toContain(facts.dateLine);
     for (const place of facts.placeLines) expect(contents).toContain(place);
 
     const png = await renderPreview(document, bytesOf);
