@@ -240,24 +240,30 @@ const SCALES = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58];
  * Titre réparti en lignes équilibrées, coupées aux espaces seulement : le moteur de texte couperait sinon un nom
  * composé avant son trait d'union (« Marie / -Christine »). Un titre déjà coupé (« Aïcha\n& Koffi ») est gardé.
  */
+/** Mots qui ne terminent pas une ligne de titre : ils annoncent la suite. */
+const WEAK_ENDINGS = new Set(["le", "la", "les", "l'", "de", "du", "des", "d'", "à", "au", "aux", "et", "&", "avec", "pour", "en", "un", "une", "sur", "chez", "par"]);
+
 export function balancedLines(text: string, maxLines = 3, perLine = 16): string {
   if (text.includes("\n")) return text;
   const words = text.split(/\s+/).filter(Boolean);
-  const lines = Math.min(maxLines, words.length, Math.ceil(text.length / perLine));
-  if (lines <= 1) return text;
-  // Toutes les coupures possibles en `lines` lignes ; on garde celle dont la ligne la plus longue est la plus courte.
+  const wanted = Math.min(maxLines, words.length, Math.ceil(text.length / perLine));
+  if (wanted <= 1) return text;
+  // Coupures possibles en `wanted` lignes, ou une de moins : on garde la plus courte ligne la plus longue, en
+  // écartant les lignes qui finissent sur un petit mot (« avec le », « de ») et, si possible, les mots courts isolés.
   let best: string[] = [text];
-  let bestWidth = Infinity;
+  let bestCost = Infinity;
   const split = (start: number, left: number, acc: string[]) => {
     if (left === 1) {
       const all = [...acc, words.slice(start).join(" ")];
-      const widest = Math.max(...all.map((l) => l.length));
-      if (widest < bestWidth) [best, bestWidth] = [all, widest];
+      const dangling = all.slice(0, -1).filter((l) => WEAK_ENDINGS.has(l.split(" ").at(-1)!.toLocaleLowerCase("fr"))).length;
+      const lonely = all.filter((l) => !l.includes(" ") && l.length <= 7).length;
+      const cost = Math.max(...all.map((l) => l.length)) + dangling * 100 + lonely * 10;
+      if (cost < bestCost) [best, bestCost] = [all, cost];
       return;
     }
     for (let end = start + 1; end <= words.length - left + 1; end++) split(end, left - 1, [...acc, words.slice(start, end).join(" ")]);
   };
-  split(0, lines, []);
+  for (let lines = wanted; lines >= Math.max(2, wanted - 1); lines--) split(0, lines, []);
   return best.join("\n");
 }
 

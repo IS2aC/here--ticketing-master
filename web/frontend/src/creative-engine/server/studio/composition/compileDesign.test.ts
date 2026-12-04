@@ -134,7 +134,10 @@ describe("garanties du compilateur", () => {
   });
 
   it("répartit un titre long en lignes équilibrées, sans couper un nom composé", () => {
-    expect(balancedLines("Les 50 ans de Marie-Christine N'Guessan-Kouadio")).toBe("Les 50 ans de\nMarie-Christine\nN'Guessan-Kouadio");
+    expect(balancedLines("Les 50 ans de Marie-Christine N'Guessan-Kouadio")).toBe("Les 50 ans\nde Marie-Christine\nN'Guessan-Kouadio");
+    // Banc V2b : « Soirée / jazz avec le / Quartet Lagune » laissait « le » en fin de ligne.
+    expect(balancedLines("Soirée jazz avec le Quartet Lagune")).toBe("Soirée jazz\navec le Quartet Lagune");
+    expect(balancedLines("Retrouvailles de la promo 2007 du Lycée Classique")).toBe("Retrouvailles\nde la promo 2007\ndu Lycée Classique");
     expect(balancedLines("Aïcha\n& Koffi")).toBe("Aïcha\n& Koffi");
     expect(balancedLines("Gala")).toBe("Gala");
   });
@@ -146,8 +149,8 @@ describe("garanties du compilateur", () => {
   });
 
   it("editorial cède de la hauteur de bandeau plutôt que de refuser une carte bien remplie (banc V2b)", () => {
-    // retrouvailles-promo : titre long, aéré, grand titre ; refusé avec un bandeau fixe de 560 px.
-    const facts = { ...MARIAGE, title: "Retrouvailles de la promo 2007 du Lycée Classique", dateLine: "Samedi 28 août 2027 à 18 h", placeLines: ["Le Wafou", "Marcory, Abidjan"] };
+    // Lieu sur six lignes, tenue et réponse : trop pour la colonne sous un bandeau de 560 px.
+    const facts = { ...MARIAGE, title: "Retrouvailles de la promo 2007 du Lycée Classique", placeLines: ["Le Wafou, salle des fêtes", "Boulevard de Marseille", "Zone 4, Marcory", "Près du carrefour Bad", "Abidjan", "Côte d'Ivoire"] };
     const spec: DesignSpec = { ...SPECS.editorial, params: { ...SPECS.editorial.params, density: "airy", titleScale: 1.4 } };
     const doc = compileDesign(spec, { facts, sample: SAMPLE, background: photo("dot") });
     const image = doc.elements.find((e) => e.name === "Illustration")!;
