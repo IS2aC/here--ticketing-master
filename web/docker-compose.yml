@@ -3,6 +3,7 @@
 #   here-migrate   migrations SQL (dbmate), exécutées puis arrêtées avant le démarrage de l'API
 #   here-api       FastAPI : seule à accéder à la base ; appelée par le frontend et la future app mobile
 #   here-frontend  Next.js : interface web, appelle l'API par le réseau interne
+#   here-studio-worker  studio de cartes V2 : exécute les jobs (même image que le frontend), par l'API
 #   here-worker    envoi WhatsApp (WasenderAPI) : invitations et relances, une à la fois, au rythme anti-blocage
 #
 # Noms préfixés « here- » : sur Dokploy, tous les projets partagent le réseau dokploy-network.
@@ -37,6 +38,30 @@ x-whatsapp: &whatsapp
   ASSISTANT_BASE_URL: ${ASSISTANT_BASE_URL:-}
   ASSISTANT_API_KEY: ${ASSISTANT_API_KEY:-}
   ASSISTANT_MODEL: ${ASSISTANT_MODEL:-}
+
+# Génération des cartes par IA (voir .env.example) : commun au frontend et au worker du studio V2.
+x-card-ai: &card-ai
+  # Éditeur de cartes : génération d'images par IA (voir .env.example), désactivée par défaut.
+  IMAGE_PROVIDER: ${IMAGE_PROVIDER:-none}
+  IMAGE_API_KEY: ${IMAGE_API_KEY:-}
+  IMAGE_MODEL: ${IMAGE_MODEL:-}
+  IMAGE_BASE_URL: ${IMAGE_BASE_URL:-}
+  IMAGE_SIZES: ${IMAGE_SIZES:-}
+  IMAGE_RESOLUTION: ${IMAGE_RESOLUTION:-}
+  IMAGE_MAX_IMAGES: ${IMAGE_MAX_IMAGES:-1}
+  IMAGE_TIMEOUT_SECONDS: ${IMAGE_TIMEOUT_SECONDS:-120}
+  # Cartes proposées par l'IA (voir .env.example) ; sans fournisseur, propositions écrites à la main.
+  CARD_AI_PROVIDER: ${CARD_AI_PROVIDER:-none}
+  CARD_AI_API_KEY: ${CARD_AI_API_KEY:-}
+  CARD_AI_MODEL: ${CARD_AI_MODEL:-}
+  CARD_AI_BASE_URL: ${CARD_AI_BASE_URL:-}
+  CARD_AI_TIMEOUT_SECONDS: ${CARD_AI_TIMEOUT_SECONDS:-45}
+  # Creative Engine V2, coupé par défaut (voir .env.example).
+  CARD_STUDIO_ENABLED: ${CARD_STUDIO_ENABLED:-false}
+  CARD_STUDIO_LLM_MODEL: ${CARD_STUDIO_LLM_MODEL:-}
+  CARD_STUDIO_VISION_MODEL: ${CARD_STUDIO_VISION_MODEL:-}
+  CARD_STUDIO_MAX_CONCURRENT: ${CARD_STUDIO_MAX_CONCURRENT:-1}
+  CARD_STUDIO_TIMEOUT_SECONDS: ${CARD_STUDIO_TIMEOUT_SECONDS:-480}
 
 services:
   here-db:
@@ -74,6 +99,8 @@ services:
       # Connexion avec Google : l'API échange le code et vérifie l'identité (voir .env.example).
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Studio de cartes V2 : routes /internal/studio du worker (fermées sans jeton).
+      STUDIO_WORKER_TOKEN: ${STUDIO_WORKER_TOKEN:-}
     expose:
       - "8000"
     depends_on:
@@ -89,21 +116,7 @@ services:
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:3000}
       # Connexion avec Google : bouton affiché si l'identifiant est renseigné (le secret reste à l'API).
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      # Éditeur de cartes : génération d'images par IA (voir .env.example), désactivée par défaut.
-      IMAGE_PROVIDER: ${IMAGE_PROVIDER:-none}
-      IMAGE_API_KEY: ${IMAGE_API_KEY:-}
-      IMAGE_MODEL: ${IMAGE_MODEL:-}
-      IMAGE_BASE_URL: ${IMAGE_BASE_URL:-}
-      IMAGE_SIZES: ${IMAGE_SIZES:-}
-      IMAGE_RESOLUTION: ${IMAGE_RESOLUTION:-}
-      IMAGE_MAX_IMAGES: ${IMAGE_MAX_IMAGES:-1}
-      IMAGE_TIMEOUT_SECONDS: ${IMAGE_TIMEOUT_SECONDS:-120}
-      # Cartes proposées par l'IA (voir .env.example) ; sans fournisseur, propositions écrites à la main.
-      CARD_AI_PROVIDER: ${CARD_AI_PROVIDER:-none}
-      CARD_AI_API_KEY: ${CARD_AI_API_KEY:-}
-      CARD_AI_MODEL: ${CARD_AI_MODEL:-}
-      CARD_AI_BASE_URL: ${CARD_AI_BASE_URL:-}
-      CARD_AI_TIMEOUT_SECONDS: ${CARD_AI_TIMEOUT_SECONDS:-45}
+      <<: *card-ai
     expose:
       - "3000"
     depends_on:
@@ -123,6 +136,20 @@ services:
     depends_on:
       here-migrate:
         condition: service_completed_successfully
+
+  # Studio de cartes V2 : même image que le frontend, qui ne sert ici qu'à exécuter les jobs (STUDIO_WORKER).
+  # Il ne démarre rien tant que CARD_STUDIO_ENABLED est faux ou que STUDIO_WORKER_TOKEN est vide.
+  here-studio-worker:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      <<: *card-ai
+      API_URL: http://here-api:8000
+      STUDIO_WORKER: "true"
+      STUDIO_WORKER_TOKEN: ${STUDIO_WORKER_TOKEN:-}
+    depends_on:
+      here-api:
+        condition: service_healthy
 
 volumes:
   db-data:

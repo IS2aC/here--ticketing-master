@@ -80,12 +80,12 @@ def message_content(
     if kind == MessageKind.invitation:
         text = (
             f"{hello}\nVoici votre invitation pour « {event.title} », le {date}{place}.\n"
-            f"Votre carte et votre réponse :\n{link}"
+            f"Pour voir votre carte et répondre :\n{link}"
         )
         return Content(text, with_card=True, poll=None)
     text = (
         f"{hello}\nNous n'avons pas encore votre réponse pour « {event.title} », le {date}.\n"
-        f"Votre invitation :\n{link}"
+        f"Pour répondre :\n{link}"
     )
     return Content(text, with_card=False, poll=None)
 

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- Satori dessine une image : <img> est le seul moyen d'y placer QR code et symbole. */
+import { STUB } from "./layout";
 import { svgUri } from "./svg";
 
 // Sceau Here! compact : QR code de l'invité sur blanc, symbole, « Invitation vérifiée par Here! » et code.
@@ -51,5 +52,27 @@ export function CompactSeal({ qr, code, left, top, scale = 1 }: { qr: string; co
       </div>
       <div style={{ fontFamily: "DM Mono", fontSize: s(13), letterSpacing: s(0.5), color: "#6B6B6B", marginTop: s(6) }}>{code}</div>
     </div>
+  );
+}
+
+/**
+ * Talon de billet : ce que Satori pose pour chaque invité sur le décor du talon (dessiné dans le fond). La tuile
+ * blanche du QR code (quatre modules de marge, le QR SVG n'en a pas) et, sous le nom et la table, le code de
+ * l'invitation avec le symbole Here!, discret.
+ */
+export function StubAccess({ qr, modules, code, color }: { qr: string; modules: number; code: string; color: string }) {
+  const { qr: box, codeLine } = STUB;
+  // Quatre modules de marge blanche de chaque côté : la tuile fait `modules + 8` modules.
+  const pad = Math.ceil((box.size * 4) / (modules + 8));
+  return (
+    <>
+      <div style={{ position: "absolute", left: box.x, top: box.y, width: box.size, height: box.size, background: "#FFFFFF", display: "flex", padding: pad }}>
+        <img src={qr} width={box.size - 2 * pad} height={box.size - 2 * pad} alt="" />
+      </div>
+      <div style={{ position: "absolute", left: codeLine.x, top: codeLine.y, display: "flex", alignItems: "center", gap: 10, opacity: 0.72, color }}>
+        <img src={svgUri(HERE_SYMBOL(RED))} width={28} height={28} alt="" />
+        <div style={{ display: "flex", fontFamily: "DM Mono", fontSize: 18, letterSpacing: 0.5 }}>{`${code} · vérifiée par Here!`}</div>
+      </div>
+    </>
   );
 }

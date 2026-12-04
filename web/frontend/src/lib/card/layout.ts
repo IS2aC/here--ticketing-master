@@ -11,6 +11,8 @@ export type TextLayout = {
   color: string; // #RRGGBB
   font: "sans" | "serif" | "script"; // Poppins, Playfair Display ou Great Vibes (calligraphie)
   bold: boolean;
+  /** Alignement dans la zone ; absent : centré. Gauche : textes du talon de billet. */
+  align?: "center" | "left";
 };
 
 export type QrSpot = "bas-droite" | "bas-gauche" | "bas-centre" | "haut-droite" | "haut-gauche";
@@ -22,7 +24,33 @@ export type CardLayout = {
   qr: QrSpot;
   /** QR code stylisé (éditeur de cartes) ; absent : QR code classique. */
   qr_style?: QrStyle | null;
+  /**
+   * Habillage du QR code : « sceau » (vignette blanche en bas à droite, par défaut, anciennes cartes) ou « talon »
+   * (talon de billet en bas de la carte : le décor du talon est dans le fond, Satori n'y pose que le QR code, le nom,
+   * la table et la ligne « vérifiée par Here! »).
+   */
+  qr_frame?: "sceau" | "talon";
 };
+
+/**
+ * Talon de billet (studio V2, style « billet à souche » choisi le 04/12) : un billet en bas de la carte. À gauche
+ * le nom et la table de l'invité ; une perforation verticale à encoches ; à droite, la souche avec le QR code cadré.
+ * Le QR garde quatre modules de marge blanche.
+ */
+export const STUB = {
+  /** Billet : rectangle arrondi, marges de la carte. */
+  ticket: { x: 44, y: 990, width: 1080 - 88, height: 320 },
+  /** Haut du billet : aucun texte de la colonne en dessous. */
+  top: 990,
+  /** Abscisse de la perforation (début de la souche). */
+  perforation: 1036 - 340,
+  /** Tuile blanche du QR code, marge comprise. */
+  qr: { x: 1036 - 340 + (340 - 214) / 2, y: 1054, size: 214 },
+  /** Zone des textes de l'invité, à gauche de la perforation. */
+  text: { x: 92, width: 556 },
+  /** Ligne « code · vérifiée par Here! », sous la table. */
+  codeLine: { x: 92, y: 1228 },
+} as const;
 
 export const CANVAS = { width: 1080, height: 1350 };
 

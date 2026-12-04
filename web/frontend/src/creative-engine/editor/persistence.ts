@@ -354,22 +354,31 @@ export async function removeDocument(id: Id): Promise<RepositoryResult<void>> {
 
 /** Importe un fichier : ses images rejoignent le stockage de l'appareil, puis il devient un nouveau document. */
 export async function importDocumentFile(file: Blob): Promise<RepositoryResult<Id>> {
-  const current = config;
-  if (!current?.assets) return { ok: false, error: { code: "unavailable", message: "Import indisponible." } };
   const read = await readDocumentFile(file);
   if (!read.ok) return read;
+  // Nouvel identifiant : importer deux fois le même fichier donne deux documents, sans conflit.
+  return createDocumentWithImages({ ...read.value.document, id: createId() }, read.value.assets);
+}
 
-  const assets: Record<Id, ImageAsset> = { ...read.value.document.assets };
-  for (const [assetId, blob] of read.value.assets) {
+/**
+ * Nouveau document dont des images arrivent en fichiers (import, carte du studio V2) : elles rejoignent le
+ * stockage de l'appareil sous leur empreinte, puis le document est créé et ouvert, comme `createDocument`.
+ */
+export async function createDocumentWithImages(
+  document: CreativeDocument,
+  images: ReadonlyMap<Id, Blob>,
+): Promise<RepositoryResult<Id>> {
+  const current = config;
+  if (!current?.assets) return { ok: false, error: { code: "unavailable", message: "Import indisponible." } };
+  const assets: Record<Id, ImageAsset> = { ...document.assets };
+  for (const [assetId, blob] of images) {
     const asset = assets[assetId];
     if (!asset) continue;
     const stored = await current.assets.putAsset(blob, asset.mimeType);
     if (!stored.ok) return stored;
     assets[assetId] = { ...asset, source: { type: "local", key: stored.value } };
   }
-  // Nouvel identifiant : importer deux fois le même fichier donne deux documents, sans conflit.
-  const document: CreativeDocument = { ...read.value.document, id: createId(), assets };
-  const created = await createDocument(document);
+  const created = await createDocument({ ...document, assets });
   if (!created) {
     return { ok: false, error: state().saveError ?? { code: "unavailable", message: "Import impossible." } };
   }

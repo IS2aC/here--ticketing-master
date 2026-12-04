@@ -102,6 +102,28 @@ function ArrowDot() {
   );
 }
 
+/** Cartes générées par le studio Here! (briefs du banc, invités fictifs), rendues comme la carte envoyée. */
+const TICKETS = [
+  {
+    src: "/images/billets/dot-aicha-yao-billet.webp",
+    event: "Dot",
+    idea: "Terre et héritage : la photo du couple en tenue traditionnelle, encadrée comme un tirage.",
+    alt: "Carte de la dot d'Aïcha et Yao : photo du couple en pagne dans un cadre fin, fond brun terre, bord rayé pêche, billet crème au nom de Camille N'Guessan avec le QR code.",
+  },
+  {
+    src: "/images/billets/anniv-30-awa-glamour.webp",
+    event: "Anniversaire",
+    idea: "Glamour, façon couverture de magazine : le chiffre 30 en très grand, rose, et un portrait studio d'Awa.",
+    alt: "Carte des 30 ans d'Awa : grand chiffre 30 rose sur fond bordeaux, portrait studio d'Awa, souriante, chignon et boucles dorées, robe rouge drapée, billet rose pâle au nom de Serge et Nadia Yao avec le QR code.",
+  },
+  {
+    src: "/images/billets/concert-jazz.webp",
+    event: "Concert privé",
+    idea: "Jazz club feutré, années 50, cuivres et bleu nuit.",
+    alt: "Carte de la soirée jazz du Quartet Lagune : saxophone sous un projecteur, billet ivoire au nom de Fatou Diabaté avec le QR code.",
+  },
+] as const;
+
 export default function Landing({ searchParams }: PageProps<"/">) {
   return (
     <div className="lp" id="top">
@@ -356,8 +378,8 @@ export default function Landing({ searchParams }: PageProps<"/">) {
           <span className="lp-chip lp-chip--ink">Les cartes</span>
           <h2 id="lp-cards-title">Une carte d&apos;invitation pour chaque invité.</h2>
           <p>
-            La carte appartient à l&apos;hôte : votre modèle, vos couleurs, vos mots. Here! n&apos;y signe que le sceau, avec le nom de
-            l&apos;invité et son QR code.
+            La carte appartient à l&apos;hôte : votre modèle, vos couleurs, vos mots. Here! y ajoute le billet de l&apos;invité, avec son
+            nom et son QR code.
           </p>
           <div className="lp-card-grid">
             <article className="lp-card-item">
@@ -376,8 +398,28 @@ export default function Landing({ searchParams }: PageProps<"/">) {
               <InvitationCard model="hommage" />
               <span className="lp-kicker">Hommage</span>
               <h3>Funérailles, messe de souvenir</h3>
-              <p>Des tons pierre, aucune couleur vive, un sceau monochrome.</p>
+              <p>Des tons pierre, aucune couleur vive, un billet sobre.</p>
             </article>
+          </div>
+
+          <div className="lp-tickets">
+            <span className="lp-kicker">Créées avec l&apos;IA de Here!</span>
+            <h3>Trois événements, trois billets.</h3>
+            <p>
+              Une idée en une phrase, et Here! compose la carte : l&apos;image, les textes exacts de l&apos;événement et, en bas, le billet
+              de l&apos;invité à présenter à l&apos;accueil.
+            </p>
+            <div className="lp-ticket-grid">
+              {TICKETS.map((ticket) => (
+                <figure key={ticket.src} className="lp-ticket">
+                  <Image src={ticket.src} alt={ticket.alt} width={720} height={900} sizes="(max-width: 767px) 92vw, 30vw" />
+                  <figcaption>
+                    <strong>{ticket.event}</strong>
+                    <span>« {ticket.idea} »</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
         </section>
 

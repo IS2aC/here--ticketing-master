@@ -18,6 +18,11 @@ export function sealUrl(baseUrl: string, style: QrStyle): string {
   return `${baseUrl}/sceau.png?${query.toString()}`;
 }
 
+/** Adresse du QR code d'exemple du talon de billet, dessiné par Satori avec ce style. */
+export function stubQrUrl(baseUrl: string, style: QrStyle): string {
+  return sealUrl(baseUrl, style).replace("/sceau.png?", "/qr-talon.png?");
+}
+
 /** Relit le QR code du sceau (jsQR), tel que Satori l'a dessiné : vrai s'il redonne le bon lien. */
 export async function sealIsScannable(url: string): Promise<boolean> {
   try {

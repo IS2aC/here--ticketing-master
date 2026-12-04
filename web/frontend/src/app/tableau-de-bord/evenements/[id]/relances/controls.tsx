@@ -94,7 +94,7 @@ export function SettingsForm({
               <span className="inline-flex h-[22px] items-center rounded-sm bg-surface px-2 text-[11px] font-semibold tracking-[0.04em] uppercase">Option</span>
             </span>
             <span className="block text-text-muted">
-              Le {dayBefore.when}, la carte avec le QR code d&apos;entrée, renvoyée aux invités qui ont confirmé.
+              Le {dayBefore.when}, les invités qui ont confirmé reçoivent à nouveau leur carte avec le QR code d&apos;entrée.
               {dayBefore.sent ? ` ${dayBefore.sent} envoyé${dayBefore.sent > 1 ? "s" : ""}.` : ""}
             </span>
           </span>

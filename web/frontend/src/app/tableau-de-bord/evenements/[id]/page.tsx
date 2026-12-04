@@ -200,12 +200,11 @@ async function EventView({
       {imported > 0 ? (
         <Toast
           title={`${imported.toLocaleString("fr-FR")} invité${imported > 1 ? "s" : ""} importé${imported > 1 ? "s" : ""}`}
-          detail="Votre liste est à jour."
         />
       ) : typeof query.ajoute === "string" ? (
         <Toast title="Invité ajouté" detail={`${query.ajoute} est dans la liste. Sa carte est prête si celles de l'événement le sont.`} />
       ) : typeof query.modifie === "string" ? (
-        <Toast title="Invité modifié" detail={`${query.modifie} : sa carte suit les nouvelles informations.`} />
+        <Toast title="Invité modifié" detail={`${query.modifie} : sa carte reprend les nouvelles informations.`} />
       ) : typeof query.retire === "string" ? (
         <Toast title="Invité retiré" detail={`${query.retire} n'est plus dans la liste. Sa carte et sa réponse ont été supprimées.`} />
       ) : null}
@@ -365,7 +364,7 @@ function Launch({ eventId, wa }: { eventId: string; wa: WhatsAppOverview | null 
           <span className="font-semibold">
             {wa.ready.toLocaleString("fr-FR")} invitation{wa.ready > 1 ? "s" : ""} prête{wa.ready > 1 ? "s" : ""} à partir sur WhatsApp
           </span>
-          <span className="block text-[13px] text-text-muted">Chaque invité reçoit sa carte et le lien de sa page. Envoi progressif.</span>
+          <span className="block text-[13px] text-text-muted">Chaque invité reçoit sa carte et le lien de sa page. Les messages partent les uns après les autres.</span>
         </p>
         <div className="sm:w-auto sm:min-w-[260px]">
           <SendButton

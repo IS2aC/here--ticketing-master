@@ -384,6 +384,18 @@ html.lenis, html.lenis body { height: auto; }
 .lp-card-item > h3 { font-size: 26px; line-height: 1.2; margin-top: 8px; }
 .lp-card-item > p { font-size: 16px; line-height: 1.6; color: var(--lp-muted); margin-top: 8px; }
 
+/* Billets générés par le studio */
+.lp-tickets { margin: 240px auto 0; max-width: 1200px; }
+.lp-tickets > h3 { font-size: max(30px, 3.2vw); line-height: 1.05; margin-top: 16px; }
+.lp-tickets > p { font-size: 18px; line-height: 1.65; color: var(--lp-muted); max-width: 620px; margin: 20px auto 0; }
+.lp-ticket-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 64px; text-align: left; }
+.lp-ticket { margin: 0; }
+.lp-ticket img { display: block; width: 100%; height: auto; border-radius: 20px; box-shadow: 0 30px 60px -30px rgba(11, 11, 11, .45); transition: transform .25s var(--lp-ease); }
+.lp-ticket:hover img { transform: translateY(-6px); }
+.lp-ticket figcaption { display: flex; flex-direction: column; gap: 6px; margin-top: 20px; }
+.lp-ticket figcaption strong { font-size: 20px; }
+.lp-ticket figcaption span { font-size: 15px; line-height: 1.55; color: var(--lp-muted); font-style: italic; }
+
 /* Carte d'invitation 4:5 et sceau Here! */
 .lp-inv {
   aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
@@ -594,6 +606,8 @@ html.lenis, html.lenis body { height: auto; }
   .lp-cards { padding: 112px 16px; }
   .lp-card-grid { grid-template-columns: 1fr; gap: 56px; margin-top: 56px; padding: 0 12px; }
   .lp-card-item:nth-child(n) { transform: none; }
+  .lp-tickets { margin-top: 112px; }
+  .lp-ticket-grid { grid-template-columns: 1fr; gap: 48px; margin-top: 40px; padding: 0 12px; }
   .lp-stats { padding: 0 16px; }
   .lp-stat-grid { grid-template-columns: 1fr; }
   .lp-stat { height: 200px; }
@@ -619,4 +633,5 @@ html.lenis, html.lenis body { height: auto; }
   .lp-float.on, .lp-typing i, .lp-wa-feed > .on,
   .lp-mq-track, .lp-example-list .spin, .lp-example-head .live::before, .lp-hero-card h1 .ch { animation: none; }
   .lp-wordmark p { transition: none; }
+  .lp-ticket img { transition: none; }
 }

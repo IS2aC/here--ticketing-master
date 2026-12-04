@@ -3,17 +3,19 @@ import type { CreativeDocument, ImageAsset } from "../../domain/document/types.t
 import type { Element, HexColor, TextElement, TextStyle } from "../../domain/elements/types.ts";
 import { createId } from "../../domain/ids.ts";
 import { backgroundBehind, readableColor, targetContrast } from "../../editor/colors.ts";
-import { CARD_SIZE, createGuestName, createGuestQr, createGuestTable, SEAL_ASSET, type GuestSample } from "../guestFields.ts";
+import { CARD_SIZE, STUB_QR_ASSET, type GuestSample } from "../guestFields.ts";
+import { ticketStubElements } from "../ticketStub.ts";
 import type { CardFacts } from "./charter.ts";
 import { dressLine, withContent } from "./compose.ts";
 import { defaultTexts } from "./fallback.ts";
 
 // Carte générée par l'IA (lots D2 et D3) : l'illustration couvre la page ; les textes de l'événement sont posés
-// par le moteur sur un voile clair, là où le prompt demande une zone calme, et le sceau en bas à droite.
+// par le moteur sur un voile clair, là où le prompt demande une zone calme ; l'invité et son QR code sont dans le
+// billet à souche en bas de la carte (ADR-007).
 //   - « centre » : un voile au centre ;
-//   - « photos » : les personnes des photos occupent la moitié haute ; deux voiles en bas, à gauche du sceau.
+//   - « photos » : les personnes des photos occupent la moitié haute ; les textes sur un voile en dessous.
 //   - « portrait » (hommage) : le portrait du défunt, que l'IA n'a jamais reçu, posé tel quel en haut dans un
-//     médaillon en arche, recadré et en noir et blanc ; les textes sur un voile en dessous, au-dessus du sceau.
+//     médaillon en arche, recadré et en noir et blanc ; les textes sur un voile en dessous, au-dessus du billet.
 // L'IA ne dessine aucun texte : noms, date et lieu restent exacts et modifiables.
 
 export type AiLayout = "centre" | "photos" | "portrait";
@@ -63,7 +65,7 @@ export function composeOnImage(
   const muted = "#4A4A4A" as HexColor;
   const texts = defaultTexts(facts);
   const imageId = createId();
-  const sealId = createId();
+  const qrId = createId();
   const portraitId = createId();
   const dress = dressLine(facts.dressCode);
 
@@ -71,6 +73,8 @@ export function composeOnImage(
   const kicker = { fontSize: 26, fontWeight: 500, color: accent, textTransform: "uppercase", letterSpacing: 0.25 } as const;
   const title = { fontFamily: "Playfair Display", fontWeight: 600, lineHeight: 1.1, color: ink } as const;
   const italic = { fontFamily: "Playfair Display", fontStyle: "italic" } as const;
+  // Billet à souche : encre de l'événement, textes blancs, cadre du QR dans la couleur d'accent.
+  const stub = ticketStubElements({ paper: ink, onPaper: "#FFFFFF" as HexColor, accent, sample, qrAssetId: qrId });
   const illustrationElement: Element = {
     ...createImageElement({ x: 0, y: 0, width: CARD_SIZE.width, height: CARD_SIZE.height, assetId: imageId, fit: "cover" }),
     name: "Illustration IA",
@@ -89,61 +93,50 @@ export function composeOnImage(
           return [
             illustrationElement,
             portrait ? photo : null,
-            veil("Voile", 120, 340, 840, 620),
+            veil("Voile", 120, 340, 840, 470),
             filled(text(inner, "Annonce", 368, "x", kicker), texts.kicker),
             filled(text(inner, "Titre", 406, "x\nx", { ...title, fontSize: 64 }), texts.title),
             filled(text(inner, "Date", 562, "x", { fontSize: 30, fontWeight: 500, color: ink }), facts.dateLine),
             filled(text(inner, "Lieu", 606, "x\nx", { fontSize: 24, lineHeight: 1.4, color: muted }), facts.placeLines.join("\n")),
-            filled(text(inner, "Invitation", 696, "x", { ...italic, fontSize: 24, color: accent }), texts.guestLabel),
-            createGuestName(sample, { x: 540, y: 768, width: inner.width, size: 50, color: ink, font: "serif", bold: true }),
-            createGuestTable(sample, { x: 540, y: 826, width: inner.width, size: 26, color: muted, font: "sans", bold: false }),
-            filled(text(inner, "Tenue", 866, "x", { fontSize: 22, fontWeight: 500, color: accent }), dress),
-            filled(text(inner, "Réponse", dress ? 906 : 866, "x", { ...italic, fontSize: 22, color: muted }), texts.closing),
-            createGuestQr(sealId),
+            filled(text(inner, "Tenue", 700, "x", { fontSize: 22, fontWeight: 500, color: accent }), dress),
+            filled(text(inner, "Réponse", dress ? 744 : 700, "x", { ...italic, fontSize: 22, color: muted }), texts.closing),
+            ...stub,
           ];
         })()
       : layout === "photos"
       ? (() => {
           const top = { x: 130, width: 820 };
-          const bottom = { x: 100, width: 590 }; // voile invité 60 → 750 : 40 px de marge de chaque côté
           return [
             illustrationElement,
-            veil("Voile", 90, 600, 900, 340),
-            veil("Voile invité", 60, 990, 690, 300),
-            filled(text(top, "Annonce", 622, "x", { ...kicker, fontSize: 22 }), texts.kicker),
-            filled(text(top, "Titre", 660, "x\nx", { ...title, fontSize: 64 }), texts.title),
-            filled(text(top, "Date", 812, "x", { fontSize: 28, fontWeight: 500, color: ink }), facts.dateLine),
-            filled(text(top, "Lieu", 856, "x\nx", { fontSize: 22, lineHeight: 1.35, color: muted }), facts.placeLines.join("\n")),
-            filled(text(bottom, "Invitation", 1012, "x", { ...italic, fontSize: 22, color: accent }), texts.guestLabel),
-            createGuestName(sample, { x: 395, y: 1080, width: bottom.width, size: 44, color: ink, font: "serif", bold: true }),
-            createGuestTable(sample, { x: 395, y: 1135, width: bottom.width, size: 26, color: muted, font: "sans", bold: false }),
-            filled(text(bottom, "Tenue", 1165, "x", { fontSize: 22, fontWeight: 500, color: accent }), dress),
-            filled(text(bottom, "Réponse", dress ? 1205 : 1165, "x", { ...italic, fontSize: 22, color: muted }), texts.closing),
-            createGuestQr(sealId),
+            veil("Voile", 90, 540, 900, 420),
+            filled(text(top, "Annonce", 562, "x", { ...kicker, fontSize: 22 }), texts.kicker),
+            filled(text(top, "Titre", 600, "x\nx", { ...title, fontSize: 64 }), texts.title),
+            filled(text(top, "Date", 752, "x", { fontSize: 28, fontWeight: 500, color: ink }), facts.dateLine),
+            filled(text(top, "Lieu", 796, "x\nx", { fontSize: 22, lineHeight: 1.35, color: muted }), facts.placeLines.join("\n")),
+            filled(text(top, "Tenue", 870, "x", { fontSize: 22, fontWeight: 500, color: accent }), dress),
+            filled(text(top, "Réponse", dress ? 908 : 870, "x", { ...italic, fontSize: 22, color: muted }), texts.closing),
+            ...stub,
           ];
         })()
       : (() => {
           const inner = { x: 160, width: 760 };
           return [
             illustrationElement,
-            veil("Voile", 120, 220, 840, 740),
+            veil("Voile", 120, 220, 840, 580),
             filled(text(inner, "Annonce", 268, "x", kicker), texts.kicker),
             filled(text(inner, "Titre", 318, "x\nx", { ...title, fontSize: 80 }), texts.title),
             filled(text(inner, "Date", 522, "x", { fontSize: 32, fontWeight: 500, color: ink }), facts.dateLine),
             filled(text(inner, "Lieu", 574, "x\nx", { fontSize: 26, lineHeight: 1.4, color: muted }), facts.placeLines.join("\n")),
-            filled(text(inner, "Invitation", 676, "x", { ...italic, fontSize: 26, color: accent }), texts.guestLabel),
-            createGuestName(sample, { x: 540, y: 752, width: inner.width, size: 54, color: ink, font: "serif", bold: true }),
-            createGuestTable(sample, { x: 540, y: 816, width: inner.width, size: 28, color: muted, font: "sans", bold: false }),
-            filled(text(inner, "Tenue", 858, "x", { fontSize: 24, fontWeight: 500, color: accent }), dress),
-            filled(text(inner, "Réponse", dress ? 900 : 858, "x", { ...italic, fontSize: 24, color: muted }), texts.closing),
-            createGuestQr(sealId),
+            filled(text(inner, "Tenue", 680, "x", { fontSize: 24, fontWeight: 500, color: accent }), dress),
+            filled(text(inner, "Réponse", dress ? 724 : 680, "x", { ...italic, fontSize: 24, color: muted }), texts.closing),
+            ...stub,
           ];
         })();
 
   const doc: CreativeDocument = {
     ...base,
     meta: { ...base.meta, title: `Carte · ${facts.title}` },
-    assets: { [imageId]: illustration, [sealId]: SEAL_ASSET, ...(portrait ? { [portraitId]: portrait } : {}) },
+    assets: { [imageId]: illustration, [qrId]: STUB_QR_ASSET, ...(portrait ? { [portraitId]: portrait } : {}) },
     elements: parts.filter((e): e is Element => e !== null),
   };
   // Textes lisibles sur le voile (couleurs du code couleur de l'événement, assombries si besoin).

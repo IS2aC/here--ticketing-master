@@ -9,10 +9,11 @@ import { selectElement, startTextEditing, toggleInSelection } from "../../editor
 import { useDocumentStore } from "../../editor/documentStore.ts";
 import { useEditorStore } from "../../editor/editorStore.ts";
 import { useAssetResolver } from "../assetResolverContext.ts";
-import { useFontReady } from "../fonts.ts";
+import { useFontReady } from "../useFontReady.ts";
 import { useImage } from "../images.ts";
 import { photoCanvas, photoRatio } from "../photo.ts";
-import { tintOf, useTintedUrl } from "../svgImages.ts";
+import { tintOf } from "../svgImages.ts";
+import { useTintedUrl } from "../useTintedUrl.ts";
 import { placementOf } from "./geometry.ts";
 import { dragEnded } from "./gestures.ts";
 import { layoutImage } from "./imageFit.ts";

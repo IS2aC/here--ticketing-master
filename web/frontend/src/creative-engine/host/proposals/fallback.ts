@@ -122,13 +122,18 @@ const WORDING: Record<string, Pick<Charter["texts"], "kicker" | "guestLabel" | "
 
 const DIRECTIONS = ["classique", "moderne", "audacieuse"] as const;
 
-/** Mots qui ouvrent souvent un titre d'événement et que le surtitre dit déjà (« Mariage d'Aïcha & Koffi »). */
+/**
+ * Mots qui ouvrent souvent un titre d'événement et que le surtitre dit déjà (« Mariage d'Aïcha & Koffi »). Suivis
+ * d'autre chose qu'un nom (« Mariage civil de… »), le titre reste entier : on ne coupe jamais un fait en deux.
+ */
 const TYPE_PREFIX =
   /^(mariage|dot|bapt[eê]me|fun[eé]railles|anniversaire|brunch|retrouvailles|r[eé]union|s[eé]minaire|concert priv[eé]|festival)(\s+(de la|de|du|des)\s+|\s+d['’]|\s+)/i;
 
 /** Titre de la carte : celui de l'événement, sans le type en tête, les deux noms d'un couple sur deux lignes. */
 export function cardTitle(facts: CardFacts): string {
-  const short = facts.title.replace(TYPE_PREFIX, "").trim() || facts.title;
+  const rest = facts.title.replace(TYPE_PREFIX, "").trim();
+  // Après le type, un nom (majuscule) : on le garde seul ; sinon (« civil de… »), le titre entier.
+  const short = rest && /^\p{Lu}/u.test(rest) ? rest : facts.title;
   return short.replace(/\s+&\s+/, "\n& ");
 }
 

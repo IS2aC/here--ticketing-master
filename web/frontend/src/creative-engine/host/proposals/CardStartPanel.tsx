@@ -72,6 +72,7 @@ export function CardStartPanel({
   initialTab,
   onClose,
   onProposals,
+  onStudio,
 }: {
   baseUrl: string;
   facts: CardFacts;
@@ -79,6 +80,8 @@ export function CardStartPanel({
   initialTab: StartTab;
   onClose: () => void;
   onProposals: () => void;
+  /** Studio Here! (V2), seulement quand il est ouvert sur ce serveur. */
+  onStudio?: () => void;
 }) {
   const [tab, setTab] = useState<StartTab>(initialTab);
   const [prompt, setPrompt] = useState("");
@@ -272,6 +275,11 @@ export function CardStartPanel({
                     : `Les mariés, la famille, l'enfant… : l'IA les représente sur la carte (${maxPhotos} photos au plus).`}
                 </p>
               </div>
+            ) : null}
+            {onStudio ? (
+              <button type="button" className={styles.startLink} onClick={onStudio} disabled={busy !== null}>
+                Nouveau : le studio Here! compose des cartes complètes, relues avant de vous être proposées (bêta)
+              </button>
             ) : null}
             <p className={styles.qrNote}>
               Nous y ajoutons votre événement : {[facts.title, facts.dateLine, facts.theme, facts.colors.join(" ")].filter(Boolean).join(" · ")}.

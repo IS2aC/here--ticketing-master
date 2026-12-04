@@ -31,7 +31,7 @@ async function EditGuest({ params }: { params: Promise<{ id: string; guestId: st
         <h1 className="font-heading text-[26px] font-bold tracking-[-0.01em] break-words">{guest.display_name}</h1>
         <p className="mt-1 text-[14px] text-text-muted">
           {event.title}
-          {guest.invitation_token ? " · sa carte suivra les modifications" : ""}
+          {guest.invitation_token ? " · sa carte reprendra les modifications" : ""}
         </p>
       </header>
       <section className="max-w-2xl rounded-lg bg-background p-5 shadow-sm sm:p-8">

@@ -80,8 +80,8 @@ export default function ImportPage({
               height={18}
               className="mt-0.5 shrink-0"
             />
-            Les numéros de vos invités ne servent qu&apos;à leur envoyer votre
-            invitation. Ils ne sont jamais partagés ni réutilisés.
+            Les numéros de vos invités servent seulement à leur envoyer votre
+            invitation et les relances. Ils ne sont jamais partagés ni réutilisés.
           </p>
         </aside>
       </div>
