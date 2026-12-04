@@ -51,14 +51,14 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 
 ## Lots, dans l'ordre
 
-### Lot 1 : corrections immédiates (fait le 04/12, sauf le libellé du hero)
+### Lot 1 : corrections immédiates (fait le 04/12)
 
 - [x] **Lien « Confidentialité »** retiré du header et du footer, remplacé par **« Apporteurs d'affaires »** : page `/apporteurs-affaires` avec le logo Here! et « Bientôt. » (futur programme des apporteurs d'affaires). La politique de confidentialité arrivera au lot 3.
 - [x] Ancres du header, du footer et des boutons vérifiées.
 - [x] **J-28 / J-30** : aucun J-28 dans le code (le parcours dit J-30). L'incohérence réelle était dans la maquette du hero : 254 réponses et 70 sans réponse au moment de la relance 1, contre 180 réponses dans le parcours. Alignée : 180 réponses, 144 sans réponse.
 - [x] **Photos** de la vitrine des événements : la photo de dot en double est remplacée par une scène d'accueil au QR code ; mariage, anniversaire et séminaire (personnes et décors européens) remplacés par des photos ivoiriennes, générées par Codex (`~/branding-project/here!/landing-photos/`).
 - [x] **« Appels »** : gardé (inclus dans une offre, voir les décisions).
-- [ ] **Libellé du hero** « Mariage · Aya & Koffi » + « en direct » : reporté par l'utilisateur, à lui rappeler.
+- [x] **Libellé du hero** « Mariage · Aya & Koffi » + « en direct » : gardé tel quel (décision du 04/12).
 - [x] **Titres « Une carte… » répétés** : un seul reste (diapositive Mariage) ; la section des cartes devient « Une idée en une phrase. Here! compose la carte. ».
 - [x] **Points d'exclamation** des maquettes (« Table 12! ») : le « ! » du sceau Here! passe en CSS, il ne se lit plus dans le texte de la page ; le dessin ne change pas.
 - [x] Champ identifiant du formulaire de connexion : laissé tel quel (campagnes WhatsApp ciblées plus tard).
