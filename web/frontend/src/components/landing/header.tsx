@@ -9,7 +9,7 @@ const LINKS = [
   { href: "#parcours", label: "Le parcours" },
   { href: "#cartes", label: "Les cartes" },
   { href: "#evenements", label: "Événements" },
-  { href: "#confidentialite", label: "Confidentialité" },
+  { href: "/apporteurs-affaires", label: "Apporteurs d'affaires" },
 ];
 
 function Burger() {
@@ -56,9 +56,7 @@ export function LandingHeader() {
             </a>
             <ul className="lp-nav-links">
               {LINKS.map((l) => (
-                <li key={l.href}>
-                  <a href={l.href}>{l.label}</a>
-                </li>
+                <li key={l.href}>{l.href.startsWith("/") ? <Link href={l.href}>{l.label}</Link> : <a href={l.href}>{l.label}</a>}</li>
               ))}
             </ul>
           </div>
@@ -87,11 +85,17 @@ export function LandingHeader() {
       </header>
       <div id="lp-mobile-menu" className={`lp-mobile-menu${open ? " open" : ""}`} role="dialog" aria-modal="true" aria-label="Menu" inert={!open}>
         <nav aria-label="Menu mobile">
-          {LINKS.map((l) => (
-            <a key={l.href} href={l.href} onClick={close}>
-              {l.label}
-            </a>
-          ))}
+          {LINKS.map((l) =>
+            l.href.startsWith("/") ? (
+              <Link key={l.href} href={l.href} onClick={close}>
+                {l.label}
+              </Link>
+            ) : (
+              <a key={l.href} href={l.href} onClick={close}>
+                {l.label}
+              </a>
+            ),
+          )}
         </nav>
         <div className="lp-mm-bottom">
           <Link className="lp-btn lp-btn--ghost" href="/connexion" onClick={close}>

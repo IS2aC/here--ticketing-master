@@ -31,7 +31,7 @@ Propositions validées par l'utilisateur le 04/12/2026.
 Autres choix :
 - **À trancher :** types d'événements de la checklist absents du produit (baby shower, soirée privée, conférence, gala) : les ajouter au produit, ou s'en tenir aux types existants (`lib/event-types.ts`).
 - « Créé avec Here! » sur les cartes gratuites : déjà couvert par la ligne « vérifiée par Here! » du billet (ADR-007), conforme à la règle de marque. **Décidé :** ne rien ajouter sur la carte elle-même.
-- **À trancher :** « Appels » (conseillère), inclus ou option ? Tant que ce n'est pas fixé, ce n'est pas un argument (voir lot 1).
+- **Décidé le 04/12 :** « Appels » (conseillère) est inclus dans une des offres ; à rédiger dans le détail des offres (lot 7). On le garde dans la maquette.
 
 ## Structure cible (11 sections)
 
@@ -51,16 +51,18 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 
 ## Lots, dans l'ordre
 
-### Lot 1 : corrections immédiates (aucune dépendance)
+### Lot 1 : corrections immédiates (fait le 04/12, sauf le libellé du hero)
 
-- [ ] **Lien « Confidentialité »** (header et footer) : dans le code, l'ancre `#confidentialite` existe, mais elle mène au bandeau « Liste privée », pas à une politique. Retirer le lien, puis le remettre vers la vraie page au lot 3. Sur le site déployé, l'ancre manque : redéployer.
-- [ ] Vérifier toutes les ancres du header, du footer et des boutons.
-- [ ] **J-28 / J-30** : le calendrier du parcours dit J-30 (`components/landing/path-chart.tsx`) ; trouver le J-28 de la maquette et aligner.
-- [ ] **Photo de dot en double** dans le carrousel (disparaît avec la grille du lot 2, sinon remplacer).
-- [ ] **« Appels »** dans la maquette du hero (`page.tsx`, menu de la maquette) : retirer tant que le statut n'est pas fixé, ou l'expliquer.
-- [ ] **Libellé du hero** « Mariage · Aya & Koffi direct » : le code affiche « en direct » à part ; vérifier à l'écran que c'est lisible.
-- [ ] **Titres « Une carte… » répétés** : varier.
-- [ ] À vérifier à l'écran : points d'exclamation des maquettes (« Invitée! », « Table 12! »), champ identifiant du formulaire de connexion.
+- [x] **Lien « Confidentialité »** retiré du header et du footer, remplacé par **« Apporteurs d'affaires »** : page `/apporteurs-affaires` avec le logo Here! et « Bientôt. » (futur programme des apporteurs d'affaires). La politique de confidentialité arrivera au lot 3.
+- [x] Ancres du header, du footer et des boutons vérifiées.
+- [x] **J-28 / J-30** : aucun J-28 dans le code (le parcours dit J-30). L'incohérence réelle était dans la maquette du hero : 254 réponses et 70 sans réponse au moment de la relance 1, contre 180 réponses dans le parcours. Alignée : 180 réponses, 144 sans réponse.
+- [x] **Photos** de la vitrine des événements : la photo de dot en double est remplacée par une scène d'accueil au QR code ; mariage, anniversaire et séminaire (personnes et décors européens) remplacés par des photos ivoiriennes, générées par Codex (`~/branding-project/here!/landing-photos/`).
+- [x] **« Appels »** : gardé (inclus dans une offre, voir les décisions).
+- [ ] **Libellé du hero** « Mariage · Aya & Koffi » + « en direct » : reporté par l'utilisateur, à lui rappeler.
+- [x] **Titres « Une carte… » répétés** : un seul reste (diapositive Mariage) ; la section des cartes devient « Une idée en une phrase. Here! compose la carte. ».
+- [x] **Points d'exclamation** des maquettes (« Table 12! ») : le « ! » du sceau Here! passe en CSS, il ne se lit plus dans le texte de la page ; le dessin ne change pas.
+- [x] Champ identifiant du formulaire de connexion : laissé tel quel (campagnes WhatsApp ciblées plus tard).
+- [x] **Section « Les cartes »** : une seule vue, un carrousel de cinq cartes créées par l'IA (mariage, dot, anniversaire, concert, gala) ; les trois modèles standard ne sont plus montrés.
 
 ### Lot 2 : restructuration (sans toucher au style)
 
@@ -70,7 +72,7 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 - [ ] Remplacer le carrousel « Événements » par une grille compacte des types gérés.
 - [ ] Captures réelles dans « Le parcours » (au lieu d'illustrations).
 - [ ] Remettre l'ordre de la structure cible ; mettre à jour la navigation.
-- [x] Vitrine de trois billets générés dans « Les cartes » (dot, anniversaire, concert, 04/12).
+- [x] « Les cartes » : carrousel de cinq cartes générées par l'IA (04/12).
 
 ### Lot 3 : FAQ, contact, footer, pages légales
 

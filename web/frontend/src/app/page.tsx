@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { EventShowcase } from "@/components/auth/event-showcase";
+import { CardCarousel } from "@/components/landing/card-carousel";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { AuthPanel } from "@/components/landing/auth-panel";
 import { ChatWidget } from "@/components/landing/chat-widget";
@@ -105,6 +106,12 @@ function ArrowDot() {
 /** Cartes générées par le studio Here! (briefs du banc, invités fictifs), rendues comme la carte envoyée. */
 const TICKETS = [
   {
+    src: "/images/billets/mariage-bordeaux.webp",
+    event: "Mariage",
+    idea: "Bordeaux et crème, très élégant, un peu comme un billet de cinéma.",
+    alt: "Carte de mariage de Mariam et Serge : rideau de velours bordeaux, texte sur fond crème, billet bordeaux au nom d'Aya Kouamé avec le QR code.",
+  },
+  {
     src: "/images/billets/dot-aicha-yao-billet.webp",
     event: "Dot",
     idea: "Terre et héritage : la photo du couple en tenue traditionnelle, encadrée comme un tirage.",
@@ -121,6 +128,12 @@ const TICKETS = [
     event: "Concert privé",
     idea: "Jazz club feutré, années 50, cuivres et bleu nuit.",
     alt: "Carte de la soirée jazz du Quartet Lagune : saxophone sous un projecteur, billet ivoire au nom de Fatou Diabaté avec le QR code.",
+  },
+  {
+    src: "/images/billets/anniv-50-ans.webp",
+    event: "Gala d'anniversaire",
+    idea: "Gala doré, champagne, élégant pour mes 50 ans.",
+    alt: "Carte des 50 ans de Marie-Christine : fond bleu nuit et filets dorés, billet ivoire au nom de Serge et Nadia Yao avec le QR code.",
   },
 ] as const;
 
@@ -187,7 +200,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                     </span>
                     <span className="txt">
                       <b>Cartes prêtes</b>
-                      <span>Une carte nominative par invité</span>
+                      <span>Chaque invité a la sienne, à son nom</span>
                     </span>
                     <span className="ok" aria-label="Fait">
                       ✓
@@ -199,7 +212,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                     </span>
                     <span className="txt">
                       <b>Invitations envoyées</b>
-                      <span>324 sur WhatsApp, 254 réponses</span>
+                      <span>324 sur WhatsApp, 180 réponses</span>
                     </span>
                     <span className="ok" aria-label="Fait">
                       ✓
@@ -211,7 +224,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                     </span>
                     <span className="txt">
                       <b>Relance 1</b>
-                      <span>70 invités sans réponse</span>
+                      <span>144 invités sans réponse</span>
                     </span>
                     <span className="spin" aria-label="En cours" />
                   </li>
@@ -376,51 +389,12 @@ export default function Landing({ searchParams }: PageProps<"/">) {
         {/* ===== Les cartes ===== */}
         <section id="cartes" className="lp-cards" aria-labelledby="lp-cards-title">
           <span className="lp-chip lp-chip--ink">Les cartes</span>
-          <h2 id="lp-cards-title">Une carte d&apos;invitation pour chaque invité.</h2>
+          <h2 id="lp-cards-title">Une idée en une phrase. Here! compose la carte.</h2>
           <p>
-            La carte appartient à l&apos;hôte : votre modèle, vos couleurs, vos mots. Here! y ajoute le billet de l&apos;invité, avec son
-            nom et son QR code.
+            Vous décrivez l&apos;ambiance, l&apos;IA de Here! crée l&apos;image et pose les textes exacts de l&apos;événement. En bas, le
+            billet de l&apos;invité, avec son nom et son QR code, à présenter à l&apos;accueil.
           </p>
-          <div className="lp-card-grid">
-            <article className="lp-card-item">
-              <InvitationCard model="ceremonie" />
-              <span className="lp-kicker">Cérémonie</span>
-              <h3>Mariage, dot, baptême</h3>
-              <p>Ivoire et or, double filet, une typographie classique.</p>
-            </article>
-            <article className="lp-card-item">
-              <InvitationCard model="rendez-vous" />
-              <span className="lp-kicker">Rendez-vous</span>
-              <h3>Anniversaire, brunch, retrouvailles</h3>
-              <p>Des couleurs franches et de grands titres pour faire la fête.</p>
-            </article>
-            <article className="lp-card-item">
-              <InvitationCard model="hommage" />
-              <span className="lp-kicker">Hommage</span>
-              <h3>Funérailles, messe de souvenir</h3>
-              <p>Des tons pierre, aucune couleur vive, un billet sobre.</p>
-            </article>
-          </div>
-
-          <div className="lp-tickets">
-            <span className="lp-kicker">Créées avec l&apos;IA de Here!</span>
-            <h3>Trois événements, trois billets.</h3>
-            <p>
-              Une idée en une phrase, et Here! compose la carte : l&apos;image, les textes exacts de l&apos;événement et, en bas, le billet
-              de l&apos;invité à présenter à l&apos;accueil.
-            </p>
-            <div className="lp-ticket-grid">
-              {TICKETS.map((ticket) => (
-                <figure key={ticket.src} className="lp-ticket">
-                  <Image src={ticket.src} alt={ticket.alt} width={720} height={900} sizes="(max-width: 767px) 92vw, 30vw" />
-                  <figcaption>
-                    <strong>{ticket.event}</strong>
-                    <span>« {ticket.idea} »</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
+          <CardCarousel cards={TICKETS} />
         </section>
 
         {/* ===== Chiffres ===== */}

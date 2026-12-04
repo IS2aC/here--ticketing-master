@@ -8,7 +8,7 @@ const LINKS: [string, string][] = [
   ["#parcours", "Le parcours"],
   ["#cartes", "Les cartes"],
   ["#evenements", "Événements"],
-  ["#confidentialite", "Confidentialité"],
+  ["/apporteurs-affaires", "Apporteurs d'affaires"],
   ["/inscription", "Créer un compte"],
   ["/connexion", "Se connecter"],
 ];

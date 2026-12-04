@@ -47,7 +47,7 @@ function Seal({ guest, detail, code, mono = false, seed }: { guest: string; deta
         <em>{detail}</em>
       </span>
       <span className="lp-seal-mark">
-        <i aria-hidden="true">!</i>
+        <i aria-hidden="true" />
         <small>{code}</small>
       </span>
     </div>
