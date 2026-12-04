@@ -12,7 +12,7 @@ import { cardTitle, defaultTexts } from "../../../host/proposals/fallback.ts";
 import { TREATMENTS, type Box, type DesignSpec, type Treatment } from "../contracts.ts";
 import { backgroundLuminances, readableOn, type TextCheck } from "./contrast.ts";
 import { faceFor, findFont, missingGlyphs } from "./fontRegistry.ts";
-import { planLayout, type LayoutPlan } from "./layouts.ts";
+import { planLayout, roomSteps, type LayoutPlan } from "./layouts.ts";
 import { renderPixels, type AssetBytes } from "./preview.ts";
 
 // Compilateur du studio V2 : DesignSpec + faits de l'événement → CreativeDocument de l'éditeur (format natif,
@@ -214,14 +214,15 @@ function fitOnce(block: Block): TextElement | null {
 }
 
 /** Blocs mesurés et placés dans la colonne ; null s'ils ne tiennent pas à cette échelle. */
-function stack(list: readonly Block[], plan: LayoutPlan): TextElement[] | null {
+function stack(list: readonly Block[], plan: LayoutPlan, scale: number): TextElement[] | null {
   const fitted: { block: Block; element: TextElement }[] = [];
   for (const block of list) {
     const element = fitBlock(block);
     if (!element) return null;
     fitted.push({ block, element });
   }
-  const gaps = fitted.map(({ block }, i) => (i === fitted.length - 1 ? 0 : block.after * plan.gap));
+  // Les espaces se resserrent avec les textes : sinon, aux tailles minimales, ils prennent toute la place.
+  const gaps = fitted.map(({ block }, i) => (i === fitted.length - 1 ? 0 : block.after * plan.gap * scale));
   const total = fitted.reduce((sum, { element }, i) => sum + element.height + gaps[i]!, 0);
   const { column } = plan;
   if (total > column.height) return null;
@@ -233,7 +234,7 @@ function stack(list: readonly Block[], plan: LayoutPlan): TextElement[] | null {
   });
 }
 
-const SCALES = [1, 0.94, 0.88, 0.82, 0.76, 0.7];
+const SCALES = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58];
 
 /**
  * Titre réparti en lignes équilibrées, coupées aux espaces seulement : le moteur de texte couperait sinon un nom
@@ -306,12 +307,16 @@ function treatmentElements(treatment: Treatment, plan: LayoutPlan, background: s
 
 /** Document de la carte pour cette spec et ce traitement. Lève CompileError si les textes ne tiennent pas. */
 export function compileDesign(spec: DesignSpec, input: CompileInput, treatment: Treatment = spec.treatment): CreativeDocument {
-  const plan = planLayout(spec, input.background !== null);
   const { copy } = groundedCopy(spec, input.facts);
   let texts: TextElement[] | null = null;
-  for (const scale of SCALES) {
-    texts = stack(blocks(spec, plan, input, copy, scale), plan);
-    if (texts) break;
+  // Textes réduits d'abord ; s'ils ne tiennent toujours pas, la famille leur cède de la place (bandeau plus bas).
+  let plan = planLayout(spec, input.background !== null);
+  for (let room = 0; room < roomSteps(spec.layout) && !texts; room++) {
+    plan = planLayout(spec, input.background !== null, room);
+    for (const scale of SCALES) {
+      texts = stack(blocks(spec, plan, input, copy, scale), plan, scale);
+      if (texts) break;
+    }
   }
   if (!texts) throw new CompileError(`Les textes ne tiennent pas dans la colonne de « ${spec.layout} », même réduits`);
   for (const t of texts) {

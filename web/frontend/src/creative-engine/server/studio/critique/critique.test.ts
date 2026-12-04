@@ -150,4 +150,12 @@ describe("raster sans sharp (production)", () => {
     expect((await sharp(jpeg).metadata()).width).toBe(720);
     expect(await readQr(jpeg)).toBe("https://here.example/i/x");
   });
+
+  it("lit le QR dans une zone de l'image, quelle que soit sa taille", async () => {
+    const qr = await QRCode.toBuffer("https://here.example/i/x", { margin: 4, width: 300 });
+    const png = await sharp({ create: { width: 1080, height: 1350, channels: 3, background: "#F4EFE6" } }).composite([{ input: qr, left: 740, top: 1000 }]).png().toBuffer();
+    const seal = { x: 700 / 1080, y: 960 / 1350, width: 380 / 1080, height: 390 / 1350 };
+    expect(await readQr(await toJpeg(png, 720, 0.6), seal)).toBe("https://here.example/i/x");
+    expect(await readQr(png, { x: 0, y: 0, width: 0.5, height: 0.5 })).toBeNull();
+  });
 });

@@ -145,6 +145,19 @@ describe("garanties du compilateur", () => {
     expect(() => compileDesign(spec, { facts, sample: SAMPLE, background: photo("dot") })).toThrow(/Italiana ne sait pas écrire « œ »/);
   });
 
+  it("editorial cède de la hauteur de bandeau plutôt que de refuser une carte bien remplie (banc V2b)", () => {
+    // retrouvailles-promo : titre long, aéré, grand titre ; refusé avec un bandeau fixe de 560 px.
+    const facts = { ...MARIAGE, title: "Retrouvailles de la promo 2007 du Lycée Classique", dateLine: "Samedi 28 août 2027 à 18 h", placeLines: ["Le Wafou", "Marcory, Abidjan"] };
+    const spec: DesignSpec = { ...SPECS.editorial, params: { ...SPECS.editorial.params, density: "airy", titleScale: 1.4 } };
+    const doc = compileDesign(spec, { facts, sample: SAMPLE, background: photo("dot") });
+    const image = doc.elements.find((e) => e.name === "Illustration")!;
+    expect(image.height).toBeLessThan(560);
+    for (const t of texts(doc.elements)) {
+      expect(t.y).toBeGreaterThanOrEqual(image.height);
+      expect(intersects(t, SEAL_ZONE)).toBe(false);
+    }
+  });
+
   it("signale des textes qui ne tiennent pas plutôt que de les couper", () => {
     const facts = { ...MARIAGE, placeLines: ["Un lieu au nom extraordinairement long ".repeat(6), "Une adresse ".repeat(12)] };
     expect(() => compileDesign({ ...SPECS["full-bleed"], params: { ...SPECS["full-bleed"].params, density: "airy" } }, { facts, sample: SAMPLE, background: photo("dot") })).toThrow(CompileError);

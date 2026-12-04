@@ -14,14 +14,26 @@ export async function toJpeg(png: Uint8Array, width: number, quality: number): P
   return canvas.toBuffer("jpeg", { quality });
 }
 
-/** Contenu du QR lu sur l'image (PNG ou JPEG), ou null. */
-export async function readQr(bytes: Uint8Array): Promise<string | null> {
+/** Zone en fractions de l'image (0 à 1), pour lire une image quelle que soit sa taille. */
+export interface Region {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Contenu du QR lu sur l'image (PNG ou JPEG), ou dans `region` seulement ; null s'il ne se lit pas. */
+export async function readQr(bytes: Uint8Array, region?: Region): Promise<string | null> {
   const image = await loadImage(Buffer.from(bytes));
-  const canvas = new Canvas(image.width, image.height);
+  const x = Math.round((region?.x ?? 0) * image.width);
+  const y = Math.round((region?.y ?? 0) * image.height);
+  const width = Math.round((region?.width ?? 1) * image.width);
+  const height = Math.round((region?.height ?? 1) * image.height);
+  const canvas = new Canvas(width, height);
   const context = canvas.getContext("2d");
-  context.drawImage(image, 0, 0);
-  const { data } = context.getImageData(0, 0, image.width, image.height);
-  return jsQR(new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), image.width, image.height)?.data ?? null;
+  context.drawImage(image, x, y, width, height, 0, 0, width, height);
+  const { data } = context.getImageData(0, 0, width, height);
+  return jsQR(new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), width, height)?.data ?? null;
 }
 
 export async function dimensions(bytes: Uint8Array): Promise<{ width: number; height: number }> {

@@ -45,8 +45,17 @@ const inflate = (box: Box, by: number): Box => ({
   height: Math.min(H, box.y + box.height + by) - Math.max(0, box.y - by),
 });
 
-/** Plan de la carte. `hasImage` : une image de fond est fournie (les familles qui en exigent une sont vérifiées avant). */
-export function planLayout(spec: Pick<DesignSpec, "layout" | "params">, hasImage: boolean): LayoutPlan {
+/**
+ * Hauteurs du bandeau image d'« editorial », de la plus généreuse à la plus serrée : avec les tailles minimales
+ * lisibles, une longue liste de textes ne tient pas toujours sous un bandeau de 560 px (banc V2b, 04/12).
+ */
+export const EDITORIAL_BANDS = [560, 480, 400] as const;
+
+/**
+ * Plan de la carte. `hasImage` : une image de fond est fournie (les familles qui en exigent une sont vérifiées avant).
+ * `room` : cran de place supplémentaire pour les textes, essayé par le compilateur quand ils ne tiennent pas.
+ */
+export function planLayout(spec: Pick<DesignSpec, "layout" | "params">, hasImage: boolean, room = 0): LayoutPlan {
   const m = MARGIN[spec.params.density];
   const gap = GAP[spec.params.density];
   const full: Box = { x: 0, y: 0, width: W, height: H };
@@ -56,7 +65,7 @@ export function planLayout(spec: Pick<DesignSpec, "layout" | "params">, hasImage
       return { layout: "centered", image: hasImage ? full : null, column, align: "center", anchor: "center", scrim: inflate(column, 48), fade: "band", titleBase: 92, gap };
     }
     case "editorial": {
-      const band = 560;
+      const band = EDITORIAL_BANDS[Math.min(room, EDITORIAL_BANDS.length - 1)]!;
       const column = { x: m, y: band + 48, width: LEFT_OF_SEAL - m, height: H - m - band - 48 };
       return {
         layout: "editorial",
@@ -94,6 +103,9 @@ export function planLayout(spec: Pick<DesignSpec, "layout" | "params">, hasImage
     }
   }
 }
+
+/** Nombre de crans de place essayés par famille (seul le bandeau d'« editorial » peut céder de la hauteur). */
+export const roomSteps = (layout: LayoutId): number => (layout === "editorial" ? EDITORIAL_BANDS.length : 1);
 
 /** Familles qui n'ont pas de sens sans image de fond. */
 export const NEEDS_IMAGE: ReadonlySet<LayoutId> = new Set(["editorial", "split", "asymmetric", "full-bleed"]);
