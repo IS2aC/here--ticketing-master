@@ -1,0 +1,114 @@
+# Landing page : plan unique (04/12/2026)
+
+Fusion de deux documents, gardés comme sources :
+- [here-mise-a-jour-landing.md](here-mise-a-jour-landing.md) : corrections et restructuration avant la campagne Facebook (page plus courte, plus rassurante) ;
+- [landing-optimisation.md](landing-optimisation.md) : checklist de conversion du 02/12 (19 sections, galerie, démo, SEO, analytics).
+
+**Quand :** après la mise en service du moteur de cartes V2. Seul le lot 1 peut se faire avant, il ne dépend de rien.
+
+État relevé dans le code le 04/12 (`web/frontend/src/app/page.tsx`, `components/landing/`). Le site déployé peut être en retard sur le code : vérifier les deux.
+
+## Principes (communs aux deux documents)
+
+- Garder la signature « Vous invitez. Here! s'occupe du reste. », l'identité graphique, le ton chaleureux et local, le français.
+- Ne rien inventer : ni témoignage, ni partenaire, ni chiffre, ni fonctionnalité absente du produit.
+- Mobile d'abord ; parler de bénéfices plutôt que de technologie ; ne pas limiter Here! aux mariages.
+- Page courte : chaque section doit faire avancer vers l'inscription. Une section qui répète le parcours est supprimée.
+
+## Décisions à prendre (contradictions entre les deux documents)
+
+| Question | Mise à jour (Facebook) | Optimisation (02/12) | Proposition |
+|---|---|---|---|
+| « Comment ça marche » (4 étapes) | supprimer, doublon du parcours | garder | **Supprimer.** « Le parcours » raconte déjà les étapes ; la note « Liste privée » va dans la FAQ. |
+| « Here! en chiffres » (12 types, 20 polices…) | supprimer, chiffres sur le produit | garder, avec des chiffres d'usage réels | **Supprimer maintenant**, revenir avec de vrais chiffres (événements, invités accueillis, taux de réponse) dans le bloc Témoignages. |
+| Longueur | 9 sections | 19 sections | **11 sections** (structure ci-dessous) : problèmes, IA, expérience invité et contrôle d'accès vont dans les sections existantes au lieu d'en créer. |
+| Section problèmes / solutions | absente | section dédiée | Dans « Ce que vous obtenez » : chaque bloc part du problème (Excel, envois un par un, relances, désordre à l'entrée) puis donne la réponse. |
+| Professionnels | absent | pages dédiées, offre, démo | Un bloc court sur la landing ; les pages dédiées attendent l'offre pro (lot 7). |
+| Carrousel de cartes dans le hero | absent | demandé | Plutôt la maquette actuelle du hero + la vitrine des billets dans « Les cartes ». À revoir quand la galerie existe. |
+
+Autres choix à faire :
+- Types d'événements de la checklist absents du produit (baby shower, soirée privée, conférence, gala) : les ajouter au produit, ou s'en tenir aux types existants (`lib/event-types.ts`).
+- « Créé avec Here! » sur les cartes gratuites : déjà couvert par la ligne « vérifiée par Here! » du billet (ADR-007), conforme à la règle de marque. Proposition : ne rien ajouter sur la carte elle-même.
+- « Appels » (conseillère) : inclus ou option ? Tant que ce n'est pas fixé, ce n'est pas un argument (voir lot 1).
+
+## Structure cible (11 sections)
+
+1. **Header** : Le parcours, Les cartes, Événements, Tarifs, FAQ, Se connecter, Créer mon événement.
+2. **Hero** : la signature, puis « Du fichier Excel à l'entrée de la salle » (section « Une seule plateforme » fusionnée), « 0 application pour vos invités » près du bouton, bouton « Créer mon événement », second bouton « Voir la démonstration » quand la démo existe (lot 5). Vidéo de 30 à 60 s ici quand elle existe.
+3. **Ce que vous obtenez** : 3 blocs, du problème à la réponse.
+4. **Le parcours** : timeline, avec de vraies captures du produit (invitation, réponse, relance, scan, tableau de bord).
+5. **Les cartes** : vitrine des billets générés (faite), idée de l'organisateur et résultat, personnalisation par invité ; lien « Voir tous les modèles » quand la galerie existe.
+6. **Les événements** : grille compacte des types réellement gérés, 2 ou 3 photos, aucune en double.
+7. **Professionnels** : wedding planners, agences, entreprises ; formulaire « Demander une démo ».
+8. **Tarifs** : en FCFA, particuliers et pros.
+9. **Témoignages** : vrais clients, et chiffres d'usage réels quand ils existent.
+10. **FAQ**.
+11. **Appel final** (« Pour les organisateurs ») et **footer**.
+
+Sections retirées : « Comment ça marche », « Here! en chiffres », « Une seule plateforme » (fusionnée), carrousel « Événements » (remplacé par la grille), bandeau « Liste privée » (texte dans la FAQ).
+
+## Lots, dans l'ordre
+
+### Lot 1 : corrections immédiates (aucune dépendance)
+
+- [ ] **Lien « Confidentialité »** (header et footer) : dans le code, l'ancre `#confidentialite` existe, mais elle mène au bandeau « Liste privée », pas à une politique. Retirer le lien, puis le remettre vers la vraie page au lot 3. Sur le site déployé, l'ancre manque : redéployer.
+- [ ] Vérifier toutes les ancres du header, du footer et des boutons.
+- [ ] **J-28 / J-30** : le calendrier du parcours dit J-30 (`components/landing/path-chart.tsx`) ; trouver le J-28 de la maquette et aligner.
+- [ ] **Photo de dot en double** dans le carrousel (disparaît avec la grille du lot 2, sinon remplacer).
+- [ ] **« Appels »** dans la maquette du hero (`page.tsx`, menu de la maquette) : retirer tant que le statut n'est pas fixé, ou l'expliquer.
+- [ ] **Libellé du hero** « Mariage · Aya & Koffi direct » : le code affiche « en direct » à part ; vérifier à l'écran que c'est lisible.
+- [ ] **Titres « Une carte… » répétés** : varier.
+- [ ] À vérifier à l'écran : points d'exclamation des maquettes (« Invitée! », « Table 12! »), champ identifiant du formulaire de connexion.
+
+### Lot 2 : restructuration (sans toucher au style)
+
+- [ ] Supprimer « Comment ça marche » et « Here! en chiffres ».
+- [ ] Fusionner « Une seule plateforme » dans le hero ; ajouter « 0 application pour vos invités ».
+- [ ] Réécrire « Ce que vous obtenez » du problème à la réponse.
+- [ ] Remplacer le carrousel « Événements » par une grille compacte des types gérés.
+- [ ] Captures réelles dans « Le parcours » (au lieu d'illustrations).
+- [ ] Remettre l'ordre de la structure cible ; mettre à jour la navigation.
+- [x] Vitrine de trois billets générés dans « Les cartes » (dot, anniversaire, concert, 04/12).
+
+### Lot 3 : FAQ, contact, footer, pages légales
+
+- [ ] **FAQ**, en fusionnant les deux listes : combien ça coûte ; essai gratuit ; aucune application pour les invités ; envoi par WhatsApp ; import Excel ; personnalisation de chaque invitation ; confirmation de présence ; QR code ; accompagnants (plusieurs personnes par invitation) ; liste modifiable après l'envoi ; types d'événements ; que deviennent les numéros (texte « Liste privée ») ; moyens de paiement ; contacter le support.
+- [ ] **Contact visible** : numéro WhatsApp et e-mail, dans le footer ; lien vers « Une question ? ».
+- [ ] **Footer** : « © 2026 Here! » (aujourd'hui sans année), mentions légales, confidentialité, CGU.
+- [ ] **Pages légales** : politique de confidentialité, CGU, mentions légales, consentement, traitement et conservation des données des invités. Idéalement relues par un juriste ; elles comptent aussi pour l'ouverture.
+
+### Lot 4 : technique (aucune dépendance de contenu)
+
+- [ ] `robots.txt`, `sitemap.xml`, URL canoniques (aucun aujourd'hui).
+- [ ] Open Graph et image de partage (aperçu des liens sur WhatsApp et Facebook) : aujourd'hui seulement titre et description.
+- [ ] Données structurées (Organization, FAQPage quand la FAQ existe).
+- [ ] Images WebP ou AVIF et chargement différé partout (fait pour la vitrine des billets) ; Core Web Vitals mesurés ; JavaScript inutile retiré.
+- [ ] Mesure d'audience respectueuse de la vie privée : clics sur les boutons, inscriptions, créations d'événements, sources (paramètres UTM pour la campagne Facebook).
+- [ ] Google Search Console ; nom de domaine commercial dédié (aujourd'hui `web-here-ticketing.labis2ac.com`).
+- [ ] Respect du mouvement réduit et des contrastes sur toute la page ; bouton fixe sur mobile si utile.
+
+### Lot 5 : démonstration sans inscription
+
+- [ ] Événement fictif public, isolé des vraies données : carte, vue de l'invité sur mobile, confirmation de présence, tableau de bord, scan du QR.
+- [ ] Personnalisation d'une carte possible ; inscription demandée seulement pour enregistrer.
+- [ ] Bouton « Voir la démonstration » dans le hero.
+
+### Lot 6 : galerie publique
+
+- [ ] 30 à 50 cartes finies, produites avec le studio V2 (coût en crédits à prévoir), par type d'événement et par direction (les 9 directions de la planche).
+- [ ] Filtres par type, aperçu de chaque carte, bouton « Utiliser ce modèle ».
+- [ ] Dépend du moteur V2 en service et de la décision sur les types d'événements.
+
+### Lot 7 : bloqué par des contenus ou des décisions
+
+- [ ] **Tarifs** : en FCFA, particuliers et professionnels, limites d'invités, crédits IA, coût WhatsApp, frais éventuels, moyens de paiement, un bouton par offre. Bloqué par le **modèle économique** (TODO). Voir aussi `here-tarifs-et-parrainage.md`, cité par la mise à jour mais absent du dépôt.
+- [ ] **Témoignages** : 2 ou 3 (prénom, type d'événement, nombre d'invités, une phrase), des bêta-testeurs suffisent. À fournir par IS2AC.
+- [ ] **Chiffres d'usage réels, photos d'événements, logos de partenaires** : quand ils existent.
+- [ ] **Offre professionnels** : pages wedding planners, agences, entreprises ; gestion multi-événements seulement si elle existe (aujourd'hui : plusieurs événements, pas d'équipe ni de compte agence).
+
+### Lot 8 : acquisition, plus tard
+
+- [ ] Vidéo de 30 à 60 s (sous-titrée, chargement léger) : les 5 vidéos courtes existent hors dépôt (`~/branding-project/here!/ads/`).
+- [ ] Pages SEO : /mariage, /dot, /anniversaire, /bapteme, /seminaire, /invitation-whatsapp, /invitation-ia, /invitation-qr-code, /gestion-invites, /modeles, /professionnels, /tarifs (titre, description, exemples de cartes, liens internes, bouton). /baby-shower et /conference selon la décision sur les types.
+- [ ] Blog et ressources : guides, checklist d'événement, études de cas.
+- [ ] Parrainage, partage des modèles publics, lien discret « Créer mon événement » sur la page invité.

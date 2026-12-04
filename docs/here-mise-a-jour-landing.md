@@ -1,5 +1,7 @@
 # Here! — Mises à jour de la landing page
 
+> **Fusionné le 04/12/2026 dans [landing-plan.md](landing-plan.md)**, le plan à suivre. Ce document reste comme source.
+
 Site : https://web-here-ticketing.labis2ac.com
 
 Objectif : corriger les incohérences et renforcer la confiance avant la campagne Facebook. Garde le ton actuel (chaleureux, simple, ancré localement) et la langue française.

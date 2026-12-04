@@ -1,5 +1,7 @@
 # Landing page : optimisation (checklist du 02/12/2026)
 
+> **Fusionné le 04/12/2026 dans [landing-plan.md](landing-plan.md)**, le plan à suivre. Ce document reste comme source.
+
 **Statut : à traiter après la mise en service.** On rend d'abord Here! opérationnel, puis on reprend cette liste. L'entrée correspondante est dans [TODO.md](../TODO.md).
 
 ## Ordre de traitement
