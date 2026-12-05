@@ -165,12 +165,7 @@ export function Pricing() {
               <Icon name="decline" width={20} height={20} />
             </button>
           </div>
-          <div
-            className="lp-cmp-table"
-            tabIndex={0}
-            role="region"
-            aria-label="Tableau comparatif, défilable"
-          >
+          <div className="lp-cmp-table">
             <table>
               <thead>
                 <tr>
@@ -199,6 +194,7 @@ export function Pricing() {
               </tbody>
             </table>
           </div>
+          <p className="lp-cmp-note">* Au-delà de 1 000 invités : sur devis. Essentiel et Premium : prix pour un événement.</p>
         </div>
       </dialog>
     </section>

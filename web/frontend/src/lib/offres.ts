@@ -94,28 +94,28 @@ export const TOUTES = [GRATUIT, ...OFFRES_PARTICULIERS, ...OFFRES_PROS];
 export const MATRICE: { ligne: string; valeurs: (string | boolean)[] }[] = [
   {
     ligne: "Événements",
-    valeurs: ["1", "1 par achat", "1 par achat", "3 par mois", "Illimités"],
+    valeurs: ["1", "1", "1", "3 par mois", "Illimités"],
   },
   {
     ligne: "Invités par événement",
-    valeurs: ["50", "200", "500", "300", "1 000 (au-delà : sur devis)"],
+    valeurs: ["50", "200", "500", "300", "1 000 *"],
   },
   {
-    ligne: "Liste par Excel, lien d'inscription ou à la main",
+    ligne: "Import Excel, lien ou saisie",
     valeurs: [true, true, true, true, true],
   },
   {
     ligne: "Cartes",
     valeurs: [
-      "Modèles simples",
-      "IA, 2 à 3 versions",
+      "Modèles",
+      "IA, 2-3 versions",
       "IA, illimitées",
       "IA, illimitées",
       "IA, illimitées",
     ],
   },
   {
-    ligne: "Envoi automatique sur WhatsApp",
+    ligne: "Envoi WhatsApp automatique",
     valeurs: [true, true, true, true, true],
   },
   {
@@ -123,11 +123,11 @@ export const MATRICE: { ligne: string; valeurs: (string | boolean)[] }[] = [
     valeurs: ["1", "3", "Illimitées", "Illimitées", "Illimitées"],
   },
   {
-    ligne: "Scan des QR codes le jour J",
+    ligne: "Scan des QR codes",
     valeurs: [true, true, true, true, true],
   },
   {
-    ligne: "Statistiques de présence",
+    ligne: "Statistiques",
     valeurs: [false, false, true, true, true],
   },
   {
@@ -135,7 +135,7 @@ export const MATRICE: { ligne: string; valeurs: (string | boolean)[] }[] = [
     valeurs: [false, "Par message", "Prioritaire", "Par message", "Dédié"],
   },
   {
-    ligne: "Logo Here! sur les cartes",
+    ligne: "Logo Here! sur la carte",
     valeurs: ["Oui", "Non", "Non", "Non", "Votre marque"],
   },
   { ligne: "Plusieurs clients", valeurs: [false, false, false, false, true] },
