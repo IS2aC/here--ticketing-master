@@ -1,6 +1,7 @@
 # Here! — Offres, tarifs et limites par palier
 
 > Document de référence pour l'intégration sur le site (page Tarifs, logique de quotas et de permissions dans l'application).
+> Mise à jour du 05/12/2026 : invités par offre (25, 100, 200, 300, 500 et plus), logo Here! sur les cartes Gratuit, Essentiel et Premium, relance par appel à 100 FCFA par invité (section 6).
 > Devise : FCFA. Tous les prix sont des **propositions de lancement**, à ajuster après les premiers clients (voir section 9).
 
 ---
@@ -46,7 +47,7 @@ Positionnement : Here! **remplace les cartons d'invitation papier** (150 000 à 
 
 ### Gratuit — 0 FCFA
 - 1 événement
-- Jusqu'à **50 invités**
+- Jusqu'à **25 invités**
 - Quelques modèles de cartes simples (**sans IA**)
 - Envoi automatique des invitations
 - **1 relance** par message
@@ -55,7 +56,7 @@ Positionnement : Here! **remplace les cartons d'invitation papier** (150 000 à 
 
 ### Essentiel — 25 000 FCFA / événement
 - 1 événement
-- Jusqu'à **200 invités**
+- Jusqu'à **100 invités**
 - Cartes IA : **2 à 3 versions** générées
 - Envoi automatique des invitations
 - **3 relances** par message
@@ -64,7 +65,7 @@ Positionnement : Here! **remplace les cartons d'invitation papier** (150 000 à 
 
 ### Premium — 50 000 FCFA / événement
 - 1 événement
-- Jusqu'à **500 invités**
+- Jusqu'à **200 invités**
 - Cartes IA : **versions illimitées**
 - Envoi automatique des invitations
 - Relances par message **illimitées**
@@ -80,7 +81,7 @@ Positionnement : Here! **remplace les cartons d'invitation papier** (150 000 à 
 
 ### Pro — 100 000 FCFA / mois
 - **Événements illimités**
-- Jusqu'à **1 000 invités par événement** (au-delà : sur devis)
+- **500 invités et plus** par événement (au-delà de 500 : sur devis)
 - **Gestion de plusieurs clients** (multi-clients)
 - **Marque blanche** : la marque du professionnel remplace Here! sur les cartes
 - **Support dédié**
@@ -94,7 +95,7 @@ Positionnement : Here! **remplace les cartons d'invitation papier** (150 000 à 
 | Fonctionnalité | Gratuit | Essentiel | Premium | Pro Starter | Pro |
 |---|---|---|---|---|---|
 | Événements | 1 | 1 (par achat) | 1 (par achat) | 3 / mois | Illimités |
-| Invités max par événement | 50 | 200 | 500 | 300 | 1 000 (au-delà : sur devis) |
+| Invités max par événement | 25 | 100 | 200 | 300 | 500 et plus (au-delà de 500 : sur devis) |
 | Import Excel / lien / manuel | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cartes | Modèles simples | IA, 2–3 versions | IA, illimitées | IA, illimitées | IA, illimitées |
 | Envoi automatique | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -102,7 +103,7 @@ Positionnement : Here! **remplace les cartons d'invitation papier** (150 000 à 
 | Scan QR code jour J | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Statistiques de présence | ❌ | ❌ | ✅ | ✅ | ✅ |
 | Support | — | Par message | Prioritaire | Par message | Dédié |
-| Logo Here! sur les cartes | Oui | Non | Non | Non | Non (marque blanche) |
+| Logo Here! sur les cartes | Oui | Oui | Oui | Non | Non (marque blanche) |
 | Multi-clients | ❌ | ❌ | ❌ | ❌ | ✅ |
 | Réduction sur les options | ❌ | ❌ | -15 % | -15 % | -20 % |
 
@@ -110,7 +111,7 @@ Positionnement : Here! **remplace les cartons d'invitation papier** (150 000 à 
 
 ## 6. Options payantes (toutes offres)
 
-> **En pause (décision du 05/12/2026)** : ni affichées sur la landing ni proposées par l'assistant, pour le moment. Les réductions sur les options (-15 %, -20 %) sont retirées des offres affichées avec elles.
+> **Mise à jour du 05/12/2026** : seule la **relance par appel** est proposée, à **100 FCFA par invité appelé**, sur une relance, uniquement pour les invités qui n'ont pas répondu. Pas de pack, pas de réduction par offre. Les **agents sur place** restent en pause. Le tableau ci-dessous garde les propositions d'origine.
 
 | Option | Prix proposé | Détail |
 |--------|--------------|--------|

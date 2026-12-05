@@ -20,7 +20,7 @@ export const GRATUIT: Offre = {
   periode: "",
   pour: "Pour découvrir Here!",
   points: [
-    "Jusqu'à 50 invités",
+    "Jusqu'à 25 invités",
     "Modèles de cartes simples",
     "Envoi sur WhatsApp et 1 relance",
     "Scan des QR codes le jour J",
@@ -35,7 +35,7 @@ export const OFFRES_PARTICULIERS: Offre[] = [
     periode: "par événement",
     pour: "Anniversaires, baptêmes, petits événements",
     points: [
-      "Jusqu'à 200 invités",
+      "Jusqu'à 100 invités",
       "Cartes IA : 2 à 3 versions",
       "Envoi sur WhatsApp et 3 relances",
       "Support par message",
@@ -49,7 +49,7 @@ export const OFFRES_PARTICULIERS: Offre[] = [
     pour: "Mariages, dots, grands événements",
     enAvant: "Pour les mariages",
     points: [
-      "Jusqu'à 500 invités",
+      "Jusqu'à 200 invités",
       "Cartes IA et relances illimitées",
       "Statistiques de présence",
       "Support prioritaire",
@@ -79,8 +79,8 @@ export const OFFRES_PROS: Offre[] = [
     pour: "Wedding planners, organisateurs, agences",
     enAvant: "Pour les professionnels",
     points: [
-      "Événements illimités, 1 000 invités chacun",
-      "Plusieurs clients, votre marque sur les cartes",
+      "Événements illimités, 500 invités et plus",
+      "Un espace par client, votre marque sur les cartes",
       "Tout Premium",
       "Support dédié",
     ],
@@ -98,7 +98,7 @@ export const MATRICE: { ligne: string; valeurs: (string | boolean)[] }[] = [
   },
   {
     ligne: "Invités par événement",
-    valeurs: ["50", "200", "500", "300", "1 000 *"],
+    valeurs: ["25", "100", "200", "300", "500+\u00a0*"],
   },
   {
     ligne: "Import Excel, lien ou saisie",
@@ -136,10 +136,21 @@ export const MATRICE: { ligne: string; valeurs: (string | boolean)[] }[] = [
   },
   {
     ligne: "Logo Here! sur la carte",
-    valeurs: ["Oui", "Non", "Non", "Non", "Votre marque"],
+    valeurs: ["Oui", "Oui", "Oui", "Non", "Votre marque"],
   },
-  { ligne: "Plusieurs clients", valeurs: [false, false, false, false, true] },
+  {
+    ligne: "Un espace par client",
+    valeurs: [false, false, false, false, true],
+  },
 ];
+
+/** Option, avec n'importe quelle offre : l'équipe Here! appelle, lors d'une relance, les invités qui n'ont pas répondu. */
+export const APPELS = {
+  nom: "Relance par appel",
+  prixParInvite: 100,
+  detail:
+    "sur une relance, l'équipe Here! appelle seulement les invités sans réponse.",
+};
 
 export function fcfa(n: number) {
   return `${new Intl.NumberFormat("fr-FR").format(n).replace(/ /g, " ")} FCFA`;
