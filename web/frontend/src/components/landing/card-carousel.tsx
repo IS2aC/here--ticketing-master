@@ -6,11 +6,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export interface CarouselCard {
   readonly src: string;
   readonly event: string;
-  readonly idea: string;
+  /** Carte créée par l'IA : la phrase de l'organisateur. Sinon, une note sur le modèle utilisé. */
+  readonly idea?: string;
+  readonly note?: string;
   readonly alt: string;
 }
 
-/** Carrousel des cartes créées par l'IA de Here! : défilement natif (doigt, molette, clavier) et deux flèches. */
+/** Carrousel des cartes créées avec Here! (IA ou modèles) : défilement natif (doigt, molette, clavier) et deux flèches. */
 export function CardCarousel({ cards }: { cards: readonly CarouselCard[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -35,14 +37,14 @@ export function CardCarousel({ cards }: { cards: readonly CarouselCard[] }) {
   };
 
   return (
-    <div className="lp-carousel" aria-roledescription="carrousel" aria-label="Cartes créées avec l'IA de Here!">
+    <div className="lp-carousel" aria-roledescription="carrousel" aria-label="Cartes créées avec Here!">
       <div className="lp-carousel-track" ref={track} onScroll={update} tabIndex={0}>
         {cards.map((card, i) => (
           <figure key={card.src} className="lp-carousel-item" aria-roledescription="diapositive" aria-label={`${i + 1} sur ${cards.length} : ${card.event}`}>
             <Image src={card.src} alt={card.alt} width={720} height={900} sizes="(max-width: 767px) 82vw, 380px" />
             <figcaption>
               <strong>{card.event}</strong>
-              <span>« {card.idea} »</span>
+              <span>{card.idea ? `« ${card.idea} »` : card.note}</span>
             </figcaption>
           </figure>
         ))}
