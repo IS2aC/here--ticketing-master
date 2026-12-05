@@ -424,10 +424,6 @@ h2 .lp-hl, h3 .lp-hl {
 .lp-footer-inner { padding: 80px 40px 32px; }
 .lp-footer-top { display: flex; justify-content: space-between; gap: 40px; }
 .lp-footer-top p { margin-top: 24px; max-width: 420px; color: rgba(255, 255, 255, .72); line-height: 1.625; }
-.lp-footer-contact { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.lp-footer-top .lp-footer-label { margin-top: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--lp-red-bright); }
-.lp-footer-contact a { color: rgba(255, 255, 255, .72); transition: color .15s; }
-.lp-footer-contact a:hover { color: #fff; }
 .lp-footer-links { display: grid; grid-template-columns: auto auto; column-gap: 56px; align-content: start; }
 .lp-footer-links a { display: flex; align-items: center; height: 44px; color: rgba(255, 255, 255, .72); white-space: nowrap; transition: color .15s; }
 .lp-footer-links a:hover { color: #fff; }

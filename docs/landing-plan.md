@@ -78,7 +78,7 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 ### Lot 3 : FAQ, contact, footer, pages légales (en partie fait le 05/12)
 
 - [x] **FAQ** (05/12) : 12 questions dans `src/components/landing/faq.ts`. Décision du 05/12 : pas de section sur la page, ce sont les questions proposées par la bulle « Une question ? », avec leur réponse toute prête ; l'assistant du support a les mêmes connaissances (`web/api/app/assistant/visiteur.md`), à tenir à jour ensemble. Pas de données structurées FAQPage (le contenu n'est plus visible sur la page).
-- [ ] **Contact visible** : la bulle « Une question ? » s'ouvre depuis la FAQ et le pied de page (fait le 05/12). Restent le numéro WhatsApp et l'e-mail : à renseigner dans `SUPPORT_WHATSAPP` et `SUPPORT_EMAIL` (`src/lib/site.ts`), ils s'affichent alors dans le pied de page.
+- [ ] **Contact visible** : la colonne « Une question ? » du pied de page a été retirée le 05/12 (la bulle reste en bas à droite). Numéro WhatsApp et e-mail de support : emplacement à décider quand ils seront fournis.
 - [ ] **Footer** : « © 2026 Here! » et lien vers la FAQ faits le 05/12. Restent les liens mentions légales, confidentialité, CGU, avec les pages.
 - [ ] **Pages légales** : politique de confidentialité, CGU, mentions légales, consentement, traitement et conservation des données des invités. Idéalement relues par un juriste ; elles comptent aussi pour l'ouverture. En attente des informations sur l'éditeur (société, forme, adresse, RCCM).
 

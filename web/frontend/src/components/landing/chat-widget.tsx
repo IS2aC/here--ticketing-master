@@ -26,30 +26,12 @@ const PRESET = new Map(FAQ.map(({ q, a }) => [normalize(q), a]));
 
 type Msg = { me: boolean; t: string; ai?: boolean };
 
-const OPEN_CHAT = "here:ouvrir-questions";
-
-/** Bouton qui ouvre la bulle « Une question ? ». */
-export function OpenChatButton({ className, children }: { className?: string; children: React.ReactNode }) {
-  return (
-    <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_CHAT))}>
-      {children}
-    </button>
-  );
-}
-
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [pending, startTransition] = useTransition();
   const body = useRef<HTMLDivElement>(null);
-
-  // D'autres boutons de la page (FAQ, pied de page) ouvrent la bulle avec l'événement OPEN_CHAT.
-  useEffect(() => {
-    const show = () => setOpen(true);
-    window.addEventListener(OPEN_CHAT, show);
-    return () => window.removeEventListener(OPEN_CHAT, show);
-  }, []);
 
   // Descend au dernier message ; à l'ouverture, la liste des questions reste affichée depuis le haut.
   useEffect(() => {
