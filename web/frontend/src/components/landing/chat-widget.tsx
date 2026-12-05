@@ -3,19 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
 import { askVisitorAssistant, type VisitorMessage } from "./actions";
+import { FAQ } from "./faq";
 
-// Questions fréquentes, avec des réponses écrites d'avance. Toute autre question part à l'assistant du support.
-const ANSWERS: Record<string, string> = {
-  "Mes invités doivent-ils installer une application ?":
-    "Non. Chaque invité reçoit sa carte sur WhatsApp et répond sur une page web, depuis son téléphone. Rien à installer, rien à créer.",
-  "Comment importer ma liste d'invités ?":
-    "Avec un fichier Excel ou CSV : le nom, le numéro WhatsApp et, si vous le souhaitez, la table et le nombre de personnes. Here! vous signale les numéros à vérifier avant l'envoi.",
-  "Qui voit les réponses de mes invités ?":
-    "Vous seul, depuis votre tableau de bord. Dans les listes, les numéros de téléphone sont masqués.",
-  "Comment se passe l'accueil le jour J ?":
-    "Chaque carte porte un QR code personnel. Vos agents le scannent à l'entrée avec un téléphone : Here! indique tout de suite si l'invité est attendu et combien de personnes entrent.",
-};
-
+// Questions fréquentes (faq.ts) : proposées dans la bulle, avec des réponses écrites d'avance.
+// Toute autre question part à l'assistant du support, qui a les mêmes connaissances (web/api/app/assistant/visiteur.md).
 // Assistant absent ou indisponible.
 const FALLBACK =
   "Je n'ai pas de réponse toute prête à cette question. Créez votre compte : depuis votre tableau de bord, « Une question ? » vous met en relation avec l'équipe Here!.";
@@ -31,7 +22,7 @@ const normalize = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-const PRESET = new Map(Object.entries(ANSWERS).map(([q, a]) => [normalize(q), a]));
+const PRESET = new Map(FAQ.map(({ q, a }) => [normalize(q), a]));
 
 type Msg = { me: boolean; t: string; ai?: boolean };
 
@@ -60,8 +51,9 @@ export function ChatWidget() {
     return () => window.removeEventListener(OPEN_CHAT, show);
   }, []);
 
+  // Descend au dernier message ; à l'ouverture, la liste des questions reste affichée depuis le haut.
   useEffect(() => {
-    if (body.current) body.current.scrollTop = body.current.scrollHeight;
+    if (body.current && (msgs.length || pending)) body.current.scrollTop = body.current.scrollHeight;
   }, [msgs, pending]);
 
   const ask = (raw: string) => {
@@ -98,7 +90,7 @@ export function ChatWidget() {
           <div className="lp-msg">Bonjour ! Que souhaitez-vous savoir sur Here! ?</div>
           {msgs.length === 0 && (
             <div className="lp-chat-suggest">
-              {Object.keys(ANSWERS).map((question) => (
+              {FAQ.map(({ q: question }) => (
                 <button key={question} type="button" onClick={() => ask(question)}>
                   {question}
                 </button>
