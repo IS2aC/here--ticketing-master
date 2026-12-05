@@ -3,9 +3,21 @@
 import { useActionState } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui";
+import { upgradesFor, type PlanId } from "@/lib/offres";
+import { UpgradeButtons } from "../../../../../upgrade";
 import type { ImportFormState } from "../actions";
 
-export function ConfirmButton({ action, count }: { action: (state: ImportFormState) => Promise<ImportFormState>; count: number }) {
+export function ConfirmButton({
+  action,
+  count,
+  eventId,
+  plan,
+}: {
+  action: (state: ImportFormState) => Promise<ImportFormState>;
+  count: number;
+  eventId: string;
+  plan: PlanId;
+}) {
   const [state, formAction, pending] = useActionState(action, {});
   return (
     <form action={formAction} className="grid justify-items-end gap-2">
@@ -18,6 +30,7 @@ export function ConfirmButton({ action, count }: { action: (state: ImportFormSta
           {state.message}
         </p>
       ) : null}
+      {state.limit ? <UpgradeButtons plans={upgradesFor(plan)} eventId={eventId} className="justify-items-end" /> : null}
     </form>
   );
 }

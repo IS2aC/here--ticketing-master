@@ -15,6 +15,7 @@ import { maskPhone } from "@/lib/phone";
 import { sendInvitations } from "./relances/actions";
 import { setTrackEntries } from "../actions";
 import { SendButton } from "./relances/controls";
+import { PlanCard } from "./plan-card";
 
 export const metadata: Metadata = { title: "Événement · Here!" };
 
@@ -184,6 +185,7 @@ async function EventView({
               </ul>
             </div>
           </aside>
+          <PlanCard event={event} />
           <EntriesCard eventId={event.id} enabled={event.track_entries} />
         </div>
       </div>

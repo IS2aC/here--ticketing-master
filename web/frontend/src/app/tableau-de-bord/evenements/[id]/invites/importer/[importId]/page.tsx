@@ -156,7 +156,7 @@ async function Review({ params }: { params: Promise<{ id: string; importId: stri
           </div>
 
           <div className="flex justify-end border-t border-border pt-5">
-            <ConfirmButton action={confirmImport.bind(null, id, importId)} count={summary.to_import} />
+            <ConfirmButton action={confirmImport.bind(null, id, importId)} count={summary.to_import} eventId={event.id} plan={event.plan} />
           </div>
         </section>
 

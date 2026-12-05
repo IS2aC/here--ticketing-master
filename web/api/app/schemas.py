@@ -216,6 +216,34 @@ class EventSummary(BaseModel):
     months: list[MonthCount]
 
 
+class PlanUsage(BaseModel):
+    """Ce que l'offre de l'événement permet, et ce qui est déjà consommé (app/plans.py)."""
+
+    name: str  # nom affiché de l'offre
+    guests: int  # invités comptés : la liste, plus ceux retirés après l'envoi de leur invitation
+    guest_limit: int
+    ai_generations: int
+    ai_limit: int | None  # None : cartes IA illimitées
+    reminder_dates_limit: int
+
+
+class NextPlanOut(BaseModel):
+    """Offre que prendra le prochain événement créé, ou pourquoi la création est bloquée."""
+
+    plan: EventPlan | None
+    source: Literal["subscription", "credit", "free"] | None
+    message: str | None = None  # création bloquée
+    credits: dict[str, int]  # événements achetés encore disponibles, par offre
+    subscription_until: datetime | None = None
+
+
+class UpgradeRequestIn(BaseModel):
+    plan: EventPlan
+    event_id: uuid.UUID | None = (
+        None  # passer cet événement à l'offre ; sans : acheter un événement ou s'abonner
+    )
+
+
 class EventOut(BaseModel):
     id: uuid.UUID
     title: str
@@ -233,6 +261,7 @@ class EventOut(BaseModel):
     rsvp_deadline: datetime | None
     track_entries: bool
     plan: EventPlan
+    usage: PlanUsage
     categories: list[CategoryOut]
     stats: EventStats
     created_at: datetime

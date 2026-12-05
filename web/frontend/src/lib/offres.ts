@@ -155,3 +155,18 @@ export const APPELS = {
 export function fcfa(n: number) {
   return `${new Intl.NumberFormat("fr-FR").format(n).replace(/ /g, " ")} FCFA`;
 }
+
+/** Offre d'un événement côté API (events.plan, app/plans.py). */
+export type PlanId = "gratuit" | "essentiel" | "premium" | "pro_starter" | "pro";
+
+/** L'offre de la landing qui correspond à une offre de l'API (même contenu, identifiant écrit autrement). */
+export function offreDe(plan: PlanId): Offre {
+  return TOUTES.find((o) => o.id === plan.replace("_", "-"))!;
+}
+
+/** Offres qui lèvent les limites d'un événement, de la plus proche à la plus large. */
+export function upgradesFor(plan: PlanId): PlanId[] {
+  if (plan === "gratuit") return ["essentiel", "premium"];
+  if (plan === "essentiel") return ["premium"];
+  return [];
+}

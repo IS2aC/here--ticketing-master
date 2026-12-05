@@ -10,6 +10,7 @@ from app.auth import CurrentAuth, DbSession
 from app.models import (
     Checkin,
     Event,
+    EventCredit,
     EventPlan,
     Guest,
     GuestCategory,
@@ -17,7 +18,13 @@ from app.models import (
     RsvpStatus,
     User,
 )
-from app.plans import NoPlanAvailable, choose_plan, count_subscription_event
+from app.plans import (
+    NoPlanAvailable,
+    active_subscription,
+    choose_plan,
+    count_subscription_event,
+    usage,
+)
 from app.schemas import (
     CategoryOut,
     EventCreate,
@@ -26,6 +33,7 @@ from app.schemas import (
     EventSummary,
     EventUpdate,
     MonthCount,
+    NextPlanOut,
 )
 
 router = APIRouter(prefix="/events", tags=["événements"])
@@ -126,6 +134,7 @@ async def _to_out(db: AsyncSession, events: list[Event]) -> list[EventOut]:
                 **{c: getattr(e, c) for c in EventOut.model_fields if hasattr(e, c)},
                 "categories": by_event[e.id],
                 "stats": stats[e.id],
+                "usage": usage(e, stats[e.id].guests),
             }
         )
         for e in events
@@ -175,6 +184,47 @@ async def events_summary(auth: CurrentAuth, db: DbSession) -> EventSummary:
     )
 
 
+PLAN_REQUIRED = (
+    "Votre événement gratuit est déjà utilisé. Pour créer un nouvel événement, "
+    "choisissez l'offre Essentiel ou Premium : l'équipe Here! l'active dès réception du paiement."
+)
+
+
+@router.get("/next-plan")
+async def next_plan(auth: CurrentAuth, db: DbSession) -> NextPlanOut:
+    """Offre que prendra le prochain événement (page « Nouvel événement »), sans rien consommer."""
+    user = auth.user
+    now = datetime.now(UTC)
+    credits = dict(
+        (
+            await db.execute(
+                select(EventCredit.plan, func.count())
+                .where(EventCredit.user_id == user.id, EventCredit.used_at.is_(None))
+                .group_by(EventCredit.plan)
+            )
+        ).all()
+    )
+    subscription = active_subscription(user, now)
+    out = {
+        "credits": {str(plan): count for plan, count in credits.items()},
+        "subscription_until": user.subscription_until if subscription else None,
+    }
+    try:
+        plan, credit = await choose_plan(db, user, now)
+    except NoPlanAvailable as refused:
+        return NextPlanOut(
+            plan=None, source=None, message=str(refused) or PLAN_REQUIRED, **out
+        )
+    finally:
+        await (
+            db.rollback()
+        )  # choose_plan a pu verrouiller un crédit : rien n'est consommé ici
+    source = (
+        "credit" if credit else "free" if plan == EventPlan.gratuit else "subscription"
+    )
+    return NextPlanOut(plan=plan, source=source, **out)
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_event(body: EventCreate, auth: CurrentAuth, db: DbSession) -> EventOut:
     _future(body.starts_at)
@@ -192,9 +242,7 @@ async def create_event(body: EventCreate, auth: CurrentAuth, db: DbSession) -> E
             status.HTTP_409_CONFLICT,
             detail={
                 "code": "plan_required",
-                "message": str(refused)
-                or "Votre événement gratuit est déjà utilisé. Pour créer un nouvel événement, "
-                "choisissez l'offre Essentiel ou Premium : l'équipe Here! l'active dès réception du paiement.",
+                "message": str(refused) or PLAN_REQUIRED,
             },
         ) from None
     event = Event(user_id=user.id, plan=plan, **body.model_dump(exclude={"categories"}))

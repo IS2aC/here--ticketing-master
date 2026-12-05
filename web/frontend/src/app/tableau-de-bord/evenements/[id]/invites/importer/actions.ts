@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { getSessionToken } from "@/lib/session";
 
-export type ImportFormState = { message?: string };
+export type ImportFormState = { message?: string; limit?: boolean }; // limit : plafond d'invités de l'offre atteint
 
 const UNAVAILABLE = "Le service est momentanément indisponible. Votre liste n'a pas été modifiée.";
 
@@ -48,8 +48,8 @@ export async function confirmImport(eventId: string, importId: string): Promise<
   }
   if (response.status === 401) redirect("/connexion");
   if (response.status === 409) {
-    const { detail } = (await response.json()) as { detail: { message: string } };
-    return { message: detail.message };
+    const { detail } = (await response.json()) as { detail: { message: string; code?: string } };
+    return { message: detail.message, limit: detail.code === "guest_limit" };
   }
   if (!response.ok) return { message: UNAVAILABLE };
   const { imported_rows } = (await response.json()) as { imported_rows: number };

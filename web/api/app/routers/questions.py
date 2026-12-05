@@ -13,18 +13,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import assistant
 from app.auth import CurrentAuth, DbSession, StaffAuth, client_ip
 from app.models import (
+    EventPlan,
     SupportAuthor,
     SupportConversation,
     SupportMessage,
     SupportStatus,
     User,
 )
+from app.plans import LIMITS
+from app.routers.events import owned_event
 from app.schemas import (
     SupportBody,
     SupportConversationOut,
     SupportMessageOut,
     SupportThread,
     SupportThreadPage,
+    UpgradeRequestIn,
     VisitorAnswer,
     VisitorQuestion,
 )
@@ -236,6 +240,48 @@ async def hand_over(auth: CurrentAuth, db: DbSession) -> SupportConversationOut:
         conv.status = SupportStatus.waiting
         await db.commit()
         await db.refresh(conv)
+    return await _out(db, conv)
+
+
+UPGRADE_HANDED_OVER = (
+    "Votre demande est transmise à l'équipe Here!. Nous vous envoyons ici les informations "
+    "de paiement Mobile Money, puis nous activons l'offre dès réception."
+)
+
+
+@router.post("/support/upgrade")
+async def request_upgrade(
+    body: UpgradeRequestIn, auth: CurrentAuth, db: DbSession
+) -> SupportConversationOut:
+    """« Passer à… » ou « Acheter un événement » : demande toute rédigée, transmise directement à l'équipe,
+    qui encaisse puis active l'offre dans le portail admin (docs/plan-offres-app.md)."""
+    if body.plan == EventPlan.gratuit:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"message": "Choisissez une offre payante."},
+        )
+    name = LIMITS[body.plan].name
+    if body.event_id:
+        event = await owned_event(db, body.event_id, auth.user.id)
+        text = (
+            f"Je souhaite passer mon événement « {event.title} » "
+            f"(offre {LIMITS[event.plan].name}) à l'offre {name}."
+        )
+    elif body.plan in (EventPlan.pro_starter, EventPlan.pro):
+        text = f"Je souhaite m'abonner à l'offre {name}."
+    else:
+        text = f"Je souhaite acheter un événement {name}."
+    conv = await _current(db, auth.user.id)
+    if conv is None:
+        conv = SupportConversation(user_id=auth.user.id, status=SupportStatus.waiting)
+        db.add(conv)
+        await db.flush()
+    _add(db, conv, SupportAuthor.organizer, text)
+    await db.commit()  # deux transactions : la réponse est datée après la demande (ordre d'affichage)
+    _add(db, conv, SupportAuthor.assistant, UPGRADE_HANDED_OVER)
+    conv.status = SupportStatus.waiting
+    await db.commit()
+    await db.refresh(conv)
     return await _out(db, conv)
 
 
