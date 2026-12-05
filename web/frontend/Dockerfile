@@ -8,6 +8,9 @@ RUN npm ci
 FROM node:22-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# Adresse publique du site, figée au build : URL canoniques, sitemap, robots, image de partage (src/lib/site.ts).
+ARG PUBLIC_APP_URL=http://localhost:3000
+ENV PUBLIC_APP_URL=$PUBLIC_APP_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

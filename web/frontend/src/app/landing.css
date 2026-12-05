@@ -254,7 +254,7 @@ html.lenis, html.lenis body { height: auto; }
 .lp-ticks.read { color: #0B6E99; }
 .lp-wa-done { align-self: center; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px; background: var(--color-green); color: #fff; font-size: 11px; font-weight: 600; margin-top: 4px; }
 .lp-wa-input { display: flex; align-items: center; gap: 8px; padding: 8px 10px 18px; }
-.lp-wa-input span { flex: 1; height: 34px; border-radius: 9999px; background: #fff; display: flex; align-items: center; padding: 0 14px; color: var(--color-gray-500); font-size: 12px; }
+.lp-wa-input span { flex: 1; height: 34px; border-radius: 9999px; background: #fff; display: flex; align-items: center; padding: 0 14px; color: var(--color-gray-600); font-size: 12px; }
 .lp-wa-input i { width: 34px; height: 34px; border-radius: 50%; background: var(--lp-ink); }
 .lp-float {
   position: absolute; z-index: 2; width: 156px; padding: 10px 14px; border-radius: 14px; background: #fff; color: var(--lp-ink); font-size: 12.5px; line-height: 1.35;
@@ -300,7 +300,7 @@ html.lenis, html.lenis body { height: auto; }
 .lp-path-grid text { fill: rgba(255, 255, 255, .4); font: 500 12px var(--font-data); }
 .lp-path-mark line { stroke: rgba(255, 255, 255, .22); stroke-width: 1; stroke-dasharray: 4 6; transition: stroke .15s; }
 .lp-path-mark text { fill: rgba(255, 255, 255, .7); font: 600 14px var(--font-heading); transition: fill .15s; }
-.lp-path-mark text.tick { fill: rgba(255, 255, 255, .45); font: 500 12px var(--font-mono); }
+.lp-path-mark text.tick { fill: rgba(255, 255, 255, .6); font: 500 12px var(--font-mono); }
 .lp-path-mark.on line { stroke: var(--lp-red-bright); stroke-dasharray: none; }
 .lp-path-mark.on text { fill: #fff; }
 .lp-path-line { fill: none; stroke: var(--lp-red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s cubic-bezier(.4, 0, .2, 1); }
@@ -327,7 +327,7 @@ html.lenis, html.lenis body { height: auto; }
 .lp-path-tip-title { font-family: var(--font-heading); font-weight: 700; font-size: 18px; line-height: 1.25; margin-top: 10px; }
 .lp-path-tip-text { font-size: 14px; line-height: 1.55; color: var(--lp-muted); margin-top: 6px; }
 .lp-path-tip-stat { display: inline-flex; margin-top: 12px; padding: 4px 10px; border-radius: 9999px; background: var(--lp-bg); font-family: var(--font-data); font-size: 13px; font-weight: 600; }
-.lp-path-hint { margin-top: 12px; text-align: center; font-family: var(--font-mono); font-size: 12px; color: rgba(255, 255, 255, .45); min-height: 18px; }
+.lp-path-hint { margin-top: 12px; text-align: center; font-family: var(--font-mono); font-size: 12px; color: rgba(255, 255, 255, .6); min-height: 18px; }
 
 /* ===== Événements ===== */
 .lp-events { padding: 144px 32px 96px; }
@@ -554,7 +554,8 @@ html.lenis, html.lenis body { height: auto; }
   .lp-float.on, .lp-typing i, .lp-wa-feed > .on,
   .lp-wordmark p { transition: none; }
   .lp-carousel-item img, .lp-carousel-nav button { transition: none; }
-  .lp-tm-track { animation: none; }
+  .lp-tm-track, .lp-mq-track, .lp-float.on, .lp-typing i, .lp-wa-feed > .on,
+  .lp-hero-card h1 .ch, .lp-example-head .live::before { animation: none; }
   .lp-tm-viewport { overflow-x: auto; mask-image: none; }
   .lp-tm-copy, .lp-tm-rep { display: none; }
 }

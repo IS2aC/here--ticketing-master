@@ -108,7 +108,11 @@ services:
         condition: service_completed_successfully
 
   here-frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      # Figée dans les pages publiques (URL canoniques, sitemap) : reconstruire après un changement de domaine.
+      args:
+        PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:3000}
     restart: unless-stopped
     environment:
       API_URL: http://here-api:8000
@@ -116,6 +120,8 @@ services:
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:3000}
       # Connexion avec Google : bouton affiché si l'identifiant est renseigné (le secret reste à l'API).
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      # Mesure d'audience : script Umami chargé seulement si l'identifiant du site est renseigné.
+      UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
       <<: *card-ai
     expose:
       - "3000"
@@ -151,5 +157,43 @@ services:
       here-api:
         condition: service_healthy
 
+  # Mesure d'audience (Umami, auto-hébergé, sans cookie) : sa propre base, à part de celle de Here!.
+  # Le script et la collecte passent par le frontend (/u/script.js, /u/api/send, voir next.config.ts) ;
+  # here-umami n'a besoin d'un domaine Dokploy que pour ouvrir le tableau de bord des statistiques.
+  # Premier accès : admin / umami, mot de passe à changer tout de suite.
+  here-umami:
+    image: ghcr.io/umami-software/umami:latest
+    restart: unless-stopped
+    init: true
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?UMAMI_DB_PASSWORD est obligatoire}@here-umami-db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:?UMAMI_APP_SECRET est obligatoire (openssl rand -hex 32)}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/api/heartbeat || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      here-umami-db:
+        condition: service_healthy
+
+  here-umami-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?UMAMI_DB_PASSWORD est obligatoire}
+    volumes:
+      - umami-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   db-data:
+  umami-db-data:

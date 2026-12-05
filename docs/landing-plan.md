@@ -82,15 +82,15 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 - [ ] **Footer** : « © 2026 Here! » (aujourd'hui sans année), mentions légales, confidentialité, CGU.
 - [ ] **Pages légales** : politique de confidentialité, CGU, mentions légales, consentement, traitement et conservation des données des invités. Idéalement relues par un juriste ; elles comptent aussi pour l'ouverture.
 
-### Lot 4 : technique (aucune dépendance de contenu)
+### Lot 4 : technique (en partie fait le 05/12)
 
-- [ ] `robots.txt`, `sitemap.xml`, URL canoniques (aucun aujourd'hui).
-- [ ] Open Graph et image de partage (aperçu des liens sur WhatsApp et Facebook) : aujourd'hui seulement titre et description.
-- [ ] Données structurées (Organization, FAQPage quand la FAQ existe).
-- [ ] Images WebP ou AVIF et chargement différé partout (fait pour la vitrine des billets) ; Core Web Vitals mesurés ; JavaScript inutile retiré.
-- [ ] Mesure d'audience respectueuse de la vie privée : clics sur les boutons, inscriptions, créations d'événements, sources (paramètres UTM pour la campagne Facebook).
+- [x] `robots.txt` (pages privées et à jeton exclues), `sitemap.xml` (accueil, inscription, connexion, apporteurs d'affaires), URL canoniques. L'adresse vient de `PUBLIC_APP_URL`, **figée au build** (argument du Dockerfile) : reconstruire le frontend après un changement de domaine.
+- [x] Open Graph et image de partage : `src/app/opengraph-image.jpg` (1200 × 630, 108 Ko, sous la limite de 300 Ko de WhatsApp), signature et deux billets générés ; à refaire avec `node scripts/og-image.mjs` si la vitrine change.
+- [x] Données structurées Organization et WebSite. FAQPage reste à ajouter avec la FAQ (lot 3).
+- [ ] Images WebP ou AVIF et chargement différé partout : fait (toutes les images de la landing passent par `next/image`). Restent : Core Web Vitals mesurés sur le site déployé, JavaScript inutile retiré.
+- [x] Mesure d'audience respectueuse de la vie privée (05/12) : Umami auto-hébergé dans le docker-compose, sans cookie ; clics sur les boutons « Créer… », inscriptions, créations d'événements, sources UTM. Mise en service et réglages dans `web/README.md` (« Mesure d'audience »).
 - [ ] Google Search Console ; nom de domaine commercial dédié (aujourd'hui `web-here-ticketing.labis2ac.com`).
-- [ ] Respect du mouvement réduit et des contrastes sur toute la page ; bouton fixe sur mobile si utile.
+- [ ] Mouvement réduit : fait (titre lettre à lettre, bandeau défilant, téléphone WhatsApp, cartes flottantes, point « en direct » s'arrêtent). Contrastes : aide et graduations du parcours remontées au-dessus de 4,5:1. Reste : bouton fixe sur mobile, à décider.
 
 ### Lot 5 : démonstration sans inscription
 

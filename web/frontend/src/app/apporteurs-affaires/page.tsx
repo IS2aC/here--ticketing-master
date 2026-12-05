@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
+import { Analytics } from "@/components/analytics/analytics";
 import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Apporteurs d'affaires · Here!",
   description: "Le programme apporteurs d'affaires de Here! arrive bientôt.",
+  alternates: { canonical: "/apporteurs-affaires" },
 };
 
 export default function ApporteursAffaires() {
@@ -32,6 +35,9 @@ export default function ApporteursAffaires() {
           Revenir à l&apos;accueil
         </Link>
       </div>
+      <Suspense fallback={null}>
+        <Analytics />
+      </Suspense>
     </main>
   );
 }

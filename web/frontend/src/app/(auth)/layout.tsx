@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Analytics } from "@/components/analytics/analytics";
 import { HeroPanel } from "@/components/auth/hero-panel";
 
 // Écrans d'accès (connexion, inscription, mot de passe oublié) : formulaire à gauche (42 %),
@@ -16,6 +18,9 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </div>
       </main>
       <HeroPanel />
+      <Suspense fallback={null}>
+        <Analytics />
+      </Suspense>
     </div>
   );
 }

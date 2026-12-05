@@ -48,6 +48,22 @@ cd frontend && npm install && API_URL=http://localhost:8000 npm run dev
 3. Onglet **Domains** : `here-frontend` sur le port 3000, `here-api` sur le port 8000 (domaine distinct, utilisé aussi par l'app mobile).
 4. Déployer. Les migrations s'appliquent automatiquement avant le démarrage de l'API.
 
+## Mesure d'audience (Umami)
+
+Umami, auto-hébergé dans la même pile (`here-umami` et sa base `here-umami-db`) : sans cookie, donc sans bandeau de consentement. Le site sert le script et relaie la collecte lui-même (`/u/script.js`, `/u/api/send`, voir `next.config.ts`) : aucun domaine tiers, que les bloqueurs de publicité écarteraient.
+
+1. Environment : `UMAMI_DB_PASSWORD` et `UMAMI_APP_SECRET` (`openssl rand -hex 32`), obligatoires.
+2. Domains : un domaine pour `here-umami` sur le port 3000 (ex. `stats.here.example.com`), seulement pour ouvrir le tableau de bord.
+3. Premier accès : `admin` / `umami`, **mot de passe à changer tout de suite**. Ajouter le site (Paramètres › Sites web, domaine du frontend) et copier son identifiant dans `UMAMI_WEBSITE_ID`, puis redémarrer `here-frontend` (pas besoin de reconstruire).
+
+Ce qui est mesuré :
+- pages vues de la landing, des écrans de connexion, d'inscription et d'apporteurs d'affaires, et du tableau de bord. **Jamais** les pages à jeton (`/i/`, `/scan/`, `/rejoindre/`) ni le portail admin : le script n'y est pas chargé ;
+- sources : les paramètres UTM des liens (ex. `?utm_source=facebook&utm_campaign=lancement`), lus par Umami ;
+- clics sur les boutons « Créer… » (`data-umami-event` : `cta-header`, `cta-menu-mobile`, `cta-hero`, `cta-hero-parcours`) ;
+- conversions `inscription` (formulaire ou Google) et `evenement-cree`, notées par le serveur dans un cookie de 2 minutes puis envoyées par la page suivante (`lib/analytics.ts`, `components/analytics/track-signal.tsx`).
+
+Les navigateurs réglés sur « Ne pas me suivre » ne sont pas comptés.
+
 ## Sécurité de la connexion
 
 - **Tentatives limitées** : 5 échecs sur un même compte, ou 20 depuis une même adresse IP, en 15 minutes : suspension de 15 minutes (« Trop de tentatives. Réessayez dans … minutes. »). Pour lever une suspension à la main (base de données) : `DELETE FROM login_attempts WHERE identifier = '+2250700000000';`.

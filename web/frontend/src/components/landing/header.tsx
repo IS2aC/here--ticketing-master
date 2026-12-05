@@ -64,7 +64,7 @@ export function LandingHeader() {
             <Link className="lp-nav-login" href="/connexion">
               Se connecter
             </Link>
-            <a className="lp-btn lp-btn--ink lp-btn--arrow lp-cta-start" href="#compte">
+            <a className="lp-btn lp-btn--ink lp-btn--arrow lp-cta-start" href="#compte" data-umami-event="cta-header">
               Créer mon compte
               <span className="lp-arrow-dot">
                 <Icon name="fleche-droite" width={18} height={18} />
@@ -101,7 +101,7 @@ export function LandingHeader() {
           <Link className="lp-btn lp-btn--ghost" href="/connexion" onClick={close}>
             Se connecter
           </Link>
-          <a className="lp-btn lp-btn--red lp-btn--arrow" href="#compte" onClick={close}>
+          <a className="lp-btn lp-btn--red lp-btn--arrow" href="#compte" onClick={close} data-umami-event="cta-menu-mobile">
             Créer mon compte
             <span className="lp-arrow-dot">
               <Icon name="fleche-droite" width={18} height={18} />

@@ -8,6 +8,15 @@ const nextConfig: NextConfig = {
   // Polices lues à l'exécution pour dessiner les cartes d'invitation (src/lib/card/fonts.ts), et skills de
   // génération des cartes (src/lib/card/skills.ts).
   outputFileTracingIncludes: { "/**": ["./src/styles/brand/fonts/*.ttf", "./src/lib/card/skills/*.md", "./src/creative-engine/server/studio/skills/content/**/*.md"] },
+  // Mesure d'audience : le script et la collecte d'Umami passent par le site lui-même (même domaine, pas de
+  // domaine tiers que les bloqueurs écartent). here-umami est le service du docker-compose.
+  async rewrites() {
+    const umami = process.env.UMAMI_INTERNAL_URL ?? "http://here-umami:3000";
+    return [
+      { source: "/u/script.js", destination: `${umami}/script.js` },
+      { source: "/u/api/send", destination: `${umami}/api/send` },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

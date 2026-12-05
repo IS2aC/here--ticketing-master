@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { trackOnNextPage } from "@/lib/analytics";
 import { apiFetch } from "@/lib/api";
 import { EVENT_UTC_OFFSET } from "@/lib/event-types";
 import { getSessionToken } from "@/lib/session";
@@ -106,6 +107,7 @@ async function save(method: "POST" | "PATCH", path: string, formData: FormData):
 export async function createEvent(_: EventFormState, formData: FormData): Promise<EventFormState> {
   const result = await save("POST", "/v1/events", formData);
   if (typeof result !== "string") return result;
+  await trackOnNextPage("evenement-cree");
   redirect(`/tableau-de-bord/evenements/${result}`);
 }
 

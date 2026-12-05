@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
+import { Analytics } from "@/components/analytics/analytics";
 import { EventShowcase } from "@/components/auth/event-showcase";
 import { CardCarousel } from "@/components/landing/card-carousel";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
@@ -16,14 +17,44 @@ import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { TestimonialBand } from "@/components/landing/testimonial-band";
 import { TESTIMONIALS } from "@/components/landing/testimonials";
 import { WhatsAppPhone } from "@/components/landing/whatsapp-phone";
+import { SITE_URL } from "@/lib/site";
 import "./landing.css";
 
 // Page publique de présentation (visiteur non connecté ; un organisateur connecté va au tableau de bord, voir src/proxy.ts).
 
+const TITLE = "Here! · Vous invitez, Here! s'occupe du reste";
+const DESCRIPTION =
+  "Cartes d'invitation personnalisées avec QR code, envoi et relances sur WhatsApp, accueil des invités au QR code. Pour vos mariages, dots, anniversaires, séminaires et funérailles.";
+
 export const metadata: Metadata = {
-  title: "Here! · Vous invitez, Here! s'occupe du reste",
-  description:
-    "Cartes d'invitation personnalisées avec QR code, envoi et relances sur WhatsApp, accueil des invités au QR code. Pour vos mariages, dots, anniversaires, séminaires et funérailles.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  // Remplace en entier l'openGraph du layout : siteName, locale et type sont donc répétés.
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: "Here!", locale: "fr_FR", type: "website" },
+};
+
+// Données structurées (schema.org) pour les moteurs de recherche. FAQPage viendra avec la FAQ (lot 3).
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Here!",
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/brand/logo-principal.svg`,
+      slogan: "Vous invitez. Here! s'occupe du reste.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Here!",
+      url: `${SITE_URL}/`,
+      inLanguage: "fr",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 const HERO = "Vous invitez. Here! s'occupe du reste.";
@@ -129,6 +160,7 @@ const TICKETS = [
 export default function Landing({ searchParams }: PageProps<"/">) {
   return (
     <div className="lp" id="top">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       <a className="lp-skip" href="#contenu">
         Aller au contenu
       </a>
@@ -153,10 +185,10 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                   <strong>0</strong> application à installer pour vos invités
                 </p>
                 <div className="lp-hero-actions">
-                  <a className="lp-btn lp-btn--red lp-btn--lg lp-btn--arrow" href="#compte">
+                  <a className="lp-btn lp-btn--red lp-btn--lg lp-btn--arrow" href="#compte" data-umami-event="cta-hero">
                     Créer mon événement <ArrowDot />
                   </a>
-                  <a className="lp-btn lp-btn--ghost lp-btn--lg" href="#parcours">
+                  <a className="lp-btn lp-btn--ghost lp-btn--lg" href="#parcours" data-umami-event="cta-hero-parcours">
                     Voir le parcours
                   </a>
                 </div>
@@ -401,6 +433,9 @@ export default function Landing({ searchParams }: PageProps<"/">) {
 
       <LandingFooter />
       <ChatWidget />
+      <Suspense fallback={null}>
+        <Analytics />
+      </Suspense>
       <LandingEffects />
       <SmoothScroll />
     </div>

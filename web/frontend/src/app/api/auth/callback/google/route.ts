@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { apiFetch, clientHeaders, type SessionResponse } from "@/lib/api";
 import { GOOGLE_FLOW_COOKIE, publicUrl, readFlow, redirectUri } from "@/lib/google";
+import { trackOnNextPage } from "@/lib/analytics";
 import { setSessionToken } from "@/lib/session";
 
 const back = (reason: "annule" | "erreur") => NextResponse.redirect(publicUrl(`/connexion?google=${reason}`));
@@ -41,5 +42,6 @@ export async function GET(request: NextRequest) {
   await setSessionToken(session.access_token, session.expires_at);
   // Premier passage sans numéro : on propose de l'ajouter (facultatif).
   const next = session.created && !session.user.phone ? "/tableau-de-bord/bienvenue" : "/tableau-de-bord";
+  if (session.created) await trackOnNextPage("inscription");
   return NextResponse.redirect(publicUrl(next));
 }
