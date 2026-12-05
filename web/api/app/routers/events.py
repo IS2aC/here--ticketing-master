@@ -7,7 +7,17 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import CurrentAuth, DbSession
-from app.models import Checkin, Event, Guest, GuestCategory, Invitation, RsvpStatus
+from app.models import (
+    Checkin,
+    Event,
+    EventPlan,
+    Guest,
+    GuestCategory,
+    Invitation,
+    RsvpStatus,
+    User,
+)
+from app.plans import NoPlanAvailable, choose_plan
 from app.schemas import (
     CategoryOut,
     EventCreate,
@@ -169,9 +179,30 @@ async def events_summary(auth: CurrentAuth, db: DbSession) -> EventSummary:
 async def create_event(body: EventCreate, auth: CurrentAuth, db: DbSession) -> EventOut:
     _future(body.starts_at)
     _deadline_before_start(body.rsvp_deadline, body.starts_at)
-    event = Event(user_id=auth.user.id, **body.model_dump(exclude={"categories"}))
+    # Verrou sur le compte : deux créations simultanées ne prennent pas le même gratuit ni le même crédit.
+    user = await db.scalar(
+        select(User).where(User.id == auth.user.id).with_for_update()
+    )
+    assert user is not None
+    now = datetime.now(UTC)
+    try:
+        plan, credit = await choose_plan(db, user, now)
+    except NoPlanAvailable:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail={
+                "code": "plan_required",
+                "message": "Votre événement gratuit est déjà utilisé. Pour créer un nouvel événement, "
+                "choisissez l'offre Essentiel ou Premium : l'équipe Here! l'active dès réception du paiement.",
+            },
+        ) from None
+    event = Event(user_id=user.id, plan=plan, **body.model_dump(exclude={"categories"}))
     db.add(event)
     await db.flush()
+    if credit:
+        credit.used_at, credit.event_id = now, event.id
+    elif plan == EventPlan.gratuit:
+        user.free_event_at = now
     db.add_all(GuestCategory(event_id=event.id, name=name) for name in body.categories)
     await db.commit()
     await db.refresh(event)

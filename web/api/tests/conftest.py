@@ -59,17 +59,53 @@ def client() -> Iterator[TestClient]:
 _phones = iter(range(700_000_100, 799_999_999))
 
 
-@pytest.fixture
-def organizer(client: TestClient) -> dict[str, str]:
-    """Un nouvel organisateur connecté ; renvoie l'en-tête Authorization."""
+def _register(client: TestClient) -> tuple[str, dict[str, str]]:
+    phone = f"0{next(_phones)}"
     response = client.post(
         "/v1/auth/register",
         json={
             "first_name": "Test",
             "last_name": "Organisateur",
-            "phone": f"0{next(_phones)}",
+            "phone": phone,
             "password": "mot-de-passe",
         },
     )
     assert response.status_code == 201, response.text
-    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+    return phone, {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+def run_sql(sql: str, *args: object) -> None:
+    """Exécute une requête directement dans la base de test (réglages que l'API réserve à l'admin)."""
+
+    async def run() -> None:
+        conn = await asyncpg.connect(TEST_DATABASE_URL)
+        try:
+            await conn.execute(sql, *args)
+        finally:
+            await conn.close()
+
+    asyncio.run(run())
+
+
+@pytest.fixture
+def organizer(client: TestClient) -> dict[str, str]:
+    """Un nouvel organisateur connecté, abonné Pro (événements et invités sans limite pratique) ;
+    renvoie l'en-tête Authorization. Pour tester les offres, voir `free_organizer`."""
+    from app.phone import normalize_phone
+
+    phone, headers = _register(client)
+    run_sql(
+        "UPDATE users SET subscription_plan = 'pro', subscription_until = now() + interval '1 year' "
+        "WHERE phone = $1",
+        normalize_phone(phone),
+    )
+    return headers
+
+
+@pytest.fixture
+def free_organizer(client: TestClient) -> tuple[str, dict[str, str]]:
+    """Un nouvel organisateur sans offre payante ; renvoie (téléphone normalisé, en-tête Authorization)."""
+    from app.phone import normalize_phone
+
+    phone, headers = _register(client)
+    return normalize_phone(phone) or phone, headers

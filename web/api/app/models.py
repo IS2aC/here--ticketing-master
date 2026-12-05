@@ -21,6 +21,16 @@ class UserRole(enum.StrEnum):
     admin = "admin"
 
 
+class EventPlan(enum.StrEnum):
+    """Offre d'un événement (docs/here-offres-tarifs.md) ; limites dans app/plans.py."""
+
+    gratuit = "gratuit"
+    essentiel = "essentiel"
+    premium = "premium"
+    pro_starter = "pro_starter"
+    pro = "pro"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -47,6 +57,13 @@ class User(Base):
     on_demand_reminders: Mapped[bool] = mapped_column(server_default="false")
     # Rappel la veille : option payante, activée par l'équipe Here! (portail admin).
     day_before_reminders: Mapped[bool] = mapped_column(server_default="false")
+    # Abonnement pro (pro_starter ou pro), actif jusqu'à subscription_until ; activé dans le portail admin.
+    subscription_plan: Mapped[EventPlan | None] = mapped_column(
+        Enum(EventPlan, name="event_plan", create_type=False)
+    )
+    subscription_until: Mapped[datetime | None]
+    # Création de l'événement gratuit du compte : un seul par compte.
+    free_event_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
@@ -146,8 +163,40 @@ class Event(Base):
     track_entries: Mapped[bool] = mapped_column(server_default="false")
     # Dates choisies par l'organisateur ; None : calendrier proposé (voir messaging.reminder_dates).
     reminder_dates: Mapped[list[date] | None] = mapped_column(ARRAY(Date))
+    plan: Mapped[EventPlan] = mapped_column(
+        Enum(EventPlan, name="event_plan", create_type=False),
+        server_default=EventPlan.gratuit.value,
+    )
+    # Devis : limite d'invités relevée par l'équipe ; None : limite de l'offre.
+    guest_limit_override: Mapped[int | None]
+    ai_generations: Mapped[int] = mapped_column(server_default="0")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class EventCredit(Base):
+    """Événement Essentiel ou Premium acheté, ajouté au compte par l'équipe, consommé à la création."""
+
+    __tablename__ = "event_credits"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=func.gen_random_uuid()
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    plan: Mapped[EventPlan] = mapped_column(
+        Enum(EventPlan, name="event_plan", create_type=False)
+    )
+    granted_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    note: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    used_at: Mapped[datetime | None]
+    event_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("events.id", ondelete="SET NULL")
+    )
 
 
 class GuestCategory(Base):
