@@ -122,9 +122,6 @@ html.lenis, html.lenis body { height: auto; }
 }
 .lp-hero-card h1 { font-size: max(44px, 5.2vw); line-height: 0.95; margin-top: 32px; }
 .lp-hero-card h1 .red { color: var(--lp-red); }
-.lp-hero-sub { font-family: var(--font-heading); font-weight: 700; font-size: max(20px, 1.6vw); line-height: 1.2; letter-spacing: -0.02em; margin-top: 24px; }
-.lp-hero-zero { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font-size: 15px; font-weight: 600; color: var(--lp-ink); }
-.lp-hero-zero strong { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--lp-red); color: #fff; font-family: var(--font-heading); font-size: 18px; }
 .lp-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 32px; }
 .lp-hero-panel {
   --e: 0;
@@ -330,6 +327,12 @@ html.lenis, html.lenis body { height: auto; }
 .lp-way-pb--red { opacity: 1; color: var(--lp-red); }
 .lp-way--ink .lp-way-pb--red { color: var(--lp-red-bright); }
 .lp-hl { font-weight: 700; color: #fff; background: var(--lp-red); padding: 0 .3em; border-radius: 4px; }
+/* Dans un titre serré (interligne < 1), le fond plein déborderait sur la ligne du dessus : bande limitée aux lettres. */
+h2 .lp-hl, h3 .lp-hl {
+  font-weight: inherit; padding: 0 .14em; border-radius: .1em;
+  background: linear-gradient(var(--lp-red), var(--lp-red)) center 58% / 100% .92em no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 .lp-marquee { padding: 64px 0; overflow: hidden; }
 .lp-mq-row { display: flex; width: max-content; font-family: var(--font-heading); font-weight: 800; letter-spacing: -0.035em; font-size: max(44px, 8.4vw); line-height: 1.15; white-space: nowrap; transform: skewX(var(--skew, 0deg)); }
 .lp-mq-track { display: flex; animation: lp-mq 48s linear infinite; }
@@ -512,7 +515,6 @@ html.lenis, html.lenis body { height: auto; }
   .lp-path-mark:not(.on) text:not(.tick) { display: none; }
   .lp-path-dot { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
   .lp-path-tip, .lp-path-tip.left { position: static; width: auto; margin: 20px 8px 0; translate: none; }
-  .lp-hero-zero { margin-top: 16px; }
   .lp-cards { padding: 112px 16px 32px; }
   .lp-carousel { margin-top: 48px; }
   .lp-carousel-track { gap: 20px; padding-inline: 16px; scroll-padding-inline: 16px; }
