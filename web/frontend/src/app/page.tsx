@@ -125,10 +125,10 @@ function ArrowDot() {
 /** Cartes générées par le studio Here! (briefs du banc, invités fictifs), rendues comme la carte envoyée. */
 const TICKETS = [
   {
-    src: "/images/billets/mariage-grace-junior.webp",
+    src: "/images/billets/mariage-grace-junior-fondu.webp",
     event: "Mariage",
-    idea: "Glamour, classe et chic : le couple souriant en portrait studio, veste crème et robe légère, fondu champagne et rose poudré.",
-    alt: "Carte du mariage de Grâce et Junior : portrait encadré du couple souriant, lui en veste crème, elle en robe de mariée épaules dégagées, fond crème, billet brun foncé au nom d'Aya Kouamé avec le QR code.",
+    idea: "Glamour, classe et chic : les mariés frais et détendus, veste crème et robe légère, dans un fondu champagne et rose poudré.",
+    alt: "Carte du mariage de Grâce et Junior : le couple souriant se tient la main à droite, lui en veste crème, elle en robe de mariée épaules dégagées, dans un fondu crème ; billet brun au nom d'Aya Kouamé avec le QR code.",
   },
   {
     src: "/images/billets/mariage-bordeaux.webp",
@@ -326,8 +326,8 @@ export default function Landing({ searchParams }: PageProps<"/">) {
               </div>
               <div className="lp-way-vis">
                 <Image
-                  src="/images/billets/mariage-grace-junior.webp"
-                  alt="Carte du mariage de Grâce et Junior créée avec l'IA de Here! : portrait du couple souriant, billet au nom d'Aya Kouamé avec son QR code"
+                  src="/images/billets/mariage-grace-junior-fondu.webp"
+                  alt="Carte du mariage de Grâce et Junior créée avec l'IA de Here! : le couple souriant dans un fondu crème, billet au nom d'Aya Kouamé avec son QR code"
                   width={720}
                   height={900}
                   sizes="(max-width: 767px) 80vw, 420px"
