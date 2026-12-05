@@ -11,7 +11,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Event, EventCredit, EventPlan, Guest, User
+from app.models import Event, EventCredit, EventPlan, Guest, User, UserRole
 
 
 @dataclass(frozen=True)
@@ -142,6 +142,9 @@ async def use_ai_generation(db: AsyncSession, event: Event) -> None:
 
 
 def active_subscription(user: User, now: datetime) -> EventPlan | None:
+    # Comptes de l'équipe Here! (démos, tests) : Pro, sans abonnement à gérer.
+    if user.role == UserRole.admin:
+        return EventPlan.pro
     if (
         user.subscription_plan
         and user.subscription_until

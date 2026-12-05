@@ -331,3 +331,12 @@ def test_pro_starter_three_events_per_month(
         phone,
     )
     assert _create(client, headers).json()["plan"] == "pro_starter"
+
+
+def test_admin_account_is_pro(
+    client: TestClient, free_organizer: tuple[str, dict[str, str]]
+) -> None:
+    """Les comptes de l'équipe Here! créent sans limite, en Pro."""
+    phone, headers = free_organizer
+    run_sql("UPDATE users SET role = 'admin' WHERE phone = $1", phone)
+    assert [_create(client, headers).json()["plan"] for _ in range(3)] == ["pro"] * 3
