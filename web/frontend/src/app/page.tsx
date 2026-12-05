@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
-import { Icon, type IconName } from "@/components/icons";
+import { Icon } from "@/components/icons";
 import { EventShowcase } from "@/components/auth/event-showcase";
+import { CardCarousel } from "@/components/landing/card-carousel";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { AuthPanel } from "@/components/landing/auth-panel";
 import { ChatWidget } from "@/components/landing/chat-widget";
 import { LandingFooter } from "@/components/landing/footer";
 import { LandingHeader } from "@/components/landing/header";
-import { InvitationCard } from "@/components/landing/invitation-card";
 import { LandingEffects } from "@/components/landing/landing-effects";
 import { HeroWall } from "@/components/landing/hero-wall";
 import { PathChart } from "@/components/landing/path-chart";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
+import { TestimonialBand } from "@/components/landing/testimonial-band";
+import { TESTIMONIALS } from "@/components/landing/testimonials";
 import { WhatsAppPhone } from "@/components/landing/whatsapp-phone";
 import "./landing.css";
 
@@ -55,18 +57,6 @@ function Words({ text }: { text: string }) {
   );
 }
 
-// Les étapes autour de Here! (dans l'ordre du parcours).
-const HUB: { icon: IconName; label: string }[] = [
-  { icon: "importer", label: "Liste Excel" },
-  { icon: "invitation", label: "Cartes" },
-  { icon: "message", label: "WhatsApp" },
-  { icon: "relance", label: "Relances" },
-  { icon: "telephone", label: "Appels" },
-  { icon: "statistiques", label: "Réponses" },
-  { icon: "qr-code", label: "QR code" },
-  { icon: "scanner", label: "Accueil" },
-];
-
 const MARQUEE = ["Mariage", "Dot", "Baptême", "Anniversaire", "Brunch", "Retrouvailles", "Séminaire", "Concert privé", "Festival", "Funérailles"];
 
 function Marquee({ outline = false, reverse = false }: { outline?: boolean; reverse?: boolean }) {
@@ -105,6 +95,12 @@ function ArrowDot() {
 /** Cartes générées par le studio Here! (briefs du banc, invités fictifs), rendues comme la carte envoyée. */
 const TICKETS = [
   {
+    src: "/images/billets/mariage-bordeaux.webp",
+    event: "Mariage",
+    idea: "Bordeaux et crème, très élégant, un peu comme un billet de cinéma.",
+    alt: "Carte de mariage de Mariam et Serge : rideau de velours bordeaux, texte sur fond crème, billet bordeaux au nom d'Aya Kouamé avec le QR code.",
+  },
+  {
     src: "/images/billets/dot-aicha-yao-billet.webp",
     event: "Dot",
     idea: "Terre et héritage : la photo du couple en tenue traditionnelle, encadrée comme un tirage.",
@@ -121,6 +117,12 @@ const TICKETS = [
     event: "Concert privé",
     idea: "Jazz club feutré, années 50, cuivres et bleu nuit.",
     alt: "Carte de la soirée jazz du Quartet Lagune : saxophone sous un projecteur, billet ivoire au nom de Fatou Diabaté avec le QR code.",
+  },
+  {
+    src: "/images/billets/anniv-50-ans.webp",
+    event: "Gala d'anniversaire",
+    idea: "Gala doré, champagne, élégant pour mes 50 ans.",
+    alt: "Carte des 50 ans de Marie-Christine : fond bleu nuit et filets dorés, billet ivoire au nom de Serge et Nadia Yao avec le QR code.",
   },
 ] as const;
 
@@ -142,9 +144,13 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                 <h1 id="lp-hero-title" aria-label={HERO}>
                   <Letters text={HERO} />
                 </h1>
+                <p className="lp-hero-sub">Du fichier Excel à l&apos;entrée de la salle.</p>
                 <p className="lp-lede">
                   Cartes d&apos;invitation à votre image, envoyées sur WhatsApp avec un QR code personnel. Here! relance les invités qui
                   n&apos;ont pas répondu et vous accueillez chacun d&apos;eux à l&apos;entrée.
+                </p>
+                <p className="lp-hero-zero">
+                  <strong>0</strong> application à installer pour vos invités
                 </p>
                 <div className="lp-hero-actions">
                   <a className="lp-btn lp-btn--red lp-btn--lg lp-btn--arrow" href="#compte">
@@ -187,7 +193,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                     </span>
                     <span className="txt">
                       <b>Cartes prêtes</b>
-                      <span>Une carte nominative par invité</span>
+                      <span>Chaque invité a la sienne, à son nom</span>
                     </span>
                     <span className="ok" aria-label="Fait">
                       ✓
@@ -199,7 +205,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                     </span>
                     <span className="txt">
                       <b>Invitations envoyées</b>
-                      <span>324 sur WhatsApp, 254 réponses</span>
+                      <span>324 sur WhatsApp, 180 réponses</span>
                     </span>
                     <span className="ok" aria-label="Fait">
                       ✓
@@ -211,71 +217,12 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                     </span>
                     <span className="txt">
                       <b>Relance 1</b>
-                      <span>70 invités sans réponse</span>
+                      <span>144 invités sans réponse</span>
                     </span>
                     <span className="spin" aria-label="En cours" />
                   </li>
                 </ol>
               </div>
-            </div>
-          </section>
-        </div>
-
-        {/* ===== La plateforme ===== */}
-        <div className="lp-hub-pin">
-          <section className="lp-hub-stage" aria-labelledby="lp-hub-title">
-            <div className="lp-hub-text">
-              <span className="lp-chip lp-chip--ink">Une seule plateforme</span>
-              <h2 id="lp-hub-title">Du fichier Excel à l&apos;entrée de la salle.</h2>
-              <p>
-                Votre liste, vos cartes, l&apos;envoi, les relances et l&apos;accueil au même endroit. Vos invités, eux, n&apos;installent
-                rien.
-              </p>
-            </div>
-            <div className="lp-hub">
-              <svg className="lp-hub-lines" viewBox="0 0 640 640" aria-hidden="true">
-                <circle cx="320" cy="320" r="256" fill="none" stroke="#E2E2E2" strokeWidth="1.5" strokeDasharray="6 8" />
-                {HUB.map((h, i) => {
-                  const a = -Math.PI / 2 + (i * Math.PI) / 4;
-                  return (
-                    <line
-                      key={h.label}
-                      x1="320"
-                      y1="320"
-                      x2={(320 + 256 * Math.cos(a)).toFixed(1)}
-                      y2={(320 + 256 * Math.sin(a)).toFixed(1)}
-                      stroke="#C9C9C9"
-                      strokeWidth="1.5"
-                    />
-                  );
-                })}
-                {[0, 2, 5, 6].map((i, n) => {
-                  const a = -Math.PI / 2 + (i * Math.PI) / 4;
-                  const x = (320 + 256 * Math.cos(a)).toFixed(1);
-                  const y = (320 + 256 * Math.sin(a)).toFixed(1);
-                  return (
-                    <circle key={i} r="5" fill={n % 2 ? "#0B0B0B" : "#E10600"}>
-                      <animateMotion dur={`${3 + n * 0.7}s`} repeatCount="indefinite" path={`M${x},${y} L320,320`} />
-                    </circle>
-                  );
-                })}
-              </svg>
-              <div className="lp-hub-center">
-                <Image src="/brand/symbole.svg" alt="Here!" width={96} height={96} />
-              </div>
-              {HUB.map((h, i) => {
-                const a = -Math.PI / 2 + (i * Math.PI) / 4;
-                return (
-                  <span
-                    key={h.label}
-                    className="lp-hub-tile"
-                    style={{ left: `${(50 + 40 * Math.cos(a)).toFixed(2)}%`, top: `${(50 + 40 * Math.sin(a)).toFixed(2)}%` }}
-                  >
-                    <Icon name={h.icon} width={30} height={30} />
-                    <small>{h.label}</small>
-                  </span>
-                );
-              })}
             </div>
           </section>
         </div>
@@ -289,22 +236,31 @@ export default function Landing({ searchParams }: PageProps<"/">) {
           <div className="lp-stack">
             <article className="lp-way lp-way--white">
               <div>
-                <h3>Des cartes à votre image</h3>
+                <p className="lp-way-pb">Avant : un fichier Excel, puis chaque nom recopié sur la carte.</p>
+                <h3>Votre liste devient des cartes à votre image</h3>
                 <p className="lp-way-desc">
-                  Un modèle pour chaque cérémonie, vos couleurs, vos photos. Chaque invité reçoit sa propre carte, avec son nom et son QR code.
+                  Importez votre fichier Excel et créez la carte une fois, avec un modèle ou l&apos;IA. Chaque invité reçoit la sienne, avec son
+                  nom et son QR code.
                 </p>
-                <List items={["Modèles par type d'événement", "Éditeur de cartes et IA", "Nom et QR code sur chaque carte"]} />
+                <List items={["Import du fichier Excel", "Modèles et création par l'IA", "Nom et QR code sur chaque carte"]} />
               </div>
               <div className="lp-way-vis">
-                <InvitationCard model="ceremonie" />
+                <Image
+                  src="/images/billets/mariage-bordeaux.webp"
+                  alt="Carte de mariage créée avec l'IA de Here!, au nom d'Aya Kouamé, avec son QR code"
+                  width={720}
+                  height={900}
+                  sizes="(max-width: 767px) 80vw, 420px"
+                />
               </div>
             </article>
             <article className="lp-way lp-way--ink">
               <div>
-                <h3>Envoi et relances sur WhatsApp</h3>
+                <p className="lp-way-pb">Avant : des centaines de messages envoyés un par un, puis des relances à la main.</p>
+                <h3>L&apos;envoi et les relances se font seuls</h3>
                 <p className="lp-way-desc">
-                  Les cartes partent au nom de l&apos;hôte. Ceux qui n&apos;ont pas répondu sont relancés aux dates prévues, les autres ne sont
-                  plus dérangés.
+                  Les cartes partent sur WhatsApp au nom de l&apos;hôte. Ceux qui n&apos;ont pas répondu sont relancés aux dates prévues, les
+                  autres ne sont plus dérangés.
                 </p>
                 <List items={["Envoi au nom de l'hôte", "Relances automatiques", "Réponses suivies en direct"]} />
               </div>
@@ -312,7 +268,8 @@ export default function Landing({ searchParams }: PageProps<"/">) {
             </article>
             <article className="lp-way lp-way--red">
               <div>
-                <h3>Accueil au QR code</h3>
+                <p className="lp-way-pb">Avant : une liste papier à l&apos;entrée et des invités qui attendent.</p>
+                <h3>L&apos;entrée se fait en un scan</h3>
                 <p className="lp-way-desc">
                   Le jour J, vos agents scannent les cartes avec un téléphone. En une seconde, ils savent qui est attendu et combien de personnes
                   entrent.
@@ -347,8 +304,29 @@ export default function Landing({ searchParams }: PageProps<"/">) {
               <h2 id="lp-path-title">Du premier envoi au jour J.</h2>
             </div>
             <p>Les réponses de vos invités arrivent au fil des relances. Exemple d&apos;un mariage de 324 invités.</p>
+            <figure className="lp-path-card">
+              <Image
+                src="/images/billets/mariage-bordeaux.webp"
+                alt="La carte de ce mariage, créée avec l'IA de Here! et envoyée à chaque invité"
+                width={720}
+                height={900}
+                sizes="200px"
+              />
+              <figcaption>J-30 · la carte envoyée</figcaption>
+            </figure>
           </div>
           <PathChart />
+        </section>
+
+        {/* ===== Les cartes ===== */}
+        <section id="cartes" className="lp-cards" aria-labelledby="lp-cards-title">
+          <span className="lp-chip lp-chip--ink">Les cartes</span>
+          <h2 id="lp-cards-title">Une idée en une phrase. Here! compose la carte.</h2>
+          <p>
+            Vous décrivez l&apos;ambiance, l&apos;IA de Here! crée l&apos;image et pose les textes exacts de l&apos;événement. En bas, le
+            billet de l&apos;invité, avec son nom et son QR code, à présenter à l&apos;accueil.
+          </p>
+          <CardCarousel cards={TICKETS} />
         </section>
 
         {/* ===== Événements ===== */}
@@ -367,111 +345,13 @@ export default function Landing({ searchParams }: PageProps<"/">) {
           </div>
         </section>
 
+        {/* ===== Témoignages (masqués tant qu'il n'y a pas d'avis réels) ===== */}
+        <TestimonialBand items={TESTIMONIALS} />
+
         {/* ===== Bandeau défilant ===== */}
         <section className="lp-marquee" aria-label="Types d'événements">
           <Marquee />
           <Marquee outline reverse />
-        </section>
-
-        {/* ===== Les cartes ===== */}
-        <section id="cartes" className="lp-cards" aria-labelledby="lp-cards-title">
-          <span className="lp-chip lp-chip--ink">Les cartes</span>
-          <h2 id="lp-cards-title">Une carte d&apos;invitation pour chaque invité.</h2>
-          <p>
-            La carte appartient à l&apos;hôte : votre modèle, vos couleurs, vos mots. Here! y ajoute le billet de l&apos;invité, avec son
-            nom et son QR code.
-          </p>
-          <div className="lp-card-grid">
-            <article className="lp-card-item">
-              <InvitationCard model="ceremonie" />
-              <span className="lp-kicker">Cérémonie</span>
-              <h3>Mariage, dot, baptême</h3>
-              <p>Ivoire et or, double filet, une typographie classique.</p>
-            </article>
-            <article className="lp-card-item">
-              <InvitationCard model="rendez-vous" />
-              <span className="lp-kicker">Rendez-vous</span>
-              <h3>Anniversaire, brunch, retrouvailles</h3>
-              <p>Des couleurs franches et de grands titres pour faire la fête.</p>
-            </article>
-            <article className="lp-card-item">
-              <InvitationCard model="hommage" />
-              <span className="lp-kicker">Hommage</span>
-              <h3>Funérailles, messe de souvenir</h3>
-              <p>Des tons pierre, aucune couleur vive, un billet sobre.</p>
-            </article>
-          </div>
-
-          <div className="lp-tickets">
-            <span className="lp-kicker">Créées avec l&apos;IA de Here!</span>
-            <h3>Trois événements, trois billets.</h3>
-            <p>
-              Une idée en une phrase, et Here! compose la carte : l&apos;image, les textes exacts de l&apos;événement et, en bas, le billet
-              de l&apos;invité à présenter à l&apos;accueil.
-            </p>
-            <div className="lp-ticket-grid">
-              {TICKETS.map((ticket) => (
-                <figure key={ticket.src} className="lp-ticket">
-                  <Image src={ticket.src} alt={ticket.alt} width={720} height={900} sizes="(max-width: 767px) 92vw, 30vw" />
-                  <figcaption>
-                    <strong>{ticket.event}</strong>
-                    <span>« {ticket.idea} »</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ===== Chiffres ===== */}
-        <section className="lp-stats" aria-label="Here! en chiffres">
-          <span className="lp-chip lp-chip--white">Here! en chiffres</span>
-          <div className="lp-stat-grid">
-            <div className="lp-stat">
-              <strong data-count="12">12</strong>
-              <span>types d&apos;événements, chacun avec ses modèles et ses formules</span>
-            </div>
-            <div className="lp-stat">
-              <strong data-count="20">20</strong>
-              <span>polices pour composer vos cartes</span>
-            </div>
-            <div className="lp-stat">
-              <strong data-count="41">41</strong>
-              <span>couleurs nommées pour votre code couleur</span>
-            </div>
-            <div className="lp-stat">
-              <strong>0</strong>
-              <span>application à installer pour vos invités</span>
-            </div>
-          </div>
-        </section>
-
-        {/* ===== En 4 étapes ===== */}
-        <section className="lp-how" aria-labelledby="lp-how-title">
-          <span className="lp-chip lp-chip--white">Comment ça marche</span>
-          <h2 id="lp-how-title">Votre événement prêt en quatre étapes.</h2>
-          <ol className="lp-steps">
-            <li>
-              <span className="num">1</span>
-              <h3>L&apos;événement</h3>
-              <p>Le type, la date, le lieu, le dress code et votre code couleur.</p>
-            </li>
-            <li>
-              <span className="num">2</span>
-              <h3>Les invités</h3>
-              <p>Importez votre fichier Excel. Here! signale les numéros à vérifier.</p>
-            </li>
-            <li>
-              <span className="num">3</span>
-              <h3>La carte</h3>
-              <p>Choisissez un modèle ou créez votre carte avec l&apos;IA, puis validez.</p>
-            </li>
-            <li>
-              <span className="num">4</span>
-              <h3>Les relances</h3>
-              <p>Here! envoie, relance et vous montre chaque réponse en direct.</p>
-            </li>
-          </ol>
         </section>
 
         {/* ===== Confidentialité ===== */}

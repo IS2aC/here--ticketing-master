@@ -43,14 +43,7 @@ Le MVP est fonctionnel (05/11). Priorités : la section **Urgent** d'abord ; tou
   - le QR est **centré et aéré** dans son talon, jamais collé à un bord.
   - À adapter au format 1080 × 1350 (talon en bande basse ou latérale), dans les familles de mise en page V2 et pour la carte envoyée (Satori). Invariant à garder : QR lisible, y compris après compression WhatsApp (720 px, JPEG 60), avec un contraste suffisant si on le teinte.
   - Remplace à terme les compléments prévus pour la V1 (essais des cartes IA ci-dessus, modèles par type, 1min.ai) : à revoir une fois l'audit fait.
-- [ ] **Après la mise en service du moteur V2 : ajuster la landing page** (ajouté le 04/12), d'après [docs/here-mise-a-jour-landing.md](docs/here-mise-a-jour-landing.md). À reprendre avec [l'optimisation de la landing](docs/landing-optimisation.md) plus bas, sans doublon. Éléments à prendre en compte :
-  - navigation : retirer « Confidentialité » (ancre absente), vérifier toutes les ancres, puis ajouter « Tarifs » et « FAQ » ;
-  - incohérences : J-28 / J-30 dans la timeline, photo de dot en double, « Appels » non expliqué dans la maquette du hero, « Aya & Koffi direct » ambigu, titres « Une carte… » répétés ;
-  - à ajouter : **Tarifs** (prix et formules à fournir par IS2AC, dépend du modèle économique), 2 ou 3 **témoignages** (à fournir), **FAQ** (prix, aucune application, réception par WhatsApp, devenir des numéros, liste modifiable après l'envoi), contact visible et footer (« © 2026 Here! », mentions légales) ;
-  - à vérifier à l'écran : points d'exclamation des maquettes (« Invitée! »), champ identifiant du formulaire de connexion ;
-  - restructuration, sans toucher au style : supprimer « Comment ça marche » (note « Liste privée » vers la FAQ) et « Here! en chiffres » ; fusionner « Une seule plateforme » dans le hero ; « 0 application pour vos invités » dans le hero ; carrousel des événements remplacé par une grille compacte ;
-  - nouvel ordre : Hero, Ce que vous obtenez, Le parcours, Les cartes, Les événements, Tarifs, Témoignages, FAQ, appel final et footer ;
-  - ordre de travail : navigation et incohérences, restructuration, FAQ / contact / footer, puis tarifs et témoignages quand les contenus arrivent.
+- [ ] **Après la mise en service du moteur V2 : la landing page** (ajouté le 04/12) : un seul plan, [docs/landing-plan.md](docs/landing-plan.md), qui fusionne [la mise à jour avant la campagne Facebook](docs/here-mise-a-jour-landing.md) et [la checklist d'optimisation](docs/landing-optimisation.md). Contradictions tranchées le 04/12 (11 sections, « Comment ça marche » et « Here! en chiffres » supprimées) ; restent à trancher les types d'événements absents du produit et le statut des « Appels ». Puis 8 lots dans l'ordre : corrections (faisables tout de suite), restructuration, FAQ / contact / pages légales, technique, démo sans inscription, galerie, tarifs et témoignages (bloqués par le modèle économique et les contenus), acquisition. Vitrine de trois billets générés déjà faite (04/12).
 - [ ] **Après la mise en service du moteur V2 : le rapprocher d'un standard professionnel** (ajouté le 04/12), d'après [docs/sugestion-moteur-generation-carte/](docs/sugestion-moteur-generation-carte/HERE-Skills-et-Grille-Professionnelle.md) (skills, grille de notation) et la [planche de 9 cartes](docs/sugestion-moteur-generation-carte/HERE-Planche-9-Cartes.jpg) (« L'art d'inviter », une direction par type d'événement). Éléments à prendre en compte :
   - **9 directions de départ** : mariage « Lumière d'ivoire » (portrait en arche), dot « Terre & Héritage », anniversaire « Chapitre 30 » (âge en grand, façon magazine), séminaire « Forum Horizon », gala « La Nuit des possibles », concert « Fréquence Privée », festival « Échos d'Abidjan », hommage et baptême sans QR par défaut ;
   - **accès composé dans la carte** : cartouche, sceau, badge, souche perforée ou pass, choisi selon le style ; mode d'accès `none` / `checkin` / `rsvp` réservé dès la maquette (`none` = un autre pied de carte, pas un trou) ; ne jamais confondre « À présenter à l'accueil » et « Confirmer ma présence ». Rejoint le **QR façon talon** ci-dessus ;
@@ -80,12 +73,7 @@ Le MVP est fonctionnel (05/11). Priorités : la section **Urgent** d'abord ; tou
 
 ### Plus tard
 
-- [ ] **Optimisation de la landing page** (checklist du 02/12, à traiter **après la mise en service** : on rend d'abord Here! opérationnel). Liste complète, ordre de traitement et dépendances dans [docs/landing-optimisation.md](docs/landing-optimisation.md). Ordre :
-  1. Galerie publique de cartes premium (acquisition).
-  2. Démonstration sans inscription (conversion).
-  3. Transparence tarifaire (décision d'achat) : attend le **modèle économique**.
-  4. Témoignages et références clients (confiance) : viendront des premiers vrais clients, rien d'inventé.
-  5. Offre dédiée aux professionnels (revenus récurrents).
+- [ ] **Optimisation de la landing page** : fusionnée le 04/12 dans [docs/landing-plan.md](docs/landing-plan.md), voir l'entrée « Après la mise en service du moteur V2 : la landing page » plus haut.
 - [ ] **Authentification OTP WhatsApp** à l'inscription et à la connexion. Pour l'instant : téléphone ou email + mot de passe. Prévoir une table `otp_codes` (code haché, expiration, nombre d'essais).
 - [ ] **Scan à l'entrée, compléments** : mode hors connexion (liste sur l'appareil, synchronisation au retour du réseau, maquette `mobile-scan-hors-connexion`) ; code PIN en plus du lien ; « Appeler le responsable » (numéro de l'organisateur) ; entrée partielle quand une invitation compte plusieurs personnes.
 - [x] **Limiter les tentatives de connexion** (fait le 29/10) : 5 échecs sur un compte ou 20 depuis une adresse IP en 15 minutes : suspension 15 minutes (aussi pour le « mot de passe actuel » du profil). Table `login_attempts`, gardée 24 h. Le frontend transmet l'adresse IP et le navigateur du visiteur à l'API.
