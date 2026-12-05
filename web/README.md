@@ -59,7 +59,7 @@ Umami, auto-hébergé dans la même pile (`here-umami` et sa base `here-umami-db
 Ce qui est mesuré :
 - pages vues de la landing, des écrans de connexion, d'inscription et d'apporteurs d'affaires, et du tableau de bord. **Jamais** les pages à jeton (`/i/`, `/scan/`, `/rejoindre/`) ni le portail admin : le script n'y est pas chargé ;
 - sources : les paramètres UTM des liens (ex. `?utm_source=facebook&utm_campaign=lancement`), lus par Umami ;
-- clics sur les boutons « Créer… » (`data-umami-event` : `cta-header`, `cta-menu-mobile`, `cta-hero`, `cta-hero-parcours`) ;
+- clics sur les boutons « Créer… » (`data-umami-event` : `cta-header`, `cta-menu-mobile`, `cta-hero`) ;
 - conversions `inscription` (formulaire ou Google) et `evenement-cree`, notées par le serveur dans un cookie de 2 minutes puis envoyées par la page suivante (`lib/analytics.ts`, `components/analytics/track-signal.tsx`).
 
 Les navigateurs réglés sur « Ne pas me suivre » ne sont pas comptés.
