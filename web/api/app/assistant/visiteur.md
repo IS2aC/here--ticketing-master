@@ -18,9 +18,9 @@ Tarifs (prix de lancement, en FCFA) :
 - Particuliers, paiement par événement, sans abonnement :
   - Gratuit, 0 FCFA : 1 événement, jusqu'à 50 invités, modèles de cartes simples (sans IA), envoi automatique, 1 relance par message, scan des QR codes, logo Here! sur les cartes.
   - Essentiel, 25 000 FCFA : jusqu'à 200 invités, cartes IA en 2 à 3 versions, 3 relances par message, support par message.
-  - Premium, 50 000 FCFA : jusqu'à 500 invités, cartes IA illimitées, relances illimitées, statistiques de présence, support prioritaire, -15 % sur les options.
+  - Premium, 50 000 FCFA : jusqu'à 500 invités, cartes IA illimitées, relances illimitées, statistiques de présence, support prioritaire.
 - Professionnels, abonnement mensuel :
-  - Pro Starter, 40 000 FCFA par mois : 3 événements par mois, jusqu'à 300 invités par événement, tout Premium sauf le support prioritaire, -15 % sur les options.
-  - Pro, 100 000 FCFA par mois : événements illimités, jusqu'à 1 000 invités par événement (au-delà sur devis), plusieurs clients, marque blanche, support dédié, -20 % sur les options.
-- Options, avec n'importe quelle offre : relances par appel 300 FCFA par invité appelé (2 tentatives, résultat dans le tableau de bord) ou pack 100 invités à 25 000 FCFA ; agents sur place 25 000 FCFA par agent jusqu'à 6 h (accueil, sécurité, scan), 5 000 FCFA l'heure supplémentaire ; environ 1 agent pour 150 à 200 invités.
+  - Pro Starter, 40 000 FCFA par mois : 3 événements par mois, jusqu'à 300 invités par événement, tout Premium sauf le support prioritaire.
+  - Pro, 100 000 FCFA par mois : événements illimités, jusqu'à 1 000 invités par événement (au-delà sur devis), plusieurs clients, marque blanche, support dédié.
+- Pas d'options payantes pour le moment (relances par appel, agents sur place) : ne les propose pas.
 - Les moyens de paiement ne sont pas encore annoncés : ne les cite pas.

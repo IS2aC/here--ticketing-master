@@ -7,7 +7,6 @@ import {
   MATRICE,
   OFFRES_PARTICULIERS,
   OFFRES_PROS,
-  OPTIONS,
   TOUTES,
   fcfa,
   type Offre,
@@ -69,7 +68,7 @@ function Valeur({ v }: { v: string | boolean }) {
   return <>{v}</>;
 }
 
-/** Section « Tarifs » de l'accueil : interrupteur particuliers / professionnels, et le comparatif complet dans une fenêtre. */
+/** Section « Tarifs » de l'accueil : interrupteur particuliers / professionnels, et le comparatif complet dans une fenêtre (sans les services en option, retirés pour le moment). */
 export function Pricing() {
   const [pro, setPro] = useState(false);
   const details = useRef<HTMLDialogElement>(null);
@@ -166,12 +165,7 @@ export function Pricing() {
               <Icon name="decline" width={20} height={20} />
             </button>
           </div>
-          <div
-            className="lp-cmp-table"
-            tabIndex={0}
-            role="region"
-            aria-label="Tableau comparatif, défilable"
-          >
+          <div className="lp-cmp-table">
             <table>
               <thead>
                 <tr>
@@ -200,20 +194,7 @@ export function Pricing() {
               </tbody>
             </table>
           </div>
-          <h4>Services en option</h4>
-          <p className="lp-cmp-note">
-            À ajouter à n&apos;importe quelle offre. -15 % avec Premium et Pro
-            Starter, -20 % avec Pro.
-          </p>
-          <div className="lp-cmp-options">
-            {OPTIONS.map((o) => (
-              <div key={o.nom}>
-                <b>{o.nom}</b>
-                <span>{o.prix}</span>
-                <p>{o.detail}</p>
-              </div>
-            ))}
-          </div>
+          <p className="lp-cmp-note">* Au-delà de 1 000 invités : sur devis. Essentiel et Premium : prix pour un événement.</p>
         </div>
       </dialog>
     </section>
