@@ -4,7 +4,7 @@ import { AuthHeading } from "@/components/auth/auth-heading";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { LoginForm } from "./form";
 
-export const metadata: Metadata = { title: "Se connecter · Here!" };
+export const metadata: Metadata = { title: "Se connecter · Here!", alternates: { canonical: "/connexion" } };
 
 export default function LoginPage({ searchParams }: PageProps<"/connexion">) {
   return (

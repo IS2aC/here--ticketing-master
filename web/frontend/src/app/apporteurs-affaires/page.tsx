@@ -5,6 +5,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Apporteurs d'affaires · Here!",
   description: "Le programme apporteurs d'affaires de Here! arrive bientôt.",
+  alternates: { canonical: "/apporteurs-affaires" },
 };
 
 export default function ApporteursAffaires() {

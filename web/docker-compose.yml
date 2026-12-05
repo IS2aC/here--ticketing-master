@@ -108,7 +108,11 @@ services:
         condition: service_completed_successfully
 
   here-frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      # Figée dans les pages publiques (URL canoniques, sitemap) : reconstruire après un changement de domaine.
+      args:
+        PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:3000}
     restart: unless-stopped
     environment:
       API_URL: http://here-api:8000

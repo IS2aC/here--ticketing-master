@@ -4,7 +4,7 @@ import { AuthHeading } from "@/components/auth/auth-heading";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { RegisterForm } from "./form";
 
-export const metadata: Metadata = { title: "Créer un compte · Here!" };
+export const metadata: Metadata = { title: "Créer un compte · Here!", alternates: { canonical: "/inscription" } };
 
 export default function RegisterPage({ searchParams }: PageProps<"/inscription">) {
   return (
