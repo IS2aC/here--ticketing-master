@@ -75,18 +75,18 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 - [x] Ordre : hero, ce que vous obtenez, citation, le parcours, les cartes, les événements, bandeau, « Liste privée », appel final.
 - [x] **Témoignages** : bande défilante prête et masquée (04/12, option choisie par l'utilisateur). Elle s'affiche dès qu'un avis réel est ajouté dans `web/frontend/src/components/landing/testimonials.ts` (prénom, événement, citation, photo facultative fournie par la personne). Aucun avis ni photo inventés.
 
-### Lot 3 : FAQ, contact, footer, pages légales
+### Lot 3 : FAQ, contact, footer, pages légales (en partie fait le 05/12)
 
-- [ ] **FAQ**, en fusionnant les deux listes : combien ça coûte ; essai gratuit ; aucune application pour les invités ; envoi par WhatsApp ; import Excel ; personnalisation de chaque invitation ; confirmation de présence ; QR code ; accompagnants (plusieurs personnes par invitation) ; liste modifiable après l'envoi ; types d'événements ; que deviennent les numéros (texte « Liste privée ») ; moyens de paiement ; contacter le support.
-- [ ] **Contact visible** : numéro WhatsApp et e-mail, dans le footer ; lien vers « Une question ? ».
-- [ ] **Footer** : « © 2026 Here! » (aujourd'hui sans année), mentions légales, confidentialité, CGU.
-- [ ] **Pages légales** : politique de confidentialité, CGU, mentions légales, consentement, traitement et conservation des données des invités. Idéalement relues par un juriste ; elles comptent aussi pour l'ouverture.
+- [x] **FAQ** (05/12) : 11 questions dans `src/components/landing/faq.ts`, avant « Créez votre premier événement », reprises en données structurées FAQPage. Sans prix ni paiement tant que le modèle économique n'est pas fixé (décision du 05/12) ; à ajouter ensuite.
+- [ ] **Contact visible** : la bulle « Une question ? » s'ouvre depuis la FAQ et le pied de page (fait le 05/12). Restent le numéro WhatsApp et l'e-mail : à renseigner dans `SUPPORT_WHATSAPP` et `SUPPORT_EMAIL` (`src/lib/site.ts`), ils s'affichent alors dans le pied de page.
+- [ ] **Footer** : « © 2026 Here! » et lien vers la FAQ faits le 05/12. Restent les liens mentions légales, confidentialité, CGU, avec les pages.
+- [ ] **Pages légales** : politique de confidentialité, CGU, mentions légales, consentement, traitement et conservation des données des invités. Idéalement relues par un juriste ; elles comptent aussi pour l'ouverture. En attente des informations sur l'éditeur (société, forme, adresse, RCCM).
 
 ### Lot 4 : technique (en partie fait le 05/12)
 
 - [x] `robots.txt` (pages privées et à jeton exclues), `sitemap.xml` (accueil, inscription, connexion, apporteurs d'affaires), URL canoniques. L'adresse vient de `PUBLIC_APP_URL`, **figée au build** (argument du Dockerfile) : reconstruire le frontend après un changement de domaine.
 - [x] Open Graph et image de partage : `src/app/opengraph-image.jpg` (1200 × 630, 108 Ko, sous la limite de 300 Ko de WhatsApp), signature et deux billets générés ; à refaire avec `node scripts/og-image.mjs` si la vitrine change.
-- [x] Données structurées Organization et WebSite. FAQPage reste à ajouter avec la FAQ (lot 3).
+- [x] Données structurées Organization, WebSite et FAQPage. FAQPage ajoutée avec la FAQ (05/12).
 - [ ] Images WebP ou AVIF et chargement différé partout : fait (toutes les images de la landing passent par `next/image`). Restent : Core Web Vitals mesurés sur le site déployé, JavaScript inutile retiré.
 - [x] Mesure d'audience respectueuse de la vie privée (05/12) : Umami auto-hébergé dans le docker-compose, sans cookie ; clics sur les boutons « Créer… », inscriptions, créations d'événements, sources UTM. Mise en service et réglages dans `web/README.md` (« Mesure d'audience »).
 - [ ] Google Search Console ; nom de domaine commercial dédié (aujourd'hui `web-here-ticketing.labis2ac.com`).
@@ -106,7 +106,7 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 
 ### Lot 7 : bloqué par des contenus ou des décisions
 
-- [ ] **Tarifs** : en FCFA, particuliers et professionnels, limites d'invités, crédits IA, coût WhatsApp, frais éventuels, moyens de paiement, un bouton par offre. Bloqué par le **modèle économique** (TODO). Voir aussi `here-tarifs-et-parrainage.md`, cité par la mise à jour mais absent du dépôt.
+- [x] **Tarifs** (05/12) : offres fixées dans [here-offres-tarifs.md](here-offres-tarifs.md), reprises dans `src/lib/offres.ts`. Page `/tarifs` (offres particuliers et professionnels, tableau comparatif, services en option), onglet « Tarifs » dans le menu, bloc « à partir de 25 000 FCFA » sur l'accueil, question « Combien coûte Here! ? » dans la FAQ. Restent côté application : quotas par offre, paiement (moyens à fixer), filigrane de l'offre Gratuit, marque blanche, relances par appel et agents ; les boutons des offres mènent pour l'instant à l'inscription.
 - [ ] **Témoignages** : 2 ou 3 (prénom, type d'événement, nombre d'invités, une phrase), des bêta-testeurs suffisent. À fournir par IS2AC.
 - [ ] **Chiffres d'usage réels, photos d'événements, logos de partenaires** : quand ils existent.
 - [ ] **Offre professionnels** : pages wedding planners, agences, entreprises ; gestion multi-événements seulement si elle existe (aujourd'hui : plusieurs événements, pas d'équipe ni de compte agence).

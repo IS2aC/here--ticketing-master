@@ -3,17 +3,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP } from "@/lib/site";
+import { OpenChatButton } from "./chat-widget";
 
 const LINKS: [string, string][] = [
   ["#parcours", "Le parcours"],
   ["#cartes", "Les cartes"],
   ["#evenements", "Événements"],
+  ["#faq", "Questions fréquentes"],
+  ["/tarifs", "Tarifs"],
   ["/apporteurs-affaires", "Apporteurs d'affaires"],
   ["/inscription", "Créer un compte"],
   ["/connexion", "Se connecter"],
 ];
 
-export function LandingFooter() {
+export function LandingFooter({ home = true }: { home?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLParagraphElement>(null);
 
@@ -45,9 +49,19 @@ export function LandingFooter() {
               code. Vous invitez, Here! s&apos;occupe du reste.
             </p>
           </div>
+          <div className="lp-footer-contact">
+            <p className="lp-footer-label">Une question ?</p>
+            <OpenChatButton className="lp-btn lp-btn--white">Poser une question</OpenChatButton>
+            {SUPPORT_WHATSAPP && (
+              <a href={`https://wa.me/${SUPPORT_WHATSAPP}`} target="_blank" rel="noopener noreferrer">
+                WhatsApp : +{SUPPORT_WHATSAPP}
+              </a>
+            )}
+            {SUPPORT_EMAIL && <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>}
+          </div>
           <ul className="lp-footer-links">
             {LINKS.map(([href, label]) => (
-              <li key={label}>{href.startsWith("/") ? <Link href={href}>{label}</Link> : <a href={href}>{label}</a>}</li>
+              <li key={label}>{href.startsWith("/") ? <Link href={href}>{label}</Link> : <a href={home ? href : `/${href}`}>{label}</a>}</li>
             ))}
           </ul>
         </div>
@@ -57,7 +71,7 @@ export function LandingFooter() {
           </p>
         </div>
         <div className="lp-footer-bottom">
-          <p>© Here! · Ticketing Master</p>
+          <p>© 2026 Here! · Ticketing Master</p>
           <p>Invitations · WhatsApp · Accueil au QR code</p>
         </div>
       </div>

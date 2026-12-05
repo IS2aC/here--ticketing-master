@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { Analytics } from "@/components/analytics/analytics";
 import { CardCarousel } from "@/components/landing/card-carousel";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { AuthPanel } from "@/components/landing/auth-panel";
-import { ChatWidget } from "@/components/landing/chat-widget";
+import { ChatWidget, OpenChatButton } from "@/components/landing/chat-widget";
+import { FAQ } from "@/components/landing/faq";
 import { LandingFooter } from "@/components/landing/footer";
 import { LandingHeader } from "@/components/landing/header";
 import { LandingEffects } from "@/components/landing/landing-effects";
@@ -16,6 +18,7 @@ import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { TestimonialBand } from "@/components/landing/testimonial-band";
 import { TESTIMONIALS } from "@/components/landing/testimonials";
 import { WhatsAppPhone } from "@/components/landing/whatsapp-phone";
+import { PRIX_MIN, fcfa } from "@/lib/offres";
 import { SITE_URL } from "@/lib/site";
 import "./landing.css";
 
@@ -33,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: "Here!", locale: "fr_FR", type: "website" },
 };
 
-// Données structurées (schema.org) pour les moteurs de recherche. FAQPage viendra avec la FAQ (lot 3).
+// Données structurées (schema.org) pour les moteurs de recherche ; FAQPage reprend les questions de la section FAQ.
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
@@ -52,6 +55,11 @@ const JSON_LD = {
       url: `${SITE_URL}/`,
       inLanguage: "fr",
       publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: FAQ.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
     },
   ],
 };
@@ -430,6 +438,28 @@ export default function Landing({ searchParams }: PageProps<"/">) {
           <Marquee outline reverse />
         </section>
 
+        {/* ===== Tarifs (détail sur /tarifs) ===== */}
+        <section id="tarifs" className="lp-pricing" aria-labelledby="lp-pricing-title">
+          <div>
+            <div>
+              <span className="lp-chip lp-chip--red">Tarifs</span>
+              <h2 id="lp-pricing-title">
+                Gratuit pour commencer, puis à partir de <span>{fcfa(PRIX_MIN)}</span> par événement.
+              </h2>
+              <p>
+                Sans abonnement pour un mariage ou un anniversaire. Abonnements au mois pour les professionnels. Relances par appel et
+                agents d&apos;accueil en option.
+              </p>
+            </div>
+            <Link className="lp-btn lp-btn--ink lp-btn--arrow" href="/tarifs" data-umami-event="voir-tarifs">
+              Voir les tarifs
+              <span className="lp-arrow-dot">
+                <Icon name="fleche-droite" width={18} height={18} />
+              </span>
+            </Link>
+          </div>
+        </section>
+
         {/* ===== Confidentialité ===== */}
         <section id="confidentialite" className="lp-privacy">
           <a href="#compte">
@@ -444,6 +474,26 @@ export default function Landing({ searchParams }: PageProps<"/">) {
             </div>
             <span className="lp-btn lp-btn--white">Créer mon compte ↗</span>
           </a>
+        </section>
+
+        {/* ===== Questions fréquentes ===== */}
+        <section id="faq" className="lp-faq" aria-labelledby="lp-faq-title">
+          <div className="lp-faq-head">
+            <h2 id="lp-faq-title">Questions fréquentes</h2>
+            <p>Vous ne trouvez pas votre réponse ? Posez votre question, Here! vous répond tout de suite.</p>
+            <OpenChatButton className="lp-btn lp-btn--ink">Poser une question</OpenChatButton>
+          </div>
+          <div className="lp-faq-list">
+            {FAQ.map(({ q, a }) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <span className="lp-faq-plus" aria-hidden="true" />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
         </section>
 
         {/* ===== Compte ===== */}
