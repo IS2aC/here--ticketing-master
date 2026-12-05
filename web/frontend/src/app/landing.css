@@ -124,11 +124,10 @@ html.lenis, html.lenis body { height: auto; }
 .lp-hero-card h1 .red { color: var(--lp-red); }
 .lp-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 32px; }
 
-/* Trait de pinceau rouge sous « du reste. » : se dessine de gauche à droite après le titre. */
-.lp-accent { position: relative; display: inline-block; white-space: nowrap; }
-.lp-underline {
-  position: absolute; left: 4%; bottom: -.26em; width: 92%; height: .3em; fill: var(--lp-red); overflow: visible;
-  animation: lp-brush .7s cubic-bezier(.6, 0, .2, 1) .55s both;
+/* « du reste. » : lettrage rouge souligné (image), sur sa propre ligne, qui se dévoile de gauche à droite après le titre. */
+.lp-accent {
+  display: block; width: min(100%, 7.4em); height: auto; margin: .1em 0 0 -.06em;
+  animation: lp-brush .8s cubic-bezier(.6, 0, .2, 1) .45s both;
 }
 @keyframes lp-brush { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .lp-lede { font-size: 18px; line-height: 1.6; color: var(--lp-muted); margin-top: 48px; max-width: 470px; }
@@ -546,7 +545,7 @@ h2 .lp-hl, h3 .lp-hl {
   .lp-wordmark p { transition: none; }
   .lp-carousel-item img, .lp-carousel-nav button { transition: none; }
   .lp-tm-track, .lp-mq-track, .lp-float.on, .lp-typing i, .lp-wa-feed > .on,
-  .lp-hero-card h1 .ch, .lp-example-head .live, .lp-underline { animation: none; }
+  .lp-hero-card h1 .ch, .lp-example-head .live, .lp-accent { animation: none; }
   .lp-tm-viewport { overflow-x: auto; mask-image: none; }
   .lp-tm-copy, .lp-tm-rep { display: none; }
 }

@@ -60,7 +60,7 @@ const HERO = "Vous invitez. Here! s'occupe du reste.";
 
 const ACCENT = "du reste.";
 
-/** Titre de l'accueil : les lettres montent l'une après l'autre au chargement ; « du reste. » en rouge, souligné. */
+/** Titre de l'accueil : les lettres montent l'une après l'autre au chargement ; « du reste. » est une image (lettrage rouge souligné au pinceau). */
 function Letters({ text }: { text: string }) {
   let i = 0;
   const word = (w: string, red: boolean) => (
@@ -80,12 +80,15 @@ function Letters({ text }: { text: string }) {
           {word(w, false)}{" "}
         </span>
       ))}
-      <span className="lp-accent" aria-hidden="true">
-        {word("du", true)} {word("reste.", true)}
-        <svg className="lp-underline" viewBox="0 0 400 34" preserveAspectRatio="none">
-          <path d="M6 25C70 15 150 9 236 8c56-1 110 1 158 5 3 .3 3 3.6 0 3.7-58 1.4-118 3.5-176 7.4-66 4.4-136 9.6-207 13.1C3 37.4 1 26 6 25z" />
-        </svg>
-      </span>
+      <Image
+        className="lp-accent"
+        src="/images/du-reste.webp"
+        alt=""
+        width={1200}
+        height={350}
+        priority
+        sizes="(max-width: 760px) 92vw, 560px"
+      />
     </>
   );
 }
