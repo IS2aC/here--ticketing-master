@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { trackOnNextPage } from "@/lib/analytics";
 import { apiFetch, clientHeaders, type SessionResponse } from "@/lib/api";
 import { clearSessionToken, getSessionToken, setSessionToken } from "@/lib/session";
 
@@ -66,6 +67,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
 
   const session = (await response.json()) as SessionResponse;
   await setSessionToken(session.access_token, session.expires_at);
+  await trackOnNextPage("inscription");
   redirect("/tableau-de-bord");
 }
 

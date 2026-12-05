@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
+import { Analytics } from "@/components/analytics/analytics";
 import { EventShowcase } from "@/components/auth/event-showcase";
 import { CardCarousel } from "@/components/landing/card-carousel";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
@@ -184,10 +185,10 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                   <strong>0</strong> application à installer pour vos invités
                 </p>
                 <div className="lp-hero-actions">
-                  <a className="lp-btn lp-btn--red lp-btn--lg lp-btn--arrow" href="#compte">
+                  <a className="lp-btn lp-btn--red lp-btn--lg lp-btn--arrow" href="#compte" data-umami-event="cta-hero">
                     Créer mon événement <ArrowDot />
                   </a>
-                  <a className="lp-btn lp-btn--ghost lp-btn--lg" href="#parcours">
+                  <a className="lp-btn lp-btn--ghost lp-btn--lg" href="#parcours" data-umami-event="cta-hero-parcours">
                     Voir le parcours
                   </a>
                 </div>
@@ -432,6 +433,9 @@ export default function Landing({ searchParams }: PageProps<"/">) {
 
       <LandingFooter />
       <ChatWidget />
+      <Suspense fallback={null}>
+        <Analytics />
+      </Suspense>
       <LandingEffects />
       <SmoothScroll />
     </div>

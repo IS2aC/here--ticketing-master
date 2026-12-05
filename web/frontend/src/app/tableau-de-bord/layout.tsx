@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Analytics } from "@/components/analytics/analytics";
+import { TrackSignal } from "@/components/analytics/track-signal";
 import { Icon } from "@/components/icons";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "../(auth)/actions";
@@ -30,6 +32,10 @@ export default function DashboardLayout({ children }: LayoutProps<"/tableau-de-b
         </Suspense>
       </aside>
       <main className="flex min-w-0 flex-col gap-6 px-4 py-6 sm:px-8">{children}</main>
+      <Suspense fallback={null}>
+        <Analytics />
+        <TrackSignal />
+      </Suspense>
     </div>
   );
 }
