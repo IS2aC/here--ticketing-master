@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { SUPPORT_EMAIL, SUPPORT_WHATSAPP } from "@/lib/site";
-import { OpenChatButton } from "./chat-widget";
 
 const LINKS: [string, string][] = [
   ["#parcours", "Le parcours"],
@@ -47,16 +45,6 @@ export function LandingFooter() {
               Here! est le maître de cérémonie de vos événements : cartes d&apos;invitation, envoi et relances sur WhatsApp, accueil au QR
               code. Vous invitez, Here! s&apos;occupe du reste.
             </p>
-          </div>
-          <div className="lp-footer-contact">
-            <p className="lp-footer-label">Une question ?</p>
-            <OpenChatButton className="lp-btn lp-btn--white">Poser une question</OpenChatButton>
-            {SUPPORT_WHATSAPP && (
-              <a href={`https://wa.me/${SUPPORT_WHATSAPP}`} target="_blank" rel="noopener noreferrer">
-                WhatsApp : +{SUPPORT_WHATSAPP}
-              </a>
-            )}
-            {SUPPORT_EMAIL && <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>}
           </div>
           <ul className="lp-footer-links">
             {LINKS.map(([href, label]) => (

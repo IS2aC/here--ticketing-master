@@ -5,7 +5,7 @@
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "Combien coûte Here! ?",
-    a: "Un premier événement est gratuit jusqu'à 50 invités. Ensuite, vous payez par événement, sans abonnement : 25 000 FCFA (Essentiel, jusqu'à 200 invités) ou 50 000 FCFA (Premium, jusqu'à 500 invités). Les professionnels ont des abonnements au mois, à partir de 40 000 FCFA. Tout le détail est dans la section Tarifs de la page.",
+    a: "Un premier événement est gratuit jusqu'à 25 invités. Ensuite, vous payez par événement, sans abonnement : 25 000 FCFA (Essentiel, jusqu'à 100 invités) ou 50 000 FCFA (Premium, jusqu'à 200 invités). Les professionnels ont des abonnements au mois : 40 000 FCFA (Pro Starter, 300 invités par événement) ou 100 000 FCFA (Pro, 500 invités et plus). En option, une relance par appel : 100 FCFA par invité appelé, seulement ceux qui n'ont pas répondu. Tout le détail est dans la section Tarifs de la page.",
   },
   {
     q: "Mes invités doivent-ils installer une application ?",

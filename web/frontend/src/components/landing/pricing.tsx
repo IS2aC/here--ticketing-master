@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import {
+  APPELS,
   GRATUIT,
   MATRICE,
   OFFRES_PARTICULIERS,
@@ -68,7 +69,10 @@ function Valeur({ v }: { v: string | boolean }) {
   return <>{v}</>;
 }
 
-/** Section « Tarifs » de l'accueil : interrupteur particuliers / professionnels, et le comparatif complet dans une fenêtre (sans les services en option, retirés pour le moment). */
+/** Colonne de la première offre professionnelle : un trait la sépare des offres particuliers. */
+const PREMIER_PRO = 1 + OFFRES_PARTICULIERS.length;
+
+/** Section « Tarifs » de l'accueil : interrupteur particuliers / professionnels, et le comparatif complet dans une fenêtre (l'option relance par appel y figure). */
 export function Pricing() {
   const [pro, setPro] = useState(false);
   const details = useRef<HTMLDialogElement>(null);
@@ -143,6 +147,12 @@ export function Pricing() {
         ))}
       </div>
 
+      <p className="lp-pricing-option">
+        En option sur toutes les offres :{" "}
+        <b>relance par appel, {fcfa(APPELS.prixParInvite)} par invité appelé</b>
+        . Seuls les invités qui n&apos;ont pas répondu sont appelés.
+      </p>
+
       <dialog
         ref={details}
         className="lp-cmp"
@@ -167,15 +177,47 @@ export function Pricing() {
           </div>
           <div className="lp-cmp-table">
             <table>
+              <colgroup>
+                <col className="lp-cmp-c1" />
+                {TOUTES.map((o) => (
+                  <col key={o.id} />
+                ))}
+              </colgroup>
               <thead>
+                <tr className="lp-cmp-groups">
+                  <td />
+                  <th scope="colgroup" colSpan={1 + OFFRES_PARTICULIERS.length}>
+                    Particuliers <span>· par événement</span>
+                  </th>
+                  <th
+                    scope="colgroup"
+                    colSpan={OFFRES_PROS.length}
+                    className="lp-cmp-pro"
+                  >
+                    Professionnels <span>· par mois</span>
+                  </th>
+                </tr>
                 <tr>
                   <th scope="col">
                     <span className="lp-sr">Service</span>
                   </th>
-                  {TOUTES.map((o) => (
-                    <th key={o.id} scope="col">
+                  {TOUTES.map((o, i) => (
+                    <th
+                      key={o.id}
+                      scope="col"
+                      className={i === PREMIER_PRO ? "lp-cmp-pro" : undefined}
+                    >
                       {o.nom}
-                      <small>{o.prix === 0 ? "0 FCFA" : fcfa(o.prix)}</small>
+                      <small>
+                        {o.prix === 0 ? "0 FCFA" : fcfa(o.prix)}
+                        {o.periode && (
+                          <em>
+                            {o.periode === "par mois"
+                              ? " / mois"
+                              : " / événement"}
+                          </em>
+                        )}
+                      </small>
                     </th>
                   ))}
                 </tr>
@@ -185,16 +227,28 @@ export function Pricing() {
                   <tr key={r.ligne}>
                     <th scope="row">{r.ligne}</th>
                     {r.valeurs.map((v, i) => (
-                      <td key={TOUTES[i].id}>
+                      <td
+                        key={TOUTES[i].id}
+                        className={i === PREMIER_PRO ? "lp-cmp-pro" : undefined}
+                      >
                         <Valeur v={v} />
                       </td>
                     ))}
                   </tr>
                 ))}
+                <tr className="lp-cmp-option">
+                  <th scope="row">
+                    {APPELS.nom} <span>en option</span>
+                  </th>
+                  <td colSpan={TOUTES.length}>
+                    <b>{fcfa(APPELS.prixParInvite)} par invité appelé</b> ·{" "}
+                    {APPELS.detail}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
-          <p className="lp-cmp-note">* Au-delà de 1 000 invités : sur devis. Essentiel et Premium : prix pour un événement.</p>
+          <p className="lp-cmp-note">* Au-delà de 500 invités : sur devis.</p>
         </div>
       </dialog>
     </section>
