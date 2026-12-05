@@ -11,6 +11,7 @@ Une erreur ou un délai dépassé : la question va à l'équipe (l'organisateur 
 
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 import httpx
 
@@ -51,13 +52,19 @@ Règles :
 
 
 # Visiteur du site public (landing) : pas encore de compte, pas de tableau de bord.
+# Ses connaissances (questions fréquentes et tarifs) sont dans visiteur.md.
+VISITOR_KNOWLEDGE = (Path(__file__).with_name("visiteur.md")).read_text(encoding="utf-8")
+
 VISITOR_NOTE = f"""
 
 Cette fois, tu réponds à un visiteur du site public de Here!, qui n'a pas encore de compte.
 - Explique simplement ce que fait Here! et, quand c'est utile, invite-le à créer son compte
   (bouton « Créer mon compte ») pour commencer ; ne parle pas de « votre tableau de bord » comme s'il l'avait déjà.
-- Prix et tarifs : ne donne aucun chiffre ; dis que l'équipe Here! les précise une fois le compte créé.
-- Commence par {ESCALATE} seulement s'il demande à parler à quelqu'un ou si tu n'es pas sûr de la réponse."""
+- Prix et tarifs : réponds avec les offres ci-dessous, sans en inventer d'autres ; pour le détail,
+  renvoie à la section « Tarifs » de la page.
+- Commence par {ESCALATE} seulement s'il demande à parler à quelqu'un ou si tu n'es pas sûr de la réponse.
+
+{VISITOR_KNOWLEDGE}"""
 
 
 @dataclass(frozen=True)

@@ -1,11 +1,11 @@
-// Questions fréquentes de la landing. Chaque réponse décrit ce que fait l'application aujourd'hui (docs/SPECIFICATIONS.md).
-// Prix : docs/here-offres-tarifs.md (lib/offres.ts). Pas de question sur les moyens de paiement tant qu'ils ne sont pas fixés.
-// Le même texte alimente la section FAQ et les données structurées FAQPage.
+// Questions fréquentes de la bulle « Une question ? » : proposées au visiteur, avec leur réponse écrite d'avance.
+// Chaque réponse décrit ce que fait l'application aujourd'hui (docs/SPECIFICATIONS.md) ; prix : lib/offres.ts.
+// L'assistant du support a les mêmes connaissances dans web/api/app/assistant/visiteur.md : modifier les deux ensemble.
 
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "Combien coûte Here! ?",
-    a: "Un premier événement est gratuit jusqu'à 50 invités. Ensuite, vous payez par événement, sans abonnement : 25 000 FCFA (Essentiel, jusqu'à 200 invités) ou 50 000 FCFA (Premium, jusqu'à 500 invités). Les professionnels ont des abonnements au mois, à partir de 40 000 FCFA. Tout le détail est sur la page Tarifs.",
+    a: "Un premier événement est gratuit jusqu'à 50 invités. Ensuite, vous payez par événement, sans abonnement : 25 000 FCFA (Essentiel, jusqu'à 200 invités) ou 50 000 FCFA (Premium, jusqu'à 500 invités). Les professionnels ont des abonnements au mois, à partir de 40 000 FCFA. Tout le détail est dans la section Tarifs de la page.",
   },
   {
     q: "Mes invités doivent-ils installer une application ?",

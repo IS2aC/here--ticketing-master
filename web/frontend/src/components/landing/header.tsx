@@ -9,7 +9,7 @@ const LINKS = [
   { href: "#parcours", label: "Le parcours" },
   { href: "#cartes", label: "Les cartes" },
   { href: "#evenements", label: "Événements" },
-  { href: "/tarifs", label: "Tarifs" },
+  { href: "#tarifs", label: "Tarifs" },
   { href: "/apporteurs-affaires", label: "Apporteurs d'affaires" },
 ];
 
@@ -29,9 +29,7 @@ function Close() {
   );
 }
 
-/** En-tête de la landing. Sur une autre page (`home` faux), les ancres renvoient vers les sections de l'accueil. */
-export function LandingHeader({ home = true }: { home?: boolean }) {
-  const at = (href: string) => (href.startsWith("#") && !home ? `/${href}` : href);
+export function LandingHeader() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -54,12 +52,12 @@ export function LandingHeader({ home = true }: { home?: boolean }) {
       <header className="lp-header">
         <nav className="lp-nav" aria-label="Principale">
           <div className="lp-nav-left">
-            <a className="lp-logo-box" href={at("#top")} aria-label={home ? "Here!, retour en haut" : "Here!, accueil"}>
+            <a className="lp-logo-box" href="#top" aria-label="Here!, retour en haut">
               <Image src="/brand/logo-horizontal.svg" alt="Here!" width={88} height={30} preload />
             </a>
             <ul className="lp-nav-links">
               {LINKS.map((l) => (
-                <li key={l.href}>{l.href.startsWith("/") ? <Link href={l.href}>{l.label}</Link> : <a href={at(l.href)}>{l.label}</a>}</li>
+                <li key={l.href}>{l.href.startsWith("/") ? <Link href={l.href}>{l.label}</Link> : <a href={l.href}>{l.label}</a>}</li>
               ))}
             </ul>
           </div>
@@ -67,7 +65,7 @@ export function LandingHeader({ home = true }: { home?: boolean }) {
             <Link className="lp-nav-login" href="/connexion">
               Se connecter
             </Link>
-            <a className="lp-btn lp-btn--ink lp-btn--arrow lp-cta-start" href={home ? "#compte" : "/inscription"} data-umami-event="cta-header">
+            <a className="lp-btn lp-btn--ink lp-btn--arrow lp-cta-start" href="#compte" data-umami-event="cta-header">
               Créer mon compte
               <span className="lp-arrow-dot">
                 <Icon name="fleche-droite" width={18} height={18} />
@@ -94,7 +92,7 @@ export function LandingHeader({ home = true }: { home?: boolean }) {
                 {l.label}
               </Link>
             ) : (
-              <a key={l.href} href={at(l.href)} onClick={close}>
+              <a key={l.href} href={l.href} onClick={close}>
                 {l.label}
               </a>
             ),
@@ -104,7 +102,7 @@ export function LandingHeader({ home = true }: { home?: boolean }) {
           <Link className="lp-btn lp-btn--ghost" href="/connexion" onClick={close}>
             Se connecter
           </Link>
-          <a className="lp-btn lp-btn--red lp-btn--arrow" href={home ? "#compte" : "/inscription"} onClick={close} data-umami-event="cta-menu-mobile">
+          <a className="lp-btn lp-btn--red lp-btn--arrow" href="#compte" onClick={close} data-umami-event="cta-menu-mobile">
             Créer mon compte
             <span className="lp-arrow-dot">
               <Icon name="fleche-droite" width={18} height={18} />
