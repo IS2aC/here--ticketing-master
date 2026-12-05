@@ -407,6 +407,25 @@ h2 .lp-hl, h3 .lp-hl {
 .lp-privacy .lp-btn { flex: none; }
 
 /* ===== Compte ===== */
+/* Questions fréquentes : titre collé à gauche, questions dépliables à droite (details/summary, sans JavaScript). */
+.lp-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 64px; padding: 32px 56px 128px; }
+.lp-faq-head { position: sticky; top: 112px; align-self: start; display: flex; flex-direction: column; align-items: flex-start; }
+.lp-faq-head h2 { font-size: max(36px, 4vw); line-height: 1; }
+.lp-faq-head p { font-size: 18px; line-height: 1.6; color: var(--lp-muted); max-width: 380px; margin: 20px 0 28px; }
+.lp-faq-list { border-top: 1px solid var(--lp-line); }
+.lp-faq details { border-bottom: 1px solid var(--lp-line); }
+.lp-faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; padding: 20px 0;
+  font-family: var(--font-heading); font-weight: 700; font-size: 19px; line-height: 1.35; letter-spacing: -0.01em; cursor: pointer; list-style: none;
+}
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq summary:hover { color: var(--lp-red-dark); }
+.lp-faq-plus { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--lp-line); transition: background-color .2s var(--lp-ease), transform .25s var(--lp-ease); }
+.lp-faq-plus::before, .lp-faq-plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 1px; background: currentColor; }
+.lp-faq-plus::after { transform: rotate(90deg); }
+.lp-faq details[open] .lp-faq-plus { background: var(--lp-red); color: #fff; box-shadow: none; transform: rotate(45deg); }
+.lp-faq details p { font-size: 17px; line-height: 1.65; color: var(--lp-muted); max-width: 640px; padding: 0 56px 24px 0; }
+
 .lp-contact { background: var(--lp-ink); color: #fff; padding: 128px 32px 96px; border-radius: 48px 48px 0 0; position: relative; overflow: hidden; }
 .lp-contact::before { content: ""; position: absolute; left: -10%; top: -30%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(225, 6, 0, .28), transparent); pointer-events: none; }
 .lp-contact-grid { position: relative; display: grid; grid-template-columns: 1fr 560px; gap: 48px; padding: 0 20px 0 24px; }
@@ -424,6 +443,10 @@ h2 .lp-hl, h3 .lp-hl {
 .lp-footer-inner { padding: 80px 40px 32px; }
 .lp-footer-top { display: flex; justify-content: space-between; gap: 40px; }
 .lp-footer-top p { margin-top: 24px; max-width: 420px; color: rgba(255, 255, 255, .72); line-height: 1.625; }
+.lp-footer-contact { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.lp-footer-top .lp-footer-label { margin-top: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--lp-red-bright); }
+.lp-footer-contact a { color: rgba(255, 255, 255, .72); transition: color .15s; }
+.lp-footer-contact a:hover { color: #fff; }
 .lp-footer-links { display: grid; grid-template-columns: auto auto; column-gap: 56px; align-content: start; }
 .lp-footer-links a { display: flex; align-items: center; height: 44px; color: rgba(255, 255, 255, .72); white-space: nowrap; transition: color .15s; }
 .lp-footer-links a:hover { color: #fff; }
@@ -496,6 +519,15 @@ h2 .lp-hl, h3 .lp-hl {
 }
 
 /* ===== Téléphone ===== */
+@media (max-width: 1023px) {
+  .lp-faq { grid-template-columns: 1fr; gap: 32px; padding: 32px 32px 96px; }
+  .lp-faq-head { position: static; }
+}
+@media (max-width: 767px) {
+  .lp-faq { padding: 16px 20px 72px; }
+  .lp-faq summary { font-size: 17px; min-height: 64px; }
+  .lp-faq details p { font-size: 16px; padding-right: 0; }
+}
 @media (max-width: 767px) {
   .lp-header { padding: 16px 16px 0; }
   .lp-nav-links, .lp-nav-login, .lp-cta-start { display: none; }
@@ -546,6 +578,7 @@ h2 .lp-hl, h3 .lp-hl {
   .lp-carousel-item img, .lp-carousel-nav button { transition: none; }
   .lp-tm-track, .lp-mq-track, .lp-float.on, .lp-typing i, .lp-wa-feed > .on,
   .lp-hero-card h1 .ch, .lp-example-head .live, .lp-accent { animation: none; }
+  .lp-faq-plus { transition: none; }
   .lp-tm-viewport { overflow-x: auto; mask-image: none; }
   .lp-tm-copy, .lp-tm-rep { display: none; }
 }

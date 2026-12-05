@@ -6,7 +6,8 @@ import { Analytics } from "@/components/analytics/analytics";
 import { CardCarousel } from "@/components/landing/card-carousel";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { AuthPanel } from "@/components/landing/auth-panel";
-import { ChatWidget } from "@/components/landing/chat-widget";
+import { ChatWidget, OpenChatButton } from "@/components/landing/chat-widget";
+import { FAQ } from "@/components/landing/faq";
 import { LandingFooter } from "@/components/landing/footer";
 import { LandingHeader } from "@/components/landing/header";
 import { LandingEffects } from "@/components/landing/landing-effects";
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: "Here!", locale: "fr_FR", type: "website" },
 };
 
-// Données structurées (schema.org) pour les moteurs de recherche. FAQPage viendra avec la FAQ (lot 3).
+// Données structurées (schema.org) pour les moteurs de recherche ; FAQPage reprend les questions de la section FAQ.
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
@@ -52,6 +53,11 @@ const JSON_LD = {
       url: `${SITE_URL}/`,
       inLanguage: "fr",
       publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: FAQ.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
     },
   ],
 };
@@ -444,6 +450,26 @@ export default function Landing({ searchParams }: PageProps<"/">) {
             </div>
             <span className="lp-btn lp-btn--white">Créer mon compte ↗</span>
           </a>
+        </section>
+
+        {/* ===== Questions fréquentes ===== */}
+        <section id="faq" className="lp-faq" aria-labelledby="lp-faq-title">
+          <div className="lp-faq-head">
+            <h2 id="lp-faq-title">Questions fréquentes</h2>
+            <p>Vous ne trouvez pas votre réponse ? Posez votre question, Here! vous répond tout de suite.</p>
+            <OpenChatButton className="lp-btn lp-btn--ink">Poser une question</OpenChatButton>
+          </div>
+          <div className="lp-faq-list">
+            {FAQ.map(({ q, a }) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <span className="lp-faq-plus" aria-hidden="true" />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
         </section>
 
         {/* ===== Compte ===== */}
