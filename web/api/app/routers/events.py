@@ -17,7 +17,7 @@ from app.models import (
     RsvpStatus,
     User,
 )
-from app.plans import NoPlanAvailable, choose_plan
+from app.plans import NoPlanAvailable, choose_plan, count_subscription_event
 from app.schemas import (
     CategoryOut,
     EventCreate,
@@ -187,12 +187,13 @@ async def create_event(body: EventCreate, auth: CurrentAuth, db: DbSession) -> E
     now = datetime.now(UTC)
     try:
         plan, credit = await choose_plan(db, user, now)
-    except NoPlanAvailable:
+    except NoPlanAvailable as refused:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
             detail={
                 "code": "plan_required",
-                "message": "Votre événement gratuit est déjà utilisé. Pour créer un nouvel événement, "
+                "message": str(refused)
+                or "Votre événement gratuit est déjà utilisé. Pour créer un nouvel événement, "
                 "choisissez l'offre Essentiel ou Premium : l'équipe Here! l'active dès réception du paiement.",
             },
         ) from None
@@ -203,6 +204,8 @@ async def create_event(body: EventCreate, auth: CurrentAuth, db: DbSession) -> E
         credit.used_at, credit.event_id = now, event.id
     elif plan == EventPlan.gratuit:
         user.free_event_at = now
+    else:
+        count_subscription_event(user, now)
     db.add_all(GuestCategory(event_id=event.id, name=name) for name in body.categories)
     await db.commit()
     await db.refresh(event)

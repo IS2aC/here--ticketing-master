@@ -26,6 +26,7 @@ const event: EventOut = {
   updated_at: "2027-01-01T00:00:00Z",
   rsvp_deadline: null,
   track_entries: false,
+  plan: "premium",
 };
 
 type Reply = { status: number; body: unknown };
@@ -37,6 +38,7 @@ const generate = vi.fn<(body: unknown, signal?: AbortSignal) => Promise<Reply>>(
 vi.mock("@/lib/events", async (original) => ({
   ...(await original<typeof import("@/lib/events")>()),
   getEvent: vi.fn(async () => event),
+  countAiGeneration: vi.fn(async () => null),
 }));
 vi.mock("@/creative-engine/server/imageGeneration/service", () => ({
   imageGenerationService: () => ({
@@ -83,5 +85,17 @@ describe("génération d'une carte d'hommage", () => {
     expect(response.status).toBe(200);
     const body = generate.mock.calls[0]![0] as { references: unknown[] };
     expect(body.references).toHaveLength(1);
+  });
+});
+
+describe("offre de l'événement", () => {
+  it("refuse sans appeler le fournisseur quand l'offre n'a plus de cartes IA", async () => {
+    const { countAiGeneration } = await import("@/lib/events");
+    vi.mocked(countAiGeneration).mockResolvedValueOnce("Vous avez utilisé les 3 cartes IA de l'offre Essentiel.");
+    generate.mockClear();
+    const response = await call("mariage");
+    expect(response.status).toBe(409);
+    expect(((await response.json()) as { error: { message: string } }).error.message).toContain("3 cartes IA");
+    expect(generate).not.toHaveBeenCalled();
   });
 });

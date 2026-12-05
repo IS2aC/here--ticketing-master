@@ -29,6 +29,7 @@ from app.models import (
     RsvpStatus,
 )
 from app.phone import normalize_phone
+from app.plans import ensure_guest_room
 from app.routers.events import owned_event
 from app.routers.invitations import responses_until
 from app.schemas import (
@@ -256,6 +257,7 @@ async def approve(
             status.HTTP_409_CONFLICT,
             detail={"message": f"Déjà dans la liste : {same}. Refusez cette demande."},
         )
+    await ensure_guest_room(db, event, 1)
     guest = Guest(
         event_id=event.id,
         category_id=category_id,

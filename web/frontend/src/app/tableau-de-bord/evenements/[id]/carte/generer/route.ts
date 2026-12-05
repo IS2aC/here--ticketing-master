@@ -2,7 +2,7 @@ import type { ReferenceImage } from "@/creative-engine/integrations/ai/contract"
 import { imageGenerationService } from "@/creative-engine/server/imageGeneration/service";
 import { cardImagePrompt, isTribute, MAX_PHOTOS, MAX_PORTRAITS, MAX_REQUEST_LENGTH } from "@/lib/card/imagePrompt";
 import { cardFacts } from "@/lib/card/proposals";
-import { getEvent } from "@/lib/events";
+import { countAiGeneration, getEvent } from "@/lib/events";
 
 // « Créer avec l'IA » (lots D2 et D3) : pré-prompt du type d'événement + demande de l'organisateur + données de
 // l'événement + photos de référence → une illustration sans texte, au format de la carte. L'éditeur compose
@@ -37,6 +37,10 @@ export async function POST(request: Request, { params }: RouteContext<"/tableau-
       data: Buffer.from(await file.arrayBuffer()).toString("base64"),
     })),
   );
+
+  // Offre de l'événement : refus en Gratuit, 3 générations en Essentiel (comptées par l'API, même en cas d'échec).
+  const refused = await countAiGeneration(event.id);
+  if (refused) return Response.json({ error: { code: "plan_limit", message: refused } }, { status: 409 });
 
   const sizes = capabilities.sizes ?? [];
   // Format portrait 4:5 si le fournisseur le connaît, sinon son format par défaut (le moteur recadre).

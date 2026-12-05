@@ -64,6 +64,9 @@ class User(Base):
     subscription_until: Mapped[datetime | None]
     # Création de l'événement gratuit du compte : un seul par compte.
     free_event_at: Mapped[datetime | None]
+    # Événements créés avec l'abonnement pendant le mois commencé le month_events_since (quota Pro Starter).
+    month_events: Mapped[int] = mapped_column(server_default="0")
+    month_events_since: Mapped[date | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
