@@ -9,6 +9,7 @@ from app.models import (
     CallOutcome,
     CardStyle,
     ContactStatus,
+    EventPlan,
     EventStatus,
     EventType,
     ImportStatus,
@@ -231,6 +232,7 @@ class EventOut(BaseModel):
     description: str | None
     rsvp_deadline: datetime | None
     track_entries: bool
+    plan: EventPlan
     categories: list[CategoryOut]
     stats: EventStats
     created_at: datetime

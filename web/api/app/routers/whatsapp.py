@@ -32,6 +32,7 @@ from app.models import (
     RsvpStatus,
     User,
 )
+from app.plans import ensure_reminder_dates, reminder_dates_limit
 from app.routers.events import owned_event
 from app.routers.invitations import responses_until
 from app.schemas import (
@@ -130,9 +131,11 @@ async def _overview(db: AsyncSession, event: Event, owner: User) -> WhatsAppOver
         configured=provider.configured,
         reminders_enabled=event.whatsapp_reminders_enabled,
         reminder_days_before=settings.reminder_days_before,
-        reminder_dates=reminder_dates(event.starts_at, event.reminder_dates),
+        reminder_dates=reminder_dates(
+            event.starts_at, event.reminder_dates, event.plan
+        ),
         reminder_dates_chosen=event.reminder_dates is not None,
-        max_reminder_dates=MAX_REMINDER_DATES,
+        max_reminder_dates=min(MAX_REMINDER_DATES, reminder_dates_limit(event.plan)),
         day_before_option=_day_before(owner),
         day_before_enabled=event.day_before_enabled,
         day_before_at=day_before_moment(event.starts_at),
@@ -217,7 +220,8 @@ def _checked_reminder_dates(event: Event, days: list[date] | None) -> list[date]
     chosen = sorted(set(days))
     if len(chosen) > MAX_REMINDER_DATES:
         raise _refused(f"{MAX_REMINDER_DATES} dates de relance au maximum.")
-    current = set(reminder_dates(event.starts_at, event.reminder_dates))
+    ensure_reminder_dates(event, len(chosen))
+    current = set(reminder_dates(event.starts_at, event.reminder_dates, event.plan))
     stop = timedelta(hours=get_settings().whatsapp_reminder_stop_hours)
     for day in set(chosen) - current:
         if day < now().date():

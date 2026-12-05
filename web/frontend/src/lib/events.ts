@@ -25,6 +25,7 @@ export type EventOut = {
   updated_at: string;
   rsvp_deadline: string | null;
   track_entries: boolean; // « Gérer les entrées et sorties »
+  plan: "gratuit" | "essentiel" | "premium" | "pro_starter" | "pro"; // offre (docs/plan-offres-app.md)
 };
 
 async function get(path: string): Promise<Response> {
@@ -51,6 +52,18 @@ export async function getEvent(id: string): Promise<EventOut> {
   if (response.status === 404 || response.status === 422) notFound();
   if (!response.ok) throw new Error(`API /v1/events/${id} : ${response.status}`);
   return response.json();
+}
+
+/** Compte une génération de carte par l'IA avant de la lancer. null : permise ; sinon le message du refus
+ * (l'offre de l'événement n'en a plus). */
+export async function countAiGeneration(id: string): Promise<string | null> {
+  const response = await apiFetch(`/v1/events/${encodeURIComponent(id)}/card/ai-generations`, {
+    method: "POST",
+    token: await getSessionToken(),
+  });
+  if (response.ok) return null;
+  const body = (await response.json().catch(() => null)) as { detail?: { message?: string } } | null;
+  return body?.detail?.message ?? "La génération a échoué. Réessayez.";
 }
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", {

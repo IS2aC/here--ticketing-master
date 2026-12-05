@@ -37,8 +37,9 @@ export async function saveGuest(eventId: string, guestId: string | null, _: Gues
   const response = await call(guestId ? `/v1/guests/${encodeURIComponent(guestId)}` : `/v1/events/${encodeURIComponent(eventId)}/guests`, guestId ? "PATCH" : "POST", body);
   if (!response) return { message: UNAVAILABLE, values };
   if (response.status === 400 || response.status === 409) {
-    const { detail } = (await response.json()) as { detail: { field: string; message: string } };
-    return { errors: { [detail.field]: detail.message }, values };
+    const { detail } = (await response.json()) as { detail: { field?: string; message: string } };
+    // Sans champ : limite d'invités de l'offre atteinte.
+    return detail.field ? { errors: { [detail.field]: detail.message }, values } : { message: detail.message, values };
   }
   if (response.status === 422) {
     const { detail } = (await response.json()) as { detail: { loc: (string | number)[] }[] };
