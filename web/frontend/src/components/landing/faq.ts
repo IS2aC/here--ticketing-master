@@ -1,8 +1,12 @@
 // Questions fréquentes de la landing. Chaque réponse décrit ce que fait l'application aujourd'hui (docs/SPECIFICATIONS.md).
-// Pas de question sur les prix ni le paiement tant que le modèle économique n'est pas fixé (TODO.md).
+// Prix : docs/here-offres-tarifs.md (lib/offres.ts). Pas de question sur les moyens de paiement tant qu'ils ne sont pas fixés.
 // Le même texte alimente la section FAQ et les données structurées FAQPage.
 
 export const FAQ: { q: string; a: string }[] = [
+  {
+    q: "Combien coûte Here! ?",
+    a: "Un premier événement est gratuit jusqu'à 50 invités. Ensuite, vous payez par événement, sans abonnement : 25 000 FCFA (Essentiel, jusqu'à 200 invités) ou 50 000 FCFA (Premium, jusqu'à 500 invités). Les professionnels ont des abonnements au mois, à partir de 40 000 FCFA. Tout le détail est sur la page Tarifs.",
+  },
   {
     q: "Mes invités doivent-ils installer une application ?",
     a: "Non. Ils reçoivent un message WhatsApp avec leur carte et un lien. Leur page s'ouvre dans le navigateur du téléphone, sans compte ni application.",

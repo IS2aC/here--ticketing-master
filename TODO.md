@@ -52,7 +52,7 @@ Le MVP est fonctionnel (05/11). Priorités : la section **Urgent** d'abord ; tou
   - **pipeline** : deux DesignSpec aux compositions réellement différentes, photo / textes / accès en trois calques éditables, export et QA rattachés à chaque invitation, envoi bloqué si le QR ne correspond pas ;
   - **grille de notation** : bloquants oui/non (données exactes, aucune coupe, QR décodé après export), puis direction 25 %, hiérarchie 25 %, photo ou composition 20 %, intégration de l'accès 20 %, finition 10 % ; pour chaque duel, un défaut concret par carte et « je l'enverrais telle quelle ». À reporter dans la page de notation et le critique ;
   - premier test conseillé : mariage avec photo du couple, dot avec familles et référence culturelle, anniversaire portrait + âge, chacun avec un nom long et une photo difficile à recadrer.
-- [ ] **Modèle économique**, à partir des coûts d'exploitation et des prix du marché.
+- [ ] **Modèle économique**, à partir des coûts d'exploitation et des prix du marché. Offres et prix de lancement fixés le 05/12 : [docs/here-offres-tarifs.md](docs/here-offres-tarifs.md), affichés sur la landing et `/tarifs`. Reste à les appliquer dans l'application (quotas, paiement, options).
   - Coûts : OpenRouter et Gemini (textes et images), WasenderAPI (numéros), hébergement (Dokploy, base, stockage des images), support humain (conseillère).
   - Marché : prix des faire-part et invitations numériques, des wedding planners et des services de confirmation de présence, en Côte d'Ivoire et en Afrique de l'Ouest.
   - À trancher : offre gratuite, prix par événement ou par invité, options payantes (relances à la demande, rappel la veille, cartes IA, numéros dédiés).

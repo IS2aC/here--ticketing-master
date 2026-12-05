@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { Analytics } from "@/components/analytics/analytics";
@@ -17,6 +18,7 @@ import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { TestimonialBand } from "@/components/landing/testimonial-band";
 import { TESTIMONIALS } from "@/components/landing/testimonials";
 import { WhatsAppPhone } from "@/components/landing/whatsapp-phone";
+import { PRIX_MIN, fcfa } from "@/lib/offres";
 import { SITE_URL } from "@/lib/site";
 import "./landing.css";
 
@@ -434,6 +436,28 @@ export default function Landing({ searchParams }: PageProps<"/">) {
         <section id="evenements" className="lp-marquee" aria-label="Types d'événements">
           <Marquee />
           <Marquee outline reverse />
+        </section>
+
+        {/* ===== Tarifs (détail sur /tarifs) ===== */}
+        <section id="tarifs" className="lp-pricing" aria-labelledby="lp-pricing-title">
+          <div>
+            <div>
+              <span className="lp-chip lp-chip--red">Tarifs</span>
+              <h2 id="lp-pricing-title">
+                Gratuit pour commencer, puis à partir de <span>{fcfa(PRIX_MIN)}</span> par événement.
+              </h2>
+              <p>
+                Sans abonnement pour un mariage ou un anniversaire. Abonnements au mois pour les professionnels. Relances par appel et
+                agents d&apos;accueil en option.
+              </p>
+            </div>
+            <Link className="lp-btn lp-btn--ink lp-btn--arrow" href="/tarifs" data-umami-event="voir-tarifs">
+              Voir les tarifs
+              <span className="lp-arrow-dot">
+                <Icon name="fleche-droite" width={18} height={18} />
+              </span>
+            </Link>
+          </div>
         </section>
 
         {/* ===== Confidentialité ===== */}

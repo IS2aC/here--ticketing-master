@@ -106,7 +106,7 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 
 ### Lot 7 : bloqué par des contenus ou des décisions
 
-- [ ] **Tarifs** : en FCFA, particuliers et professionnels, limites d'invités, crédits IA, coût WhatsApp, frais éventuels, moyens de paiement, un bouton par offre. Bloqué par le **modèle économique** (TODO). Voir aussi `here-tarifs-et-parrainage.md`, cité par la mise à jour mais absent du dépôt.
+- [x] **Tarifs** (05/12) : offres fixées dans [here-offres-tarifs.md](here-offres-tarifs.md), reprises dans `src/lib/offres.ts`. Page `/tarifs` (offres particuliers et professionnels, tableau comparatif, services en option), onglet « Tarifs » dans le menu, bloc « à partir de 25 000 FCFA » sur l'accueil, question « Combien coûte Here! ? » dans la FAQ. Restent côté application : quotas par offre, paiement (moyens à fixer), filigrane de l'offre Gratuit, marque blanche, relances par appel et agents ; les boutons des offres mènent pour l'instant à l'inscription.
 - [ ] **Témoignages** : 2 ou 3 (prénom, type d'événement, nombre d'invités, une phrase), des bêta-testeurs suffisent. À fournir par IS2AC.
 - [ ] **Chiffres d'usage réels, photos d'événements, logos de partenaires** : quand ils existent.
 - [ ] **Offre professionnels** : pages wedding planners, agences, entreprises ; gestion multi-événements seulement si elle existe (aujourd'hui : plusieurs événements, pas d'équipe ni de compte agence).

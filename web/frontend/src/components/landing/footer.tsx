@@ -11,12 +11,13 @@ const LINKS: [string, string][] = [
   ["#cartes", "Les cartes"],
   ["#evenements", "Événements"],
   ["#faq", "Questions fréquentes"],
+  ["/tarifs", "Tarifs"],
   ["/apporteurs-affaires", "Apporteurs d'affaires"],
   ["/inscription", "Créer un compte"],
   ["/connexion", "Se connecter"],
 ];
 
-export function LandingFooter() {
+export function LandingFooter({ home = true }: { home?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLParagraphElement>(null);
 
@@ -60,7 +61,7 @@ export function LandingFooter() {
           </div>
           <ul className="lp-footer-links">
             {LINKS.map(([href, label]) => (
-              <li key={label}>{href.startsWith("/") ? <Link href={href}>{label}</Link> : <a href={href}>{label}</a>}</li>
+              <li key={label}>{href.startsWith("/") ? <Link href={href}>{label}</Link> : <a href={home ? href : `/${href}`}>{label}</a>}</li>
             ))}
           </ul>
         </div>

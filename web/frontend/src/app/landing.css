@@ -93,7 +93,7 @@ html.lenis, html.lenis body { height: auto; }
 .lp-logo-box { display: flex; align-items: center; justify-content: center; width: 120px; height: 56px; }
 .lp-logo-box img { width: 88px; height: auto; }
 .lp-nav-links { display: flex; align-items: center; gap: 4px; height: 56px; padding: 6px; }
-.lp-nav-links a { display: flex; align-items: center; height: 44px; padding: 0 16px; font-size: 15px; font-weight: 500; border-radius: 12px; transition: background-color .15s var(--lp-ease); }
+.lp-nav-links a { display: flex; align-items: center; height: 44px; white-space: nowrap; padding: 0 16px; font-size: 15px; font-weight: 500; border-radius: 12px; transition: background-color .15s var(--lp-ease); }
 .lp-nav-links a:hover { background: var(--lp-bg); }
 .lp-nav-login { display: flex; align-items: center; height: 56px; padding: 0 20px; font-size: 15px; font-weight: 600; }
 .lp-nav-login:hover { color: var(--lp-red-dark); }
@@ -508,12 +508,13 @@ h2 .lp-hl, h3 .lp-hl {
   .lp-contact-left { padding-top: 0; }
 }
 
-@media (min-width: 768px) and (max-width: 1100px) {
+@media (min-width: 768px) and (max-width: 1279px) {
   .lp-nav-links a { padding: 0 10px; font-size: 14px; }
   .lp-nav-login { padding: 0 14px; }
   .lp-logo-box { width: 104px; }
 }
-@media (min-width: 768px) and (max-width: 1023px) {
+/* Cinq liens : sous 1200 px ils passent dans le menu. */
+@media (min-width: 768px) and (max-width: 1199px) {
   .lp-nav-links { display: none; }
   .lp-menu-btn { display: grid; }
 }
@@ -581,4 +582,84 @@ h2 .lp-hl, h3 .lp-hl {
   .lp-faq-plus { transition: none; }
   .lp-tm-viewport { overflow-x: auto; mask-image: none; }
   .lp-tm-copy, .lp-tm-rep { display: none; }
+}
+
+/* ===== Page Tarifs ===== */
+.tf { padding: 152px 32px 120px; }
+.tf h2 { font-size: max(30px, 3vw); line-height: 1.05; }
+.tf-hero { max-width: 980px; }
+.tf-hero h1 { font-size: max(40px, 5vw); line-height: .98; margin-top: 24px; }
+.tf-red { color: var(--lp-red); }
+.tf-hero > p { font-size: 18px; line-height: 1.6; color: var(--lp-muted); max-width: 640px; margin-top: 24px; }
+.tf-group, .tf-compare, .tf-options { margin-top: 96px; }
+.tf-group-sub { font-size: 17px; line-height: 1.6; color: var(--lp-muted); margin-top: 10px; max-width: 640px; }
+.tf-grid { display: grid; gap: 16px; margin-top: 32px; align-items: stretch; }
+.tf-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tf-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: calc((100% - 32px) / 3 * 2 + 16px); }
+.tf-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.tf-offer { position: relative; display: flex; flex-direction: column; padding: 32px 28px; border-radius: var(--lp-r-lg); background: #fff; box-shadow: inset 0 0 0 1px var(--lp-line); }
+.tf-offer--top { background: var(--lp-ink); color: #fff; box-shadow: none; }
+.tf-badge { position: absolute; top: 24px; right: 24px; padding: 6px 12px; border-radius: 999px; background: var(--lp-red); color: #fff; font-size: 12px; font-weight: 700; }
+.tf-offer h3 { font-size: 26px; line-height: 1.1; }
+.tf-for { font-size: 15px; line-height: 1.5; color: var(--lp-muted); margin-top: 8px; min-height: 45px; }
+.tf-offer--top .tf-for { color: rgba(255, 255, 255, .7); }
+.tf-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 24px; }
+.tf-price b { font-family: var(--font-heading); font-weight: 800; font-size: 36px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+.tf-price span { font-size: 15px; color: var(--lp-muted); }
+.tf-offer--top .tf-price span { color: rgba(255, 255, 255, .7); }
+.tf-cta { justify-content: center; margin-top: 24px; }
+.tf-offer ul { display: grid; gap: 12px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--lp-line); font-size: 15px; line-height: 1.45; }
+.tf-offer--top ul { border-color: rgba(255, 255, 255, .15); }
+.tf-offer li { display: flex; gap: 10px; align-items: flex-start; }
+.tf-offer li svg { flex: none; margin-top: 2px; color: var(--lp-red); }
+.tf-offer--top li svg { color: var(--lp-red-bright); }
+
+.tf-table-wrap { margin-top: 32px; overflow-x: auto; border-radius: var(--lp-r-lg); background: #fff; box-shadow: inset 0 0 0 1px var(--lp-line); }
+.tf-table-wrap table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 15px; }
+.tf-table-wrap th, .tf-table-wrap td { padding: 16px 18px; text-align: center; border-bottom: 1px solid var(--lp-line); }
+.tf-table-wrap tbody tr:last-child > * { border-bottom: 0; }
+.tf-table-wrap thead th { font-family: var(--font-heading); font-weight: 700; font-size: 16px; }
+.tf-table-wrap tbody th { text-align: left; font-weight: 600; width: 26%; }
+.tf-table-wrap td { color: var(--lp-muted); }
+.tf-yes { color: var(--lp-red); vertical-align: middle; }
+.tf-no { color: var(--lp-line); }
+
+.tf-option { padding: 28px 24px; border-radius: var(--lp-r-lg); background: #fff; box-shadow: inset 0 0 0 1px var(--lp-line); }
+.tf-option h3 { font-size: 20px; line-height: 1.2; }
+.tf-option-price { font-family: var(--font-heading); font-weight: 800; font-size: 18px; color: var(--lp-red-dark); margin-top: 10px; }
+.tf-option p:last-child { font-size: 15px; line-height: 1.55; color: var(--lp-muted); margin-top: 12px; }
+
+.tf-end { margin-top: 112px; padding: 64px 48px; border-radius: var(--lp-r-xl); background: var(--lp-ink); color: #fff; }
+.tf-end h2 { font-size: max(32px, 3.6vw); }
+.tf-end p { font-size: 18px; line-height: 1.6; color: rgba(255, 255, 255, .75); max-width: 560px; margin-top: 16px; }
+.tf-end-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+/* Bloc « Tarifs » de l'accueil */
+.lp-pricing { padding: 0 32px 24px; }
+.lp-pricing > div { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 48px; border-radius: var(--lp-r-xl); background: #fff; box-shadow: inset 0 0 0 1px var(--lp-line); }
+.lp-pricing h2 { font-size: max(30px, 3.4vw); line-height: 1.02; }
+.lp-pricing h2 span { color: var(--lp-red); white-space: nowrap; }
+.lp-pricing p { font-size: 17px; line-height: 1.6; color: var(--lp-muted); margin-top: 12px; max-width: 620px; }
+.lp-pricing .lp-btn { flex: none; }
+
+@media (max-width: 1023px) {
+  .tf-grid--3 { grid-template-columns: 1fr; max-width: 560px; }
+  .tf-grid--2 { grid-template-columns: 1fr; max-width: 560px; }
+  .tf-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-pricing > div { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 767px) {
+  .tf { padding: 120px 20px 80px; }
+  .tf-group, .tf-compare, .tf-options { margin-top: 72px; }
+  .tf-grid--4 { grid-template-columns: 1fr; }
+  .tf-end { padding: 40px 24px; }
+  .lp-pricing { padding: 0 20px 16px; }
+  .lp-pricing > div { padding: 32px 24px; }
+}
+/* Tableau comparatif : la colonne des libellés reste visible quand on fait défiler les offres (mobile). */
+.tf-table-wrap tbody th, .tf-table-wrap thead th:first-child { position: sticky; left: 0; z-index: 1; background: #fff; }
+@media (max-width: 767px) {
+  .tf-table-wrap table { min-width: 720px; font-size: 14px; }
+  .tf-table-wrap tbody th { width: 150px; min-width: 150px; box-shadow: 1px 0 0 var(--lp-line); }
 }
