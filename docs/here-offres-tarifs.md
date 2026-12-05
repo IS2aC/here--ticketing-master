@@ -110,6 +110,8 @@ Positionnement : Here! **remplace les cartons d'invitation papier** (150 000 à 
 
 ## 6. Options payantes (toutes offres)
 
+> **En pause (décision du 05/12/2026)** : ni affichées sur la landing ni proposées par l'assistant, pour le moment. Les réductions sur les options (-15 %, -20 %) sont retirées des offres affichées avec elles.
+
 | Option | Prix proposé | Détail |
 |--------|--------------|--------|
 | **Relances par appel** | **300 FCFA par invité appelé** | Jusqu'à 2 tentatives d'appel par invité ; résultat (confirmé / décliné / injoignable) remonté dans le tableau de bord. |

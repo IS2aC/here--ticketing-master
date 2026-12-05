@@ -52,7 +52,7 @@ export const OFFRES_PARTICULIERS: Offre[] = [
       "Jusqu'à 500 invités",
       "Cartes IA et relances illimitées",
       "Statistiques de présence",
-      "Support prioritaire, -15 % sur les options",
+      "Support prioritaire",
     ],
   },
 ];
@@ -68,7 +68,7 @@ export const OFFRES_PROS: Offre[] = [
       "3 événements par mois",
       "Jusqu'à 300 invités par événement",
       "Tout Premium, sauf le support prioritaire",
-      "-15 % sur les options",
+      "Support par message",
     ],
   },
   {
@@ -81,8 +81,8 @@ export const OFFRES_PROS: Offre[] = [
     points: [
       "Événements illimités, 1 000 invités chacun",
       "Plusieurs clients, votre marque sur les cartes",
-      "Tout Premium, support dédié",
-      "-20 % sur les options",
+      "Tout Premium",
+      "Support dédié",
     ],
   },
 ];
@@ -139,35 +139,6 @@ export const MATRICE: { ligne: string; valeurs: (string | boolean)[] }[] = [
     valeurs: ["Oui", "Non", "Non", "Non", "Votre marque"],
   },
   { ligne: "Plusieurs clients", valeurs: [false, false, false, false, true] },
-  {
-    ligne: "Réduction sur les options",
-    valeurs: [false, false, "-15 %", "-15 %", "-20 %"],
-  },
-];
-
-export const OPTIONS: { nom: string; prix: string; detail: string }[] = [
-  {
-    nom: "Relances par appel",
-    prix: "300 FCFA par invité appelé",
-    detail:
-      "L'équipe Here! appelle vos invités pour confirmer leur présence réelle, jusqu'à 2 tentatives par invité. Chaque résultat (confirmé, décliné, injoignable) arrive dans votre tableau de bord.",
-  },
-  {
-    nom: "Pack appels 100 invités",
-    prix: "25 000 FCFA",
-    detail: "Soit 250 FCFA par invité, pour faire appeler toute votre liste.",
-  },
-  {
-    nom: "Agents sur place",
-    prix: "25 000 FCFA par agent",
-    detail:
-      "Le jour J, jusqu'à 6 h de présence : accueil, sécurité, scan des QR codes. Comptez environ 1 agent pour 150 à 200 invités.",
-  },
-  {
-    nom: "Heure supplémentaire d'agent",
-    prix: "5 000 FCFA par heure et par agent",
-    detail: "Au-delà des 6 h du forfait.",
-  },
 ];
 
 export function fcfa(n: number) {
