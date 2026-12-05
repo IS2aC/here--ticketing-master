@@ -10,7 +10,6 @@ import { ChatWidget } from "@/components/landing/chat-widget";
 import { LandingFooter } from "@/components/landing/footer";
 import { LandingHeader } from "@/components/landing/header";
 import { LandingEffects } from "@/components/landing/landing-effects";
-import { HeroHub } from "@/components/landing/hero-hub";
 import { HeroWall } from "@/components/landing/hero-wall";
 import { PathChart } from "@/components/landing/path-chart";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
@@ -59,21 +58,36 @@ const JSON_LD = {
 
 const HERO = "Vous invitez. Here! s'occupe du reste.";
 
-/** Titre de l'accueil : les lettres montent l'une après l'autre au chargement. */
+const ACCENT = "du reste.";
+
+/** Titre de l'accueil : les lettres montent l'une après l'autre au chargement ; « du reste. » en rouge, souligné. */
 function Letters({ text }: { text: string }) {
   let i = 0;
-  return text.split(" ").map((w, k, all) => (
-    <span key={k} aria-hidden="true">
-      <span className={`wd${w === "reste." || w === "du" ? " red" : ""}`}>
-        {[...w].map((c) => (
-          <span key={i} className="ch" style={{ "--i": i++ } as React.CSSProperties}>
-            {c}
-          </span>
-        ))}
-      </span>
-      {k < all.length - 1 ? " " : ""}
+  const word = (w: string, red: boolean) => (
+    <span className={`wd${red ? " red" : ""}`}>
+      {[...w].map((c) => (
+        <span key={i} className="ch" style={{ "--i": i++ } as React.CSSProperties}>
+          {c}
+        </span>
+      ))}
     </span>
-  ));
+  );
+  const head = text.slice(0, -ACCENT.length).trim().split(" ");
+  return (
+    <>
+      {head.map((w, k) => (
+        <span key={k} aria-hidden="true">
+          {word(w, false)}{" "}
+        </span>
+      ))}
+      <span className="lp-accent" aria-hidden="true">
+        {word("du", true)} {word("reste.", true)}
+        <svg className="lp-underline" viewBox="0 0 400 34" preserveAspectRatio="none">
+          <path d="M6 25C70 15 150 9 236 8c56-1 110 1 158 5 3 .3 3 3.6 0 3.7-58 1.4-118 3.5-176 7.4-66 4.4-136 9.6-207 13.1C3 37.4 1 26 6 25z" />
+        </svg>
+      </span>
+    </>
+  );
 }
 
 function Words({ text }: { text: string }) {
@@ -207,7 +221,10 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                 <h1 id="lp-hero-title" aria-label={HERO}>
                   <Letters text={HERO} />
                 </h1>
-                <HeroHub />
+                <p className="lp-lede">
+                  Créez des invitations élégantes, envoyez-les sur WhatsApp, suivez les réponses et accueillez vos invités en toute
+                  simplicité.
+                </p>
                 <div className="lp-hero-actions">
                   <a className="lp-btn lp-btn--red lp-btn--lg lp-btn--arrow" href="#compte" data-umami-event="cta-hero">
                     Créer mon événement <ArrowDot />
