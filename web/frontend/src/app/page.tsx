@@ -10,6 +10,7 @@ import { ChatWidget } from "@/components/landing/chat-widget";
 import { LandingFooter } from "@/components/landing/footer";
 import { LandingHeader } from "@/components/landing/header";
 import { LandingEffects } from "@/components/landing/landing-effects";
+import { HeroHub } from "@/components/landing/hero-hub";
 import { HeroWall } from "@/components/landing/hero-wall";
 import { PathChart } from "@/components/landing/path-chart";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
@@ -206,6 +207,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                 <h1 id="lp-hero-title" aria-label={HERO}>
                   <Letters text={HERO} />
                 </h1>
+                <HeroHub />
                 <div className="lp-hero-actions">
                   <a className="lp-btn lp-btn--red lp-btn--lg lp-btn--arrow" href="#compte" data-umami-event="cta-hero">
                     Créer mon événement <ArrowDot />

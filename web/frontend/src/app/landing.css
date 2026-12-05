@@ -123,6 +123,34 @@ html.lenis, html.lenis body { height: auto; }
 .lp-hero-card h1 { font-size: max(44px, 5.2vw); line-height: 0.95; margin-top: 32px; }
 .lp-hero-card h1 .red { color: var(--lp-red); }
 .lp-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 32px; }
+
+/* Here! au centre de ce qu'il prend en charge : remplit la place libre entre le titre et le bouton. */
+.lp-hub { position: relative; align-self: stretch; flex: 1 1 auto; min-height: 200px; max-height: 340px; margin: 28px 0 0; }
+.lp-hub-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lp-hub-ring { fill: none; stroke: var(--lp-line); stroke-width: 1.5; stroke-dasharray: 5 7; }
+.lp-hub-ray { stroke: var(--lp-red); stroke-opacity: .45; stroke-width: 1.5; stroke-dasharray: 3 9; animation: lp-hub-flow 1.4s linear infinite; }
+@keyframes lp-hub-flow { to { stroke-dashoffset: -12; } }
+.lp-hub-center {
+  position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px;
+  border-radius: 50%; background: var(--lp-ink); display: grid; place-items: center;
+  box-shadow: 0 0 0 10px rgba(225, 6, 0, .12), 0 0 0 20px rgba(225, 6, 0, .06);
+}
+.lp-hub-tile {
+  position: absolute; width: 68px; height: 60px; margin: -30px 0 0 -34px; border-radius: 14px;
+  background: #fff; color: var(--lp-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  box-shadow: 0 14px 22px -8px rgba(0, 0, 0, .14), 0 0 0 1px var(--lp-line);
+  animation: lp-hub-in .5s cubic-bezier(.2, .8, .2, 1) both;
+}
+.lp-hub-tile:nth-of-type(odd) { color: var(--lp-red); }
+.lp-hub-tile small { font-size: 10px; font-weight: 600; line-height: 1; color: var(--lp-ink); white-space: nowrap; }
+@keyframes lp-hub-in { from { opacity: 0; transform: scale(.6); } }
+/* Écrans larges mais bas : moins de place entre le titre et le bouton, tuiles et centre plus compacts. */
+@media (min-width: 768px) and (max-height: 780px) {
+  .lp-hub-tile { height: 50px; margin-top: -25px; }
+  .lp-hub-tile small { font-size: 9px; }
+  .lp-hub-center { width: 60px; height: 60px; margin: -30px 0 0 -30px; box-shadow: 0 0 0 8px rgba(225, 6, 0, .12); }
+  .lp-hub-center img { width: 34px; height: 34px; }
+}
 .lp-hero-panel {
   --e: 0;
   position: absolute; z-index: 2; background: var(--lp-ink); overflow: hidden;
@@ -496,6 +524,12 @@ h2 .lp-hl, h3 .lp-hl {
   .lp-hero-card { padding: 28px; min-height: 0; border-radius: 28px; }
   .lp-hero-card h1 { margin-top: 28px; }
   .lp-hero-actions { flex-direction: column; align-items: stretch; padding-top: 40px; }
+  .lp-hub { flex: none; height: 250px; margin-top: 24px; }
+  .lp-hub-tile { width: 56px; height: 52px; margin: -26px 0 0 -28px; border-radius: 12px; }
+  .lp-hub-tile svg { width: 18px; height: 18px; }
+  .lp-hub-tile small { font-size: 9px; }
+  .lp-hub-center { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+  .lp-hub-center img { width: 34px; height: 34px; }
   .lp-hero-panel { margin: 12px 16px 0; border-radius: 28px; height: 560px; }
   .lp-hero-panel-text { font-size: 36px; left: 24px; bottom: 24px; max-width: calc(100% - 48px); }
   .lp-example { right: 16px; left: 16px; width: auto; top: 24px; }
@@ -537,7 +571,7 @@ h2 .lp-hl, h3 .lp-hl {
   .lp-wordmark p { transition: none; }
   .lp-carousel-item img, .lp-carousel-nav button { transition: none; }
   .lp-tm-track, .lp-mq-track, .lp-float.on, .lp-typing i, .lp-wa-feed > .on,
-  .lp-hero-card h1 .ch, .lp-example-head .live { animation: none; }
+  .lp-hero-card h1 .ch, .lp-example-head .live, .lp-hub-ray, .lp-hub-tile { animation: none; }
   .lp-tm-viewport { overflow-x: auto; mask-image: none; }
   .lp-tm-copy, .lp-tm-rep { display: none; }
 }
