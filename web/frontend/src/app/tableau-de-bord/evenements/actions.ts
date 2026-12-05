@@ -97,8 +97,9 @@ async function save(method: "POST" | "PATCH", path: string, formData: FormData):
     return { errors };
   }
   if (response.status === 409) {
-    const { detail } = (await response.json()) as { detail: { field: string; message: string } };
-    return { errors: { [detail.field]: detail.message } };
+    const { detail } = (await response.json()) as { detail: { field?: string; message: string } };
+    // Sans champ : refus qui concerne tout l'événement (offre : événement gratuit déjà utilisé).
+    return detail.field ? { errors: { [detail.field]: detail.message } } : { message: detail.message };
   }
   if (!response.ok) return { message: UNAVAILABLE };
   return ((await response.json()) as { id: string }).id;

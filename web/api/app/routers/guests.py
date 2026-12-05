@@ -35,6 +35,7 @@ from app.models import (
     Invitation,
 )
 from app.phone import normalize_phone
+from app.plans import ensure_guest_room
 from app.routers.events import owned_event
 from app.schemas import (
     GuestIn,
@@ -185,6 +186,8 @@ async def confirm_import(
 
     checked = await _check(db, imp)
     rows = [r for r in checked if r.status in IMPORTED]
+    # Au-delà de la limite de l'offre, l'import est refusé en entier : pas de liste à moitié importée.
+    await ensure_guest_room(db, event, sum(1 for r in rows if r.category))
     categories = {c.name: c.id for c in await _categories(db, event.id)}
     if any(r.category not in categories for r in rows):
         # Catégorie par défaut absente de l'événement : créée à la première utilisation.
@@ -373,7 +376,9 @@ async def add_guest(
 ) -> GuestOut:
     """Ajoute un invité. Si les cartes de l'événement sont déjà préparées, il reçoit la sienne."""
     event = await owned_event(db, event_id, auth.user.id)
-    guest = Guest(event_id=event.id, **await _checked_guest(db, event, body))
+    fields = await _checked_guest(db, event, body)
+    await ensure_guest_room(db, event, 1)
+    guest = Guest(event_id=event.id, **fields)
     db.add(guest)
     await db.flush()
     card_id = await db.scalar(

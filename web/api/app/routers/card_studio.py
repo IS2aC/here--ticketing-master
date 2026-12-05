@@ -28,6 +28,7 @@ from sqlalchemy.exc import IntegrityError
 from app.auth import CurrentAuth, DbSession
 from app.config import get_settings
 from app.models import CardStudioFile, CardStudioJob
+from app.plans import use_ai_generation
 from app.routers.events import owned_event
 from app.routers.invitations import LOCKED, card_locked
 
@@ -144,6 +145,7 @@ async def create_job(
             status.HTTP_413_CONTENT_TOO_LARGE,
             detail={"message": "Demande trop longue."},
         )
+    await use_ai_generation(db, event)
     job = CardStudioJob(
         event_id=event.id, user_id=auth.user.id, mode=body.mode, brief=body.brief
     )
@@ -156,6 +158,20 @@ async def create_job(
         raise BUSY from None
     await db.refresh(job)
     return _out(job)
+
+
+@router.post(
+    "/events/{event_id}/card/ai-generations", status_code=status.HTTP_204_NO_CONTENT
+)
+async def count_ai_generation(
+    event_id: uuid.UUID, auth: CurrentAuth, db: DbSession
+) -> Response:
+    """Compte une génération d'image de l'éditeur (« Créer avec l'IA », serveur Next) avant de la lancer ;
+    409 si l'offre de l'événement n'en a plus."""
+    event = await owned_event(db, event_id, auth.user.id)
+    await use_ai_generation(db, event)
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/events/{event_id}/card/studio/jobs/latest")

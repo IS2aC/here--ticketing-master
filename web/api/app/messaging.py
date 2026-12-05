@@ -18,6 +18,7 @@ from app.models import (
     Call,
     ContactStatus,
     Event,
+    EventPlan,
     EventStatus,
     Guest,
     InboundMessage,
@@ -28,6 +29,7 @@ from app.models import (
     RsvpStatus,
     User,
 )
+from app.plans import LIMITS
 from app.whatsapp import ProviderError, WhatsAppProvider
 from app.whatsapp.texts import answer_from_option, message_content
 
@@ -59,18 +61,22 @@ def now() -> datetime:
 MAX_REMINDER_DATES = 5
 
 
-def reminder_dates(starts_at: datetime, chosen: list[date] | None) -> list[date]:
+def reminder_dates(
+    starts_at: datetime, chosen: list[date] | None, plan: EventPlan | None = None
+) -> list[date]:
     """Dates de relance d'un événement : celles choisies par l'organisateur, sinon le calendrier proposé
-    (WHATSAPP_REMINDER_DAYS_BEFORE, « 7 » par défaut), qui suit la date de l'événement."""
+    (WHATSAPP_REMINDER_DAYS_BEFORE, « 7 » par défaut), qui suit la date de l'événement. Avec l'offre de
+    l'événement, le calendrier proposé est réduit à ce qu'elle permet (les dates les plus proches de l'événement)."""
     if chosen is not None:
         return sorted(set(chosen))
     # Heure d'Abidjan = UTC : le jour UTC est le jour local.
-    return sorted(
+    days = sorted(
         {
             (starts_at - timedelta(days=d)).date()
             for d in get_settings().reminder_days_before
         }
     )
+    return days[-LIMITS[plan].reminder_dates :] if plan else days
 
 
 def send_hours() -> tuple[int, int]:
@@ -212,6 +218,7 @@ async def plan_follow_ups(db: AsyncSession) -> tuple[int, int]:
                 Event.starts_at,
                 Event.rsvp_deadline,
                 Event.reminder_dates,
+                Event.plan,
                 Event.whatsapp_reminders_enabled,
                 Event.call_reminders_enabled,
                 invited_at,
@@ -244,6 +251,7 @@ async def plan_follow_ups(db: AsyncSession) -> tuple[int, int]:
         starts_at,
         deadline,
         chosen,
+        plan,
         reminders_on,
         calls_on,
         invited,
@@ -256,7 +264,7 @@ async def plan_follow_ups(db: AsyncSession) -> tuple[int, int]:
         cutoff = min(starts_at - stop, deadline or starts_at)
         planned = [
             moment
-            for day in reminder_dates(starts_at, chosen)
+            for day in reminder_dates(starts_at, chosen, plan)
             if invited < (moment := reminder_moment(day)) <= cutoff
         ]
         due = sum(moment <= current for moment in planned)
