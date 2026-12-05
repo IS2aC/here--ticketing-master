@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
-import type { SupportConversation, SupportMessage } from "@/lib/support";
+import { SUPPORT_OPENED, type SupportConversation, type SupportMessage } from "@/lib/support";
 import { closeConversation, escalate, loadConversation, sendQuestion } from "./support-actions";
 
 // « Une question ? » : la carte de la barre latérale ouvre une discussion par-dessus la page (floutée).
@@ -42,6 +42,18 @@ export function SupportChat({ firstName }: { firstName: string }) {
     startTransition(async () => apply(await loadConversation()));
     setTimeout(() => input.current?.focus(), 50);
   };
+
+  // Demande envoyée d'ailleurs (bouton « Passer à… ») : la fenêtre s'ouvre sur la discussion.
+  useEffect(() => {
+    const opened = (event: Event) => {
+      setConversation((event as CustomEvent<SupportConversation>).detail);
+      setError(null);
+      setOpen(true);
+      if (!dialog.current?.open) dialog.current?.showModal();
+    };
+    window.addEventListener(SUPPORT_OPENED, opened);
+    return () => window.removeEventListener(SUPPORT_OPENED, opened);
+  }, []);
 
   // L'équipe répond : on relit la discussion tant que la fenêtre est ouverte.
   const waiting = conversation?.status === "waiting" || conversation?.status === "answered";

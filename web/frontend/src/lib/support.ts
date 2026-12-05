@@ -24,3 +24,6 @@ export type SupportThread = SupportConversation & {
   organizer_phone: string | null;
   organization: string | null;
 };
+
+/** Événement de fenêtre qui ouvre « Une question ? » sur une discussion (détail : SupportConversation). */
+export const SUPPORT_OPENED = "here:support-opened";

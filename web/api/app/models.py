@@ -173,6 +173,8 @@ class Event(Base):
     # Devis : limite d'invités relevée par l'équipe ; None : limite de l'offre.
     guest_limit_override: Mapped[int | None]
     ai_generations: Mapped[int] = mapped_column(server_default="0")
+    # Invités retirés après l'envoi de leur invitation : toujours comptés dans la limite de l'offre.
+    removed_invited: Mapped[int] = mapped_column(server_default="0")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

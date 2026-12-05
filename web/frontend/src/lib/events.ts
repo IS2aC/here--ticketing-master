@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { apiFetch } from "./api";
 import { getSessionToken } from "./session";
 import { EVENT_TIME_ZONE, type EventType } from "./event-types";
+import type { PlanId } from "./offres";
 
 export type EventOut = {
   id: string;
@@ -25,8 +26,33 @@ export type EventOut = {
   updated_at: string;
   rsvp_deadline: string | null;
   track_entries: boolean; // « Gérer les entrées et sorties »
-  plan: "gratuit" | "essentiel" | "premium" | "pro_starter" | "pro"; // offre (docs/plan-offres-app.md)
+  plan: PlanId; // offre (docs/plan-offres-app.md)
+  usage: PlanUsage;
 };
+
+/** Ce que l'offre de l'événement permet, et ce qui est consommé (API : app/plans.py). */
+export type PlanUsage = {
+  name: string;
+  guests: number; // la liste, plus les invités retirés après l'envoi de leur invitation
+  guest_limit: number;
+  ai_generations: number;
+  ai_limit: number | null; // null : illimitées
+  reminder_dates_limit: number;
+};
+
+/** Offre que prendra le prochain événement, ou pourquoi la création est bloquée. */
+export type NextPlan = {
+  plan: PlanId | null;
+  source: "subscription" | "credit" | "free" | null;
+  message: string | null;
+  credits: Partial<Record<PlanId, number>>;
+  subscription_until: string | null;
+};
+
+export async function getNextPlan(): Promise<NextPlan | null> {
+  const response = await get("/v1/events/next-plan");
+  return response.ok ? response.json() : null;
+}
 
 async function get(path: string): Promise<Response> {
   return apiFetch(path, { token: await getSessionToken() });

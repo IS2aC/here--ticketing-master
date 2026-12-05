@@ -10,6 +10,12 @@ Les offres et leurs limites sont affichées sur la landing ([here-offres-tarifs.
 
 Conséquence : pour créer un 2ᵉ événement, il faut l'avoir acheté avant. D'où les **crédits d'événement** : l'équipe ajoute au compte un crédit Essentiel ou Premium (« 1 par achat » dans le tableau des offres), consommé à la création de l'événement.
 
+Choix validés au debrief de l'étape 2 (05/12) :
+- un invité = une ligne de la liste (un couple sur une ligne avec 2 places compte pour 1) ;
+- une carte IA est comptée au lancement, même si la génération échoue ;
+- une demande au studio = 1 carte IA, quel que soit le nombre de versions proposées ;
+- un invité retiré **après l'envoi de son invitation** reste compté dans la limite (`events.removed_invited`).
+
 ## Les limites appliquées
 
 | | Gratuit | Essentiel | Premium | Pro Starter | Pro |

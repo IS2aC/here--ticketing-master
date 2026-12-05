@@ -5,6 +5,8 @@ import { useActionState, useId } from "react";
 import { Field } from "@/components/field";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui";
+import { upgradesFor, type PlanId } from "@/lib/offres";
+import { UpgradeButtons } from "../../../upgrade";
 import type { GuestFormState } from "./actions";
 
 export type GuestInitial = { last_name: string; first_names: string; phone: string; category_id: string; seat: string; seats: string };
@@ -16,6 +18,7 @@ export function GuestForm({
   submitLabel,
   cancelHref,
   quick = false,
+  upgrade,
 }: {
   action: (state: GuestFormState, formData: FormData) => Promise<GuestFormState>;
   initial: GuestInitial;
@@ -24,6 +27,8 @@ export function GuestForm({
   cancelHref: string;
   /** Ajout rapide : nom et numéro d'abord, le reste replié avec ses valeurs par défaut, et « Ajouter et saisir un autre ». */
   quick?: boolean;
+  /** Offre de l'événement : boutons « Passer à… » si la limite d'invités est atteinte. */
+  upgrade?: { eventId: string; plan: PlanId };
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const v = (key: keyof GuestInitial) => state.values?.[key] ?? initial[key];
@@ -108,6 +113,7 @@ export function GuestForm({
           {state.message}
         </p>
       ) : null}
+      {state.limit && upgrade ? <UpgradeButtons plans={upgradesFor(upgrade.plan)} eventId={upgrade.eventId} /> : null}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link href={cancelHref} className="text-center text-[14px] font-semibold text-text-muted hover:text-text hover:underline">
           Annuler

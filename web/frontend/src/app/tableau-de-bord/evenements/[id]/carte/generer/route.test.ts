@@ -27,6 +27,7 @@ const event: EventOut = {
   rsvp_deadline: null,
   track_entries: false,
   plan: "premium",
+  usage: { name: "Premium", guests: 0, guest_limit: 200, ai_generations: 0, ai_limit: null, reminder_dates_limit: 5 },
 };
 
 type Reply = { status: number; body: unknown };

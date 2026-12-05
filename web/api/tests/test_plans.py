@@ -1,5 +1,6 @@
 """Offres : choix de l'offre à la création d'un événement (docs/plan-offres-app.md, étape 1)."""
 
+import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -340,3 +341,115 @@ def test_admin_account_is_pro(
     phone, headers = free_organizer
     run_sql("UPDATE users SET role = 'admin' WHERE phone = $1", phone)
     assert [_create(client, headers).json()["plan"] for _ in range(3)] == ["pro"] * 3
+
+
+# --- Étape 3 : ce que voit l'organisateur -------------------------------------------------------
+
+
+def test_usage_and_removed_invited_guests(
+    client: TestClient, organizer: dict[str, str]
+) -> None:
+    from tests.test_guest_response import invited, sql
+
+    event_id, guests = invited(client, organizer)  # liste importée, cartes préparées
+    run_sql("UPDATE events SET plan = 'essentiel' WHERE id = $1::uuid", event_id)
+    usage = client.get(f"/v1/events/{event_id}", headers=organizer).json()["usage"]
+    listed = len(guests)
+    assert usage == {
+        "name": "Essentiel",
+        "guests": listed,
+        "guest_limit": 100,
+        "ai_generations": 0,
+        "ai_limit": 3,
+        "reminder_dates_limit": 3,
+    }
+
+    sent, queued = list(guests.values())[:2]
+    for guest, status in ((sent, "sent"), (queued, "scheduled")):
+        sql(
+            "INSERT INTO messages (guest_id, kind, status) VALUES ($1::uuid, 'invitation', $2::message_status)",
+            guest["id"],
+            status,
+        )
+    for guest in (sent, queued):
+        assert (
+            client.delete(f"/v1/guests/{guest['id']}", headers=organizer).status_code
+            == 204
+        )
+    # L'invité dont l'invitation est partie reste compté ; celui dont elle était en file ne l'est plus.
+    usage = client.get(f"/v1/events/{event_id}", headers=organizer).json()["usage"]
+    assert usage["guests"] == listed - 1
+
+
+def test_next_plan(
+    client: TestClient, free_organizer: tuple[str, dict[str, str]]
+) -> None:
+    phone, headers = free_organizer
+
+    def next_plan() -> dict:
+        response = client.get("/v1/events/next-plan", headers=headers)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    assert next_plan() == {
+        "plan": "gratuit",
+        "source": "free",
+        "message": None,
+        "credits": {},
+        "subscription_until": None,
+    }
+    _create(client, headers)
+    blocked = next_plan()
+    assert blocked["plan"] is None and "gratuit est déjà utilisé" in blocked["message"]
+
+    _grant(phone, "premium")
+    _grant(phone, "premium")
+    assert next_plan()["credits"] == {"premium": 2}
+    assert (next_plan()["plan"], next_plan()["source"]) == ("premium", "credit")
+    # Rien n'est consommé : les deux crédits servent encore.
+    assert [_create(client, headers).json()["plan"] for _ in range(2)] == [
+        "premium"
+    ] * 2
+
+    run_sql(
+        "UPDATE users SET subscription_plan = 'pro', subscription_until = now() + interval '1 month' "
+        "WHERE phone = $1",
+        phone,
+    )
+    plan = next_plan()
+    assert (plan["plan"], plan["source"]) == ("pro", "subscription")
+    assert plan["subscription_until"] is not None
+
+
+def test_upgrade_request_goes_to_team(
+    client: TestClient, free_organizer: tuple[str, dict[str, str]]
+) -> None:
+    _, headers = free_organizer
+    event = _create(client, headers).json()
+
+    def ask(**body: object):
+        return client.post("/v1/support/upgrade", json=body, headers=headers)
+
+    first = ask(plan="premium", event_id=event["id"])
+    assert first.status_code == 200, first.text
+    conv = first.json()
+    assert conv["status"] == "waiting"
+    organizer_text, team_text = (m["body"] for m in conv["messages"])
+    assert organizer_text == (
+        "Je souhaite passer mon événement « Anniversaire » (offre Gratuit) à l'offre Premium."
+    )
+    assert "Mobile Money" in team_text
+
+    # Même discussion : la demande suivante s'y ajoute.
+    second = ask(plan="pro_starter").json()
+    assert second["id"] == conv["id"]
+    assert (
+        second["messages"][-2]["body"] == "Je souhaite m'abonner à l'offre Pro Starter."
+    )
+    assert (
+        ask(plan="essentiel").json()["messages"][-2]["body"]
+        == "Je souhaite acheter un événement Essentiel."
+    )
+
+    assert ask(plan="gratuit").status_code == 422
+    assert ask(plan="premium", event_id=str(uuid.uuid4())).status_code == 404

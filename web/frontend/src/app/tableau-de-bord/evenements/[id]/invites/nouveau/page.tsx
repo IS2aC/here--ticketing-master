@@ -53,6 +53,7 @@ async function NewGuest({
           categories={event.categories}
           submitLabel="Ajouter l'invité"
           cancelHref={eventUrl}
+          upgrade={{ eventId: event.id, plan: event.plan }}
         />
       </section>
     </>

@@ -72,11 +72,32 @@ def guest_limit(event: Event) -> int:
     return event.guest_limit_override or LIMITS[event.plan].guests
 
 
+def usage(event: Event, listed: int) -> dict:
+    """Consommation de l'offre de l'événement (PlanUsage), avec `listed` invités dans la liste."""
+    limits = LIMITS[event.plan]
+    return {
+        "name": limits.name,
+        "guests": listed + event.removed_invited,
+        "guest_limit": guest_limit(event),
+        "ai_generations": event.ai_generations,
+        "ai_limit": limits.ai_generations,
+        "reminder_dates_limit": limits.reminder_dates,
+    }
+
+
+async def counted_guests(db: AsyncSession, event: Event) -> int:
+    """Invités comptés dans la limite : ceux de la liste, plus ceux retirés après l'envoi de leur invitation."""
+    listed = (
+        await db.scalar(select(func.count()).where(Guest.event_id == event.id)) or 0
+    )
+    return listed + event.removed_invited
+
+
 async def ensure_guest_room(db: AsyncSession, event: Event, adding: int) -> None:
     """Refuse d'ajouter `adding` invités au-delà de la limite de l'offre. Verrouille l'événement jusqu'à la fin
     de la transaction, pour que deux ajouts simultanés ne dépassent pas la limite ensemble."""
     await db.execute(select(Event.id).where(Event.id == event.id).with_for_update())
-    count = await db.scalar(select(func.count()).where(Guest.event_id == event.id)) or 0
+    count = await counted_guests(db, event)
     limit = guest_limit(event)
     if count + adding <= limit:
         return

@@ -26,6 +26,7 @@ from app.guest_import import (
     rows_from_json,
     rows_to_json,
 )
+from app.messaging import _DONE
 from app.models import (
     Event,
     Guest,
@@ -33,6 +34,8 @@ from app.models import (
     GuestImport,
     ImportStatus,
     Invitation,
+    Message,
+    MessageKind,
 )
 from app.phone import normalize_phone
 from app.plans import ensure_guest_room
@@ -421,12 +424,29 @@ async def update_guest(
     return await _guest_by_id(db, guest.id)
 
 
+async def _invitation_sent(db: AsyncSession, guest_id: uuid.UUID) -> bool:
+    """L'invitation de cet invité est-elle partie ? (Une invitation encore en file part avec l'invité.)"""
+    return bool(
+        await db.scalar(
+            select(Message.id)
+            .where(
+                Message.guest_id == guest_id,
+                Message.kind == MessageKind.invitation,
+                Message.status.in_(_DONE),
+            )
+            .limit(1)
+        )
+    )
+
+
 @router.delete("/guests/{guest_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_guest(
     guest_id: uuid.UUID, auth: CurrentAuth, db: DbSession
 ) -> Response:
     """Retire un invité de la liste, avec sa carte, ses envois et son entrée. Irréversible."""
-    guest, _ = await _owned_guest(db, guest_id, auth.user.id)
+    guest, event = await _owned_guest(db, guest_id, auth.user.id)
+    if await _invitation_sent(db, guest.id):
+        event.removed_invited += 1  # reste compté dans la limite d'invités de l'offre
     await db.delete(guest)
     await db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

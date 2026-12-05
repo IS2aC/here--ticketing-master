@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { getSessionToken } from "@/lib/session";
+import type { PlanId } from "@/lib/offres";
 import type { SupportConversation } from "@/lib/support";
 
 export type SupportResult = { conversation: SupportConversation | null; message?: string };
@@ -59,4 +60,9 @@ export async function escalate(current: SupportConversation | null): Promise<Sup
 export async function closeConversation(): Promise<SupportResult> {
   const response = await call("/v1/support/close", "POST");
   return response?.ok ? { conversation: null } : { conversation: null, message: UNAVAILABLE };
+}
+
+/** « Passer à… » / « Acheter un événement » : demande toute rédigée, transmise à l'équipe Here!. */
+export async function requestUpgrade(plan: PlanId, eventId: string | null): Promise<SupportResult> {
+  return result(await call("/v1/support/upgrade", "POST", { plan, event_id: eventId }));
 }
