@@ -10,6 +10,7 @@ import { ChatWidget } from "@/components/landing/chat-widget";
 import { LandingFooter } from "@/components/landing/footer";
 import { LandingHeader } from "@/components/landing/header";
 import { LandingEffects } from "@/components/landing/landing-effects";
+import { HeroHub } from "@/components/landing/hero-hub";
 import { HeroWall } from "@/components/landing/hero-wall";
 import { PathChart } from "@/components/landing/path-chart";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
@@ -125,6 +126,12 @@ function ArrowDot() {
 /** Cartes générées par le studio Here! (briefs du banc, invités fictifs), rendues comme la carte envoyée. */
 const TICKETS = [
   {
+    src: "/images/billets/mariage-grace-junior-fondu.webp",
+    event: "Mariage",
+    idea: "Glamour, classe et chic : les mariés frais et détendus, veste crème et robe légère, dans un fondu champagne et rose poudré.",
+    alt: "Carte du mariage de Grâce et Junior : le couple souriant se tient la main à droite, lui en veste crème, elle en robe de mariée épaules dégagées, dans un fondu crème ; billet brun au nom d'Aya Kouamé avec le QR code.",
+  },
+  {
     src: "/images/billets/mariage-bordeaux.webp",
     event: "Mariage",
     idea: "Bordeaux et crème, très élégant, un peu comme un billet de cinéma.",
@@ -200,10 +207,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                 <h1 id="lp-hero-title" aria-label={HERO}>
                   <Letters text={HERO} />
                 </h1>
-                <p className="lp-hero-sub">De la liste d&apos;invités au jour de l&apos;événement.</p>
-                <p className="lp-hero-zero">
-                  <strong>0</strong> application à installer pour vos invités
-                </p>
+                <HeroHub />
                 <div className="lp-hero-actions">
                   <a className="lp-btn lp-btn--red lp-btn--lg lp-btn--arrow" href="#compte" data-umami-event="cta-hero">
                     Créer mon événement <ArrowDot />
@@ -303,7 +307,9 @@ export default function Landing({ searchParams }: PageProps<"/">) {
         {/* ===== Trois choses que Here! fait pour vous ===== */}
         <section id="services" className="lp-ways" aria-labelledby="lp-ways-title">
           <div className="lp-ways-head">
-            <h2 id="lp-ways-title">Trois choses que Here! fait pour vous.</h2>
+            <h2 id="lp-ways-title">
+              <span className="lp-hl">Trois</span> choses que Here! fait pour vous.
+            </h2>
           </div>
           <div className="lp-stack">
             <article className="lp-way lp-way--white">
@@ -311,7 +317,9 @@ export default function Landing({ searchParams }: PageProps<"/">) {
                 <p className="lp-way-pb lp-way-pb--red">
                   Zéro stress pour créer des cartes d&apos;invitation stylées, chic et professionnelles.
                 </p>
-                <h3>Chaque invité, une carte personnelle</h3>
+                <h3>
+                  Chaque invité, une <span className="lp-hl">carte personnelle</span>
+                </h3>
                 <p className="lp-way-desc">
                   Importez votre liste d&apos;amis, créez une carte professionnelle avec l&apos;IA ou à la main : chaque invité reçoit la
                   sienne, avec son QR code pour votre événement.
@@ -320,8 +328,8 @@ export default function Landing({ searchParams }: PageProps<"/">) {
               </div>
               <div className="lp-way-vis">
                 <Image
-                  src="/images/billets/mariage-bordeaux.webp"
-                  alt="Carte de mariage créée avec l'IA de Here!, au nom d'Aya Kouamé, avec son QR code"
+                  src="/images/billets/mariage-grace-junior-fondu.webp"
+                  alt="Carte du mariage de Grâce et Junior créée avec l'IA de Here! : le couple souriant dans un fondu crème, billet au nom d'Aya Kouamé avec son QR code"
                   width={720}
                   height={900}
                   sizes="(max-width: 767px) 80vw, 420px"
@@ -330,7 +338,7 @@ export default function Landing({ searchParams }: PageProps<"/">) {
             </article>
             <article className="lp-way lp-way--ink">
               <div>
-                <p className="lp-way-pb lp-way-pb--red">Avant : des centaines de messages envoyés un par un, puis des relances à la main.</p>
+                <p className="lp-way-pb lp-way-pb--red">Des centaines de messages envoyés un par un, puis des relances à la main.</p>
                 <h3>Envoi automatique des invitations</h3>
                 <p className="lp-way-desc">
                   Les cartes partent sur WhatsApp au nom de l&apos;hôte. Ceux qui n&apos;ont pas répondu sont{" "}
@@ -343,12 +351,12 @@ export default function Landing({ searchParams }: PageProps<"/">) {
             <article className="lp-way lp-way--red">
               <div>
                 <p className="lp-way-pb">Avant : une liste papier à l&apos;entrée et des invités qui attendent.</p>
-                <h3>À l&apos;entrée, 0 imprévu : on te scanne, tu rentres</h3>
+                <h3>On reste dans le budget</h3>
                 <p className="lp-way-desc">
                   Le jour J, vos agents scannent les cartes avec un téléphone. En une seconde, ils savent qui est attendu et combien de personnes
                   entrent.
                 </p>
-                <List items={["Scan sans application", "0 surprise désagréable, on reste dans le budget", "Arrivées suivies en direct"]} />
+                <List items={["0 imprévu", "0 liste papier", "0 dépense inutile", "Arrivées suivies en direct"]} />
               </div>
               <div className="lp-scan-card">
                 <p className="lp-scan-state">
