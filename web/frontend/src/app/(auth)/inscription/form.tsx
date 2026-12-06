@@ -55,6 +55,17 @@ export function RegisterForm() {
           Créer mon compte
         </AuthSubmit>
       </div>
+      <p className="text-center text-[14px] leading-snug text-text-muted">
+        En créant un compte, vous acceptez les{" "}
+        <Link href="/conditions" className="underline underline-offset-2 hover:text-text">
+          conditions générales
+        </Link>{" "}
+        et la{" "}
+        <Link href="/confidentialite" className="underline underline-offset-2 hover:text-text">
+          politique de confidentialité
+        </Link>
+        .
+      </p>
       <p className="mt-1 text-center text-[15px] text-text-muted">
         Déjà un compte ?{" "}
         <Link href="/connexion" className="font-semibold text-accent-text hover:underline">

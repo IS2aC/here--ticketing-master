@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import type { RegisterState } from "./actions";
 
@@ -153,6 +154,12 @@ export function RegisterForm({ action }: { action: Action }) {
       <button type="submit" disabled={pending || !attending} className={`${big} bg-primary text-on-primary hover:bg-primary-hover`}>
         {pending ? "Envoi…" : "Envoyer ma demande"}
       </button>
+      <p className="text-center text-[14px] leading-snug text-text-muted">
+        Votre nom et votre numéro sont transmis à l&apos;organisateur, pour cet événement seulement.{" "}
+        <Link href="/confidentialite" className="underline underline-offset-2 hover:text-text">
+          Confidentialité
+        </Link>
+      </p>
     </form>
   );
 }

@@ -79,8 +79,12 @@ Sections retirées : « Comment ça marche », « Here! en chiffres », « Une s
 
 - [x] **FAQ** (05/12) : 12 questions dans `src/components/landing/faq.ts`. Décision du 05/12 : pas de section sur la page, ce sont les questions proposées par la bulle « Une question ? », avec leur réponse toute prête ; l'assistant du support a les mêmes connaissances (`web/api/app/assistant/visiteur.md`), à tenir à jour ensemble. Pas de données structurées FAQPage (le contenu n'est plus visible sur la page).
 - [ ] **Contact visible** : la colonne « Une question ? » du pied de page a été retirée le 05/12 (la bulle reste en bas à droite). Numéro WhatsApp et e-mail de support : emplacement à décider quand ils seront fournis.
-- [ ] **Footer** : « © 2026 Here! » et lien vers la FAQ faits le 05/12. Restent les liens mentions légales, confidentialité, CGU, avec les pages.
-- [ ] **Pages légales** : politique de confidentialité, CGU, mentions légales, consentement, traitement et conservation des données des invités. Idéalement relues par un juriste ; elles comptent aussi pour l'ouverture. En attente des informations sur l'éditeur (société, forme, adresse, RCCM).
+- [x] **Footer** : « © 2026 Here! » et lien vers la FAQ faits le 05/12 ; liens mentions légales, confidentialité et conditions générales ajoutés le 06/12.
+- [ ] **Pages légales** (rédigées le 06/12) : `/mentions-legales`, `/confidentialite`, `/conditions` (CGU et CGV), mention sous les formulaires d'inscription et de demande d'invitation. Données des invités gardées jusqu'à leur suppression par l'organisateur (décision du 06/12). Restent :
+  - remplir `src/lib/legal.ts` (société, forme, RCCM, NCC, siège, directeur de la publication, e-mail, hébergeur) : la page affiche « à compléter » en rouge tant qu'un champ manque ;
+  - faire relire les trois pages par un juriste ;
+  - déclaration à l'ARTCI et autorisation des transferts hors de Côte d'Ivoire (WasenderAPI, Google, OpenRouter) ;
+  - valider les règles de remboursement écrites par défaut (article 8 des conditions).
 
 ### Lot 4 : technique (en partie fait le 05/12)
 
