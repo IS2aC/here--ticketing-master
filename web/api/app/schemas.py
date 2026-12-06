@@ -786,6 +786,9 @@ class AdminUser(BaseModel):
     created_at: datetime
     last_login_at: datetime | None
     events: int
+    # Abonnement pro en cours (None : aucun, ou terminé).
+    subscription_plan: EventPlan | None = None
+    subscription_until: datetime | None = None
 
 
 class AdminUserPage(BaseModel):
@@ -809,6 +812,9 @@ class AdminEvent(BaseModel):
     pending: int
     checkins: int
     messages_failed: int
+    plan: EventPlan
+    guest_limit: int  # limite de l'offre, ou celle du devis
+    guest_limit_override: int | None
 
 
 class AdminEventPage(BaseModel):
@@ -816,10 +822,54 @@ class AdminEventPage(BaseModel):
     items: list[AdminEvent]
 
 
+class AdminCredit(BaseModel):
+    id: uuid.UUID
+    plan: EventPlan
+    note: str | None
+    created_at: datetime
+
+
+class AdminPlanChange(BaseModel):
+    id: uuid.UUID
+    summary: str
+    note: str | None
+    staff_name: str | None
+    event_title: str | None
+    created_at: datetime
+
+
 class AdminUserDetail(AdminUser):
     billing_address: str | None
     tax_id: str | None
     event_list: list[AdminEvent]
+    free_event_at: datetime | None  # événement gratuit déjà utilisé, et quand
+    credits: list[AdminCredit]  # événements achetés, pas encore utilisés
+    plan_history: list[AdminPlanChange]
+
+
+_Note = Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=300)]
+
+
+class AdminCreditIn(BaseModel):
+    plan: Literal[EventPlan.essentiel, EventPlan.premium]
+    note: _Note = None  # référence du paiement
+
+
+class AdminSubscriptionIn(BaseModel):
+    """Abonnement pro : plan et dernier jour inclus ; plan None : l'abonnement s'arrête aujourd'hui."""
+
+    plan: Literal[EventPlan.pro_starter, EventPlan.pro] | None
+    until: date | None = None
+    note: _Note = None
+
+
+class AdminEventPlanIn(BaseModel):
+    """Offre d'un événement et limite d'invités du devis. Champ absent : inchangé ; guest_limit_override null :
+    retour à la limite de l'offre."""
+
+    plan: EventPlan | None = None
+    guest_limit_override: Annotated[int, Field(gt=0, le=100_000)] | None = None
+    note: _Note = None
 
 
 class AdminUserUpdate(BaseModel):

@@ -6,6 +6,7 @@ import { formatShortDate, formatTime } from "@/lib/events";
 
 export { AVATARS, CARD, EVENT_STATUS, TONES, type Tone } from "./styles";
 import { EVENT_STATUS, TONES } from "./styles";
+import { offreDe } from "@/lib/offres";
 
 export function SeeAll({ href, label = "Voir tout" }: { href: string; label?: string }) {
   return (
@@ -84,7 +85,9 @@ export function EventsTable({ events, showOrganizer = true }: { events: AdminEve
                       <span className="block max-w-[240px] truncate font-semibold" title={e.title}>
                         {e.title}
                       </span>
-                      <span className="block text-[11px] text-text-muted">{type.label}</span>
+                      <span className="block text-[11px] text-text-muted">
+                        {type.label} · {offreDe(e.plan).nom}
+                      </span>
                     </span>
                   </span>
                 </td>
@@ -103,7 +106,10 @@ export function EventsTable({ events, showOrganizer = true }: { events: AdminEve
                     {EVENT_STATUS[e.status].label}
                   </span>
                 </td>
-                <td className={`${num} font-semibold`}>{e.guests.toLocaleString("fr-FR")}</td>
+                <td className={`${num} font-semibold whitespace-nowrap`}>
+                  {e.guests.toLocaleString("fr-FR")}
+                  <span className="font-normal text-text-muted"> / {e.guest_limit.toLocaleString("fr-FR")}</span>
+                </td>
                 <td className={num}>{e.cards.toLocaleString("fr-FR")}</td>
                 <td className={num}>{e.invitations_sent.toLocaleString("fr-FR")}</td>
                 <td className="py-3.5 pr-4 font-data whitespace-nowrap tabular-nums">

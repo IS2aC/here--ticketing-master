@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import Select, delete, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.auth import AdminAuth, DbSession
 from app.config import (
@@ -21,25 +22,33 @@ from app.models import (
     Call,
     Checkin,
     Event,
+    EventCredit,
     EventStatus,
     Guest,
     Invitation,
     Message,
     MessageKind,
     MessageStatus,
+    PlanChange,
     PlatformSetting,
     RsvpStatus,
     Session,
     User,
     UserRole,
 )
+from app.plans import LIMITS, guest_limit
 from app.platform import refresh_settings
 from app.schemas import (
     Activity,
+    AdminCredit,
+    AdminCreditIn,
     AdminDashboard,
     AdminEvent,
     AdminEventPage,
+    AdminEventPlanIn,
+    AdminPlanChange,
     AdminProvider,
+    AdminSubscriptionIn,
     AdminUser,
     AdminUserDetail,
     AdminUserPage,
@@ -381,11 +390,41 @@ async def _user_detail(db: AsyncSession, user_id: uuid.UUID) -> AdminUserDetail:
             _events().where(Event.user_id == user_id).order_by(Event.starts_at.desc())
         )
     ).all()
+    credits = await db.scalars(
+        select(EventCredit)
+        .where(EventCredit.user_id == user_id, EventCredit.used_at.is_(None))
+        .order_by(EventCredit.created_at)
+    )
+    staff = aliased(User)
+    history = await db.execute(
+        select(PlanChange, staff.first_name + " " + staff.last_name, Event.title)
+        .outerjoin(staff, staff.id == PlanChange.staff_id)
+        .outerjoin(Event, Event.id == PlanChange.event_id)
+        .where(PlanChange.user_id == user_id)
+        .order_by(PlanChange.created_at.desc())
+        .limit(50)
+    )
     return AdminUserDetail(
         **_user_out(*row),
         billing_address=user.billing_address,
         tax_id=user.tax_id,
         event_list=[_event_out(*r) for r in event_rows],
+        free_event_at=user.free_event_at,
+        credits=[
+            AdminCredit(id=c.id, plan=c.plan, note=c.note, created_at=c.created_at)
+            for c in credits
+        ],
+        plan_history=[
+            AdminPlanChange(
+                id=c.id,
+                summary=c.summary,
+                note=c.note,
+                staff_name=name,
+                event_title=title,
+                created_at=c.created_at,
+            )
+            for c, name, title in history
+        ],
     )
 
 
@@ -410,6 +449,144 @@ async def update_user(
         setattr(user, field, value)
     await db.commit()
     return await _user_detail(db, user_id)
+
+
+# ---------------------------------------------------------------------------
+# Offres (docs/plan-offres-app.md, étape 4) : l'équipe encaisse le paiement Mobile Money,
+# puis active l'offre ici. Chaque changement est inscrit dans l'historique du compte.
+# ---------------------------------------------------------------------------
+
+
+async def _account(db: AsyncSession, user_id: uuid.UUID) -> User:
+    user = await db.get(User, user_id)
+    if user is None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, detail={"message": "Compte introuvable."}
+        )
+    return user
+
+
+def _log(
+    db: AsyncSession,
+    auth: Any,
+    user_id: uuid.UUID,
+    summary: str,
+    note: str | None,
+    event_id: uuid.UUID | None = None,
+) -> None:
+    db.add(
+        PlanChange(
+            user_id=user_id,
+            event_id=event_id,
+            staff_id=auth.user.id,
+            summary=summary,
+            note=note or None,
+        )
+    )
+
+
+def _fr_date(day: date) -> str:
+    return day.strftime("%d/%m/%Y")
+
+
+@router.post("/users/{user_id}/credits", status_code=status.HTTP_201_CREATED)
+async def add_credit(
+    user_id: uuid.UUID, body: AdminCreditIn, auth: AdminAuth, db: DbSession
+) -> AdminUserDetail:
+    """Événement Essentiel ou Premium payé : le compte pourra créer un événement avec cette offre."""
+    await _account(db, user_id)
+    db.add(
+        EventCredit(
+            user_id=user_id, plan=body.plan, granted_by=auth.user.id, note=body.note
+        )
+    )
+    _log(db, auth, user_id, f"Événement {LIMITS[body.plan].name} ajouté", body.note)
+    await db.commit()
+    return await _user_detail(db, user_id)
+
+
+@router.delete("/credits/{credit_id}")
+async def remove_credit(
+    credit_id: uuid.UUID, auth: AdminAuth, db: DbSession
+) -> AdminUserDetail:
+    """Retire un événement acheté ajouté par erreur, tant qu'il n'a pas servi."""
+    credit = await db.get(EventCredit, credit_id)
+    if credit is None or credit.used_at is not None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            detail={"message": "Cet événement acheté a déjà servi, ou n'existe plus."},
+        )
+    user_id = credit.user_id
+    await db.delete(credit)
+    _log(db, auth, user_id, f"Événement {LIMITS[credit.plan].name} retiré", None)
+    await db.commit()
+    return await _user_detail(db, user_id)
+
+
+@router.put("/users/{user_id}/subscription")
+async def set_subscription(
+    user_id: uuid.UUID, body: AdminSubscriptionIn, auth: AdminAuth, db: DbSession
+) -> AdminUserDetail:
+    """Active, prolonge ou arrête l'abonnement pro. `until` est le dernier jour inclus (heure d'Abidjan = UTC)."""
+    user = await _account(db, user_id)
+    if body.plan is None:
+        user.subscription_plan, user.subscription_until = None, None
+        summary = "Abonnement arrêté"
+    else:
+        today = datetime.now(UTC).date()
+        if body.until is None or body.until < today:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail={
+                    "message": "Choisissez une date de fin à partir d'aujourd'hui."
+                },
+            )
+        user.subscription_plan = body.plan
+        user.subscription_until = datetime.combine(
+            body.until + timedelta(days=1), time(), UTC
+        )
+        summary = f"Abonnement {LIMITS[body.plan].name} jusqu'au {_fr_date(body.until)}"
+    _log(db, auth, user_id, summary, body.note)
+    await db.commit()
+    return await _user_detail(db, user_id)
+
+
+@router.patch("/events/{event_id}/plan")
+async def set_event_plan(
+    event_id: uuid.UUID, body: AdminEventPlanIn, auth: AdminAuth, db: DbSession
+) -> AdminUserDetail:
+    """Change l'offre d'un événement (passage à une offre supérieure payée), ou relève sa limite d'invités (devis)."""
+    event = await db.get(Event, event_id)
+    if event is None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, detail={"message": "Événement introuvable."}
+        )
+    changes = []
+    if body.plan is not None and body.plan != event.plan:
+        changes.append(f"offre {LIMITS[event.plan].name} → {LIMITS[body.plan].name}")
+        event.plan = body.plan
+    override = body.guest_limit_override
+    if (
+        "guest_limit_override" in body.model_fields_set
+        and override != event.guest_limit_override
+    ):
+        event.guest_limit_override = override
+        changes.append(
+            f"limite d'invités {override} (devis)"
+            if override
+            else "limite d'invités de l'offre"
+        )
+    if changes:
+        _log(
+            db,
+            auth,
+            event.user_id,
+            f"« {event.title} » : {', '.join(changes)}",
+            body.note,
+            event.id,
+        )
+        await db.commit()
+    return await _user_detail(db, event.user_id)
 
 
 # ---------------------------------------------------------------------------
@@ -486,6 +663,9 @@ def _event_out(event: Event, organizer: str, *counts: int) -> AdminEvent:
         pending=pending,
         checkins=checkins,
         messages_failed=failed,
+        plan=event.plan,
+        guest_limit=guest_limit(event),
+        guest_limit_override=event.guest_limit_override,
     )
 
 

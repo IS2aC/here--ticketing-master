@@ -5,6 +5,7 @@ import { getCurrentUser } from "./auth";
 import type { EventType } from "./event-types";
 import type { SupportThread } from "./support";
 import { getSessionToken } from "./session";
+import type { PlanId } from "./offres";
 
 // Portail admin (équipe Here!) : données de /v1/admin, réservées au rôle admin.
 
@@ -64,6 +65,8 @@ export type AdminUser = {
   created_at: string;
   last_login_at: string | null;
   events: number;
+  subscription_plan: "pro_starter" | "pro" | null;
+  subscription_until: string | null; // fin exclue : le lendemain du dernier jour, 00 h UTC
 };
 
 export type AdminEvent = {
@@ -82,6 +85,9 @@ export type AdminEvent = {
   pending: number;
   checkins: number;
   messages_failed: number;
+  plan: PlanId;
+  guest_limit: number; // limite de l'offre, ou celle du devis
+  guest_limit_override: number | null;
 };
 
 export const PERIODS = [7, 30, 90] as const;
@@ -112,7 +118,14 @@ export function getDashboard(days: number): Promise<AdminDashboard> {
   return adminFetch(`/dashboard?days=${days}`);
 }
 
-export type AdminUserDetail = AdminUser & { billing_address: string | null; tax_id: string | null; event_list: AdminEvent[] };
+export type AdminUserDetail = AdminUser & {
+  billing_address: string | null;
+  tax_id: string | null;
+  event_list: AdminEvent[];
+  free_event_at: string | null; // événement gratuit déjà utilisé
+  credits: { id: string; plan: PlanId; note: string | null; created_at: string }[]; // événements achetés, pas encore utilisés
+  plan_history: { id: string; summary: string; note: string | null; staff_name: string | null; event_title: string | null; created_at: string }[];
+};
 
 export type PlatformValues = {
   whatsapp_provider: "console" | "wasender";
