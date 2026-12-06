@@ -175,3 +175,80 @@ export async function closeQuestion(conversationId: string): Promise<void> {
   }
   revalidatePath("/admin/messages");
 }
+
+// --- Offres (docs/plan-offres-app.md, étape 4) : l'équipe active l'offre une fois le paiement reçu. ---
+
+export type PlanFormState = { message?: string; saved?: boolean };
+
+async function planCall(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<PlanFormState> {
+  let response: Response;
+  try {
+    response = await apiFetch(`/v1/admin${path}`, {
+      method,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      token: await getSessionToken(),
+    });
+  } catch {
+    return { message: UNAVAILABLE };
+  }
+  if (response.status === 401) redirect("/connexion");
+  if (response.status === 403) notFound();
+  if (!response.ok) {
+    const detail = ((await response.json().catch(() => null)) as { detail?: { message?: string } } | null)?.detail;
+    return { message: detail?.message ?? (response.status === 422 ? "Vérifiez les valeurs saisies." : UNAVAILABLE) };
+  }
+  return { saved: true };
+}
+
+function note(formData: FormData): string | null {
+  return String(formData.get("note") ?? "").trim() || null;
+}
+
+function refresh(userId: string): void {
+  revalidatePath(`/admin/utilisateurs/${userId}`);
+  revalidatePath("/admin/utilisateurs");
+  revalidatePath("/admin/evenements");
+}
+
+/** Événement Essentiel ou Premium payé : ajouté au compte. */
+export async function addCredit(userId: string, _: PlanFormState, formData: FormData): Promise<PlanFormState> {
+  const result = await planCall("POST", `/users/${encodeURIComponent(userId)}/credits`, {
+    plan: formData.get("plan"),
+    note: note(formData),
+  });
+  refresh(userId);
+  return result;
+}
+
+/** Retire un événement acheté ajouté par erreur (tant qu'il n'a pas servi). */
+export async function removeCredit(userId: string, creditId: string): Promise<void> {
+  await planCall("DELETE", `/credits/${encodeURIComponent(creditId)}`);
+  refresh(userId);
+}
+
+/** Active ou prolonge l'abonnement pro jusqu'au jour choisi (inclus), ou l'arrête (« stop »). */
+export async function setSubscription(userId: string, _: PlanFormState, formData: FormData): Promise<PlanFormState> {
+  const stop = formData.get("intent") === "stop";
+  const until = String(formData.get("until") ?? "");
+  if (!stop && !until) return { message: "Choisissez la date de fin de l'abonnement." };
+  const result = await planCall(
+    "PUT",
+    `/users/${encodeURIComponent(userId)}/subscription`,
+    stop ? { plan: null, note: note(formData) } : { plan: formData.get("plan"), until, note: note(formData) },
+  );
+  refresh(userId);
+  return result;
+}
+
+/** Offre d'un événement et limite d'invités du devis (vide : limite de l'offre). */
+export async function setEventPlan(userId: string, eventId: string, _: PlanFormState, formData: FormData): Promise<PlanFormState> {
+  const limit = String(formData.get("guest_limit_override") ?? "").trim();
+  if (limit && !(Number.isInteger(Number(limit)) && Number(limit) > 0)) return { message: "Limite d'invités : un nombre entier positif." };
+  const result = await planCall("PATCH", `/events/${encodeURIComponent(eventId)}/plan`, {
+    plan: formData.get("plan"),
+    guest_limit_override: limit ? Number(limit) : null,
+    note: note(formData),
+  });
+  refresh(userId);
+  return result;
+}

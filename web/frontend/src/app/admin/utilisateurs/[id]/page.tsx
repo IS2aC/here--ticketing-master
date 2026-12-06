@@ -7,6 +7,7 @@ import { formatShortDate, formatTime } from "@/lib/events";
 import { formatPhone } from "@/lib/phone";
 import { setOption, type AccountOption } from "../../actions";
 import { CARD, EventsTable, TONES } from "../../ui";
+import { Offres } from "./offres";
 
 export const metadata: Metadata = { title: "Fiche utilisateur · Portail admin · Here!" };
 
@@ -91,6 +92,8 @@ async function User({ params }: { params: Promise<{ id: string }> }) {
           </p>
         </section>
       </div>
+
+      <Offres user={u} />
 
       <section className={`${CARD} p-6`} aria-label="Événements du compte">
         <h2 className="font-heading text-[15px] font-semibold">Ses événements</h2>

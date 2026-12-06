@@ -52,10 +52,10 @@ Les invités comptent dans **toutes** les façons d'en ajouter : import Excel (�
 - Au blocage : explication et bouton « Passer à Essentiel / Premium » ou « Acheter un événement ». Le bouton envoie une demande toute rédigée à l'équipe dans « Une question ? ».
 - Création d'événement : indique quelle offre sera utilisée (crédit, abonnement, gratuit) ou pourquoi c'est bloqué.
 
-### 4. Portail admin
+### 4. Portail admin (fait le 06/12, fiche du compte › « Offres »)
 - Sur un compte : ajouter un crédit Essentiel ou Premium, activer ou prolonger un abonnement Pro Starter ou Pro (date de fin).
 - Sur un événement : changer l'offre, relever la limite d'invités (devis).
-- Historique : qui a activé quoi et quand.
+- Historique : qui a activé quoi et quand (table `plan_changes`).
 
 ### Plus tard (hors de ce plan)
 - Paiement en ligne (prestataire Mobile Money à choisir) ;

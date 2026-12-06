@@ -453,3 +453,121 @@ def test_upgrade_request_goes_to_team(
 
     assert ask(plan="gratuit").status_code == 422
     assert ask(plan="premium", event_id=str(uuid.uuid4())).status_code == 404
+
+
+# --- Étape 4 : portail admin ----------------------------------------------------------------------
+
+
+def test_admin_activates_offers(
+    client: TestClient,
+    organizer: dict[str, str],
+    free_organizer: tuple[str, dict[str, str]],
+) -> None:
+    from tests.test_admin import make_admin
+
+    admin = organizer
+    make_admin(client, admin)
+    _, headers = free_organizer
+    user_id = client.get("/v1/me", headers=headers).json()["id"]
+    url = f"/v1/admin/users/{user_id}"
+
+    # Réservé à l'équipe.
+    assert (
+        client.post(
+            f"{url}/credits", json={"plan": "premium"}, headers=headers
+        ).status_code
+        == 403
+    )
+
+    free = _create(client, headers).json()
+    detail = client.get(url, headers=admin).json()
+    assert detail["free_event_at"] is not None
+    assert detail["credits"] == [] and detail["plan_history"] == []
+    (row,) = detail["event_list"]
+    assert (row["plan"], row["guest_limit"], row["guest_limit_override"]) == (
+        "gratuit",
+        25,
+        None,
+    )
+
+    # Événement acheté : ajouté, retiré par erreur, ajouté à nouveau, puis utilisé.
+    added = client.post(
+        f"{url}/credits", json={"plan": "premium", "note": "OM 123"}, headers=admin
+    )
+    assert added.status_code == 201, added.text
+    (credit,) = added.json()["credits"]
+    assert (
+        client.delete(f"/v1/admin/credits/{credit['id']}", headers=admin).json()[
+            "credits"
+        ]
+        == []
+    )
+    assert (
+        client.post(
+            f"{url}/credits", json={"plan": "gratuit"}, headers=admin
+        ).status_code
+        == 422
+    )
+    client.post(f"{url}/credits", json={"plan": "essentiel"}, headers=admin)
+    used = _create(client, headers).json()
+    assert used["plan"] == "essentiel"
+    assert client.get(url, headers=admin).json()["credits"] == []
+
+    # Passage à une offre supérieure et devis : la limite suit.
+    changed = client.patch(
+        f"/v1/admin/events/{free['id']}/plan",
+        json={"plan": "pro", "guest_limit_override": 800, "note": "Devis 12"},
+        headers=admin,
+    )
+    assert changed.status_code == 200, changed.text
+    assert (
+        client.get(f"/v1/events/{free['id']}", headers=headers).json()["usage"][
+            "guest_limit"
+        ]
+        == 800
+    )
+    back = client.patch(
+        f"/v1/admin/events/{free['id']}/plan",
+        json={"guest_limit_override": None},
+        headers=admin,
+    ).json()
+    row = next(e for e in back["event_list"] if e["id"] == free["id"])
+    assert (row["plan"], row["guest_limit"]) == ("pro", 500)
+
+    # Abonnement : activé jusqu'à une date (dernier jour inclus), puis arrêté.
+    until = (datetime.now(UTC) + timedelta(days=30)).date()
+    past = client.put(
+        f"{url}/subscription",
+        json={"plan": "pro_starter", "until": "2020-01-01"},
+        headers=admin,
+    )
+    assert past.status_code == 422
+    sub = client.put(
+        f"{url}/subscription",
+        json={"plan": "pro_starter", "until": str(until)},
+        headers=admin,
+    ).json()
+    assert sub["subscription_plan"] == "pro_starter"
+    assert sub["subscription_until"].startswith(str(until + timedelta(days=1)))
+    assert _create(client, headers).json()["plan"] == "pro_starter"
+    stopped = client.put(
+        f"{url}/subscription", json={"plan": None}, headers=admin
+    ).json()
+    assert stopped["subscription_plan"] is None
+    assert _create(client, headers).status_code == 409
+
+    # Historique, du plus récent au plus ancien, avec l'auteur et la note.
+    history = [(h["summary"], h["note"]) for h in stopped["plan_history"]]
+    assert history == [
+        ("Abonnement arrêté", None),
+        (f"Abonnement Pro Starter jusqu'au {until:%d/%m/%Y}", None),
+        ("« Anniversaire » : limite d'invités de l'offre", None),
+        (
+            "« Anniversaire » : offre Gratuit → Pro, limite d'invités 800 (devis)",
+            "Devis 12",
+        ),
+        ("Événement Essentiel ajouté", None),
+        ("Événement Premium retiré", None),
+        ("Événement Premium ajouté", "OM 123"),
+    ]
+    assert stopped["plan_history"][0]["staff_name"] == "Test Organisateur"

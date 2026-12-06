@@ -204,6 +204,28 @@ class EventCredit(Base):
     )
 
 
+class PlanChange(Base):
+    """Offre activée ou modifiée par l'équipe Here! (portail admin) : historique par compte."""
+
+    __tablename__ = "plan_changes"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID, primary_key=True, server_default=func.gen_random_uuid()
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    event_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("events.id", ondelete="SET NULL")
+    )
+    staff_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    summary: Mapped[str]
+    note: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
 class GuestCategory(Base):
     __tablename__ = "guest_categories"
 
