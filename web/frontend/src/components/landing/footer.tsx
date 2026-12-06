@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { LEGAL_PAGES } from "@/lib/legal";
 
 const LINKS: [string, string][] = [
   ["#parcours", "Le parcours"],
@@ -59,7 +60,13 @@ export function LandingFooter() {
         </div>
         <div className="lp-footer-bottom">
           <p>© 2026 Here! · Ticketing Master</p>
-          <p>Invitations · WhatsApp · Accueil au QR code</p>
+          <ul className="lp-footer-legal">
+            {LEGAL_PAGES.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href}>{label}</Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>
